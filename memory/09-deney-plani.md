@@ -1,0 +1,106 @@
+# 09 — Deney Planı
+
+## Modeller
+
+### MLP ailesi (Bengio tarzı, karakter seviyesi) — zorunlu
+
+Bağlam 64 karakter, embedding 32 → girdi 2048. Gizli katmanlarda tanh, her katmanda bias. Vocab 90.
+
+| Model | Mimari | Linear sayısı | Parametre | Y1 en fazla stage | Durum |
+|-------|--------|---------------|-----------|-------------------|-------|
+| Küçük | 2048 → 256 → 90 | 2 | ~0.55M | 2 | Zorunlu |
+| Orta | 2048 → 1024 ×3 → 90 | 4 | ~4.3M | 4 | Zorunlu |
+| Büyük | 2048 → 2048 ×4 → 90 | 5 | ~17M | 5 | Zorunlu |
+| XL | 2048 → 3584 ×4 → 90 | 5 | ~46M | 5 | Opsiyonel |
+
+- Önceki XL (4096 genişlik, ~59M) 50M sınırını aştığı için 3584'e düşürüldü.
+- Küçük büyütülmez, daha az düğümle denenir (K-015).
+- Mevcut kod: `~/okkes/school/dagitik/model_train.py` (Küçük, torch 2.15 CPU).
+
+### Transformer ailesi — opsiyonel (F12)
+
+8k byte-level BPE, bağlı embedding, 12 head (3 worker'a eşit bölünür).
+
+| Model | Konfigürasyon | Parametre (embedding dahil) |
+|-------|---------------|------------------------------|
+| Küçük | 4 katman, d=192 | ~3.3M |
+| Orta | 6 katman, d=384 | ~14M |
+| Büyük | 6 katman, d=768 | ~49M |
+
+Modern blok (RMSNorm, RoPE, SwiGLU) kullanılırsa sayılar biraz oynar, ~50M civarında kalır.
+
+## Veri
+
+| Veri | Kullanım | Boyut | Not |
+|------|----------|-------|-----|
+| TinyStoriesV2-GPT4-train.txt (ilk ~100MB) | MLP eğitimi | ~100MB | Range ile çekilir, son yarım hikaye atılır |
+| TinyStoriesV2-GPT4-valid.txt | Doğrulama (iki aile) | 22.5MB | Aynı vocab/tokenizer ile kodlanır |
+| Aynı train dosyası (ilk ~500MB) | Transformer eğitimi | ~500MB | 100MB ≈ 20M token, 49M model için az |
+| TinyShakespeare | Hızlı deneme, hata ayıklama | ~1MB | Opsiyonel, sadece küçük modellerde |
+
+- Veri sadece ana düğümde gerekir (K-008).
+- Tam dosyalar `~/okkes/school/dagitik/` altında mevcut (train 2.2GB, valid 22.5MB).
+
+## Yöntemler
+
+| Kod | Yöntem | Topoloji |
+|-----|--------|----------|
+| B0 | Monolit, torch autograd | — |
+| B1 | Monolit, elle yazılmış kod | — |
+| Y1 | Katman bazlı bölme + micro-batch pipeline | Zincir |
+| Y2 | Katman içi bölme | Yıldız |
+
+## Sabit ayarlar
+
+| Ayar | Değer | Durum |
+|------|-------|-------|
+| Cihaz | CPU | Kesin |
+| dtype | fp32 | Kesin |
+| Thread / düğüm | 4 (baseline ile aynı) | K-031 |
+| Optimizer | SGD + momentum 0.9 | K-030 |
+| Batch size | 256 | K-030 |
+| Micro-batch (Y1) | 4 × 64 | K-030 |
+| lr | B0 taramasıyla seçilecek (0.01 / 0.03 / 0.1), son %50'de ×0.1 | K-030, F2.7 |
+| Seed | 42 | K-030 |
+| Adım sayısı | Sabit; B0 loss eğrisinden sonra belirlenecek | K-029, F2.7 |
+| Tekrar | 3 (vakit kalırsa) | K-016 |
+| Doğruluk toleransı | rtol=1e-4, atol=1e-5 | S-005 |
+
+## Deney matrisi
+
+Doğruluk testi her kombinasyon için hız ölçümünden önce geçmeli (K-012).
+
+| Model | B0 | B1 | Y1 düğüm sayıları | Y2 düğüm sayıları |
+|-------|----|----|-------------------|-------------------|
+| Küçük | ✓ | ✓ | 2 | 2, 3, 4 |
+| Orta | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
+| Büyük | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
+| XL (ops.) | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
+
+Ek boyutlar: sıkıştırma açık/kapalı (F8 sonucuna göre), ağ (tailnet / kablosuz LAN, opsiyonel).
+
+Zorunlu koşu sayısı (tekrar hariç): 3 model × (B1 + Y1 + Y2 kombinasyonları) ≈ 3 + 7 + 9 = **19 koşu**.
+
+## Metrikler
+
+| Metrik | Kaynak |
+|--------|--------|
+| Toplam eğitim süresi | Ana düğüm |
+| Adım başı süre (ortalama, p50, p95) | Ana düğüm |
+| Süre dağılımı: hesap / serileştirme / sıkıştırma / iletişim / bekleme | Tüm düğüm logları (`08` log şeması) |
+| Aktarılan bayt (adım başı, toplam), sıkıştırma oranı | Tüm düğümler |
+| Train/val loss eğrisi | Ana düğüm |
+| B0'a göre maksimum fark (loss, ağırlık) | Doğruluk testi |
+| CPU kullanımı | Tüm düğümler (opsiyonel) |
+| Ağ durumu: düğüm çiftleri arası RTT, bant genişliği | Run başında F1.8 |
+| Donanım: `/info` çıktısı | Run başında |
+
+## Raporda gösterilecekler
+
+1. Doğruluk: Y1 ve Y2 loss eğrileri B0 ile üst üste.
+2. Model × yöntem toplam süre karşılaştırması.
+3. Yöntem başına süre dağılımı (stacked bar), darboğazlar.
+4. Düğüm sayısı etkisi.
+5. Model boyutu ile iletişim/hesap oranı (crossover, hedef 4).
+6. Resilience senaryolarının sonucu ve kurtarma süresi.
+7. Sınırlamalar: farklı CPU'lar, farklı ağlar, internet gecikmesi.

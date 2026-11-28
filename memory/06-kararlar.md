@@ -1,0 +1,56 @@
+# 06 — Kararlar
+
+Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
+
+## Kapsam
+
+- **K-001** · 2026-11-28 · Ekip — Tam eğitim yapılır: forward + backward + güncelleme. Backward'da düğüm çıktı gradyanını alır, girdi gradyanını üretip gönderir.
+- **K-002** · 2026-11-28 · Ekip — Önce MLP ailesi. Küçük, Orta, Büyük zorunlu. Transformer MLP bittikten sonra, gittiği yere kadar. Backward transformer için de elle yazılır.
+- **K-003** · 2026-11-28 · Ekip — Testler CPU üzerinde. Her düğüm baseline ile aynı thread sayısını kullanır. CPU farkları göz ardı edilir, raporda belirtilir. GPU opsiyonel. Gerekçe: GPU'lar herkeste farklı, baseline bulmak zor.
+- **K-004** · 2026-11-28 · Ekip — Torch sadece tensör/matris işlemleri için kullanılır. Dağıtık tarafta autograd yok, backward elle yazılır.
+- **K-005** · 2026-11-28 · Ekip — İki baseline: B0 (torch autograd, doğruluk referansı), B1 (elle yazılmış kod tek makinede, hız referansı). Gerekçe: B1 vs Y1/Y2 farkı sadece dağıtımdan gelir.
+- **K-006** · 2026-11-28 · Ekip — Data parallelism yapılmaz, opsiyonel. Gerekçe: zaman yetersiz.
+- **K-015** · 2026-11-28 · Ekip — Küçük MLP büyütülmez. Katman sayısının izin verdiği daha az düğümle denenir. Düğüm sayısı deney değişkenidir.
+
+## Mimari
+
+- **K-007** · 2026-11-28 · Ekip — Ağırlıklar worker'da tutulur ve worker'da güncellenir. Ana düğüm ara ara checkpoint için ağırlıkları çeker. Y2'de sıklık açık (S-002).
+- **K-008** · 2026-11-28 · Ekip — Veri, embedding, softmax ve loss ana düğümde. Ana düğüm matris çarpımlarına da katılabilir. Gerekçe: veriyi göndermenin yükü olmaz.
+- **K-009** · 2026-11-28 · Ekip — Y1 zincir topoloji + micro-batch pipeline. Her düğüm sonraki stage'in kimde olduğunu bilir, çıktıyı doğrudan ona gönderir. Y2 yıldız topoloji, ana düğüm merkez. Y2'de başlangıçta tek input gidip gelir; pipeline açık (S-003).
+- **K-010** · 2026-11-28 · Ekip — İletişim: tailnet + FastAPI + HTTP `application/octet-stream`. Ham fp32 bayt + metadata header'larda. Client `httpx`, keep-alive.
+- **K-011** · 2026-11-28 · Ekip — Ölçüm: Supabase/dış veritabanı yok. Her düğüm kendi JSONL logunu yazar. Süre `perf_counter_ns` ile ölçülür. Worker hesap süresini yanıt header'ında döndürür. Gerekçe: makine saatleri senkron değil, dış DB ölçüme ağ yükü ekler.
+- **K-013** · 2026-11-28 · Ekip — Worker'lar ana düğüme dinamik olarak bağlanır (`/register`). Kopan worker için reassign, yeni worker için join desteklenir. Checkpoint ana düğümde tutulur.
+- **K-014** · 2026-11-28 · Ekip — Ana düğüm çökerse worker'lar bunu fark edip durur. Ana düğüm dönünce checkpoint'ten devam edilir.
+- **K-019** · 2026-11-28 · Ekip — Sıkıştırma (blosc2 + zstd + byte shuffle) denenir, faydalıysa kullanılır (F8).
+- **K-025** · 2026-11-28 · Ökkeş — Ana düğüm Ökkeş'in bilgisayarı. Veri ve checkpoint'ler orada durur.
+- **K-026** · 2026-11-28 · Ökkeş — Ana düğüm hesaba katılır, Y1'de de Y2'de de. Y1'de ana düğüm ilk stage'i (embedding + ilk katmanlar) alır. Düğüm sayısına ana düğüm dahildir.
+- **K-027** · 2026-11-28 · Ökkeş — Y1'de stage'ler arası iletim şekli (asenkron zincir / ana düğüm sırayla çağırır) F6.1'i yapan kişi tarafından seçilir. Seçim buraya yazılır.
+- **K-028** · 2026-11-28 · Ekip — Paralellik: tek worker process, matris çarpımı torch intra-op thread'leriyle (`set_num_threads(4)`). Multiprocess yok, torch hesap sırasında GIL'i bırakır. Hesap endpointleri `def` (async değil). uvicorn tek process. Worker'da hesap kilidi: aynı anda tek hesap, iletişim kilitsiz. Gerekçe: aşırı thread kullanımını ve event loop kilitlenmesini önler.
+
+## Ölçüm ve deney
+
+- **K-012** · 2026-11-28 · Ekip — Önce doğruluk, sonra hız. Y1 ve Y2, B0 ile tolerans içinde aynı sonucu üretmeli. Hata durumları doğru yönetilirse sonuç yine aynı olmalı.
+- **K-016** · 2026-11-28 · Ekip — Her deney vakit kalırsa 3 kez tekrarlanır.
+- **K-017** · 2026-11-28 · Ekip — Ana çıktı: Y1 ve Y2'nin eğitim süresinin monolit ile karşılaştırması + sürenin nerede harcandığı (darboğazlar). Crossover analizi ikinci hedef.
+- **K-029** · 2026-11-28 · Ökkeş — Sabit adım sayısı. Model mantıklı bir seviyeye kadar eğitilir (amaç eğitilmiş model değil, ama anlamlı çıktı iyi olur). Adım sayısı B0 tek makinede eğitildikten sonra loss eğrisine bakılarak belirlenir (F2.7).
+- **K-030** · 2026-11-28 · Ökkeş + Claude — Optimizer ve hiperparametreler dağıtığa uygun ve hızlı olacak şekilde:
+  - **Optimizer: SGD + momentum 0.9.** Momentum durumu worker'da, kendi parçasıyla birlikte tutulur. Ek iletişim yok. Adam'a göre durum 2 kat küçük, hesap daha ucuz; düz SGD'den daha hızlı yakınsar.
+  - **Batch 256.** Büyük batch, istek başına sabit ağ gecikmesini daha çok hesaba yayar (hesap/iletişim oranı artar). Adım sayısı düşer.
+  - **Y1 micro-batch: 4 × 64.** 4 stage'e kadar pipeline'ı doldurur. Micro-batch başı istek yükü makul kalır.
+  - **lr:** B0 Küçük üzerinde kısa tarama ile seçilir (aday 0.01, 0.03, 0.1). Scheduler: adımların son %50'sinde ×0.1 (mevcut koddaki gibi). Ana düğüm lr'yi `/step` ile gönderir.
+  - **Seed 42.**
+  - B0 sonuçlarına göre F2.7'de gözden geçirilir.
+- **K-031** · 2026-11-28 · Ökkeş — Her düğümde 4 thread (herkeste mevcut).
+- **K-034** · 2026-11-28 · Ökkeş — Join: yeni worker sadece yedek olarak bekler, kopan worker'ın yerine geçer. Eğitim ortasında model yeniden bölünmez. Gerekçe: yeni katılım nadir, formalite.
+
+## Çalışma düzeni
+
+- **K-018** · 2026-11-28 · Ekip — `uv`, Python 3.11, tek proje, `--role master|worker`.
+- **K-020** · 2026-11-28 · Ekip — Memory tek kaynak, Sheets bırakıldı. Herkes günceller, `02` kurallarına göre. Memory Türkçe.
+- **K-021** · 2026-11-28 · Ekip — Kod: isimler İngilizce, yorum ve loglar Türkçe.
+- **K-022** · 2026-11-28 · Ökkeş — GitHub reposunu Ökkeş açar. Kişi bazlı branch'ler, PR ile main'e alınır.
+- **K-023** · 2026-11-28 · Ekip — Teslim 2026-12-10. Ara teslim yok.
+- **K-024** · 2026-11-28 · Ekip — Görevler önce fazlara bölünür, atamalar sonra yapılır. Sheets'teki ilk atamalar korunur.
+- **K-032** · 2026-11-28 · Ökkeş — Tailscale hesabını Ökkeş açar, ekibi davet eder.
+- **K-033** · 2026-11-28 · Ökkeş — Teslimde rapor + sunum var. Detayları sona doğru konuşulacak.
+- **K-035** · 2026-11-28 · Ökkeş — Görev atamaları GitHub reposu açıldıktan sonra yapılacak.

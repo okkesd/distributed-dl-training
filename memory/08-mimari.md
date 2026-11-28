@@ -1,0 +1,133 @@
+# 08 — Mimari
+
+Durum: **taslak**. Endpointler F1.1'de kesinleşir.
+
+## Roller
+
+| Rol | Görev |
+|-----|-------|
+| Ana düğüm (`master`) | Veri, embedding, softmax + loss, eğitim döngüsü, worker kaydı, health check, checkpoint. Matris çarpımına da katılabilir. |
+| Worker (`worker`) | Kendi model parçasını tutar. Forward, backward, yerel güncelleme yapar. Sonucu döndürür veya sonraki düğüme iletir. |
+
+- Düğüm sayısı = hesap yapan bilgisayar sayısı. Ana düğüm hesaba katılır ve sayıya dahildir (K-026).
+- Ana düğüm: Ökkeş (K-025).
+
+## Süreç ve thread modeli (K-028)
+
+- Her düğümde tek process. uvicorn `--workers 1`.
+- Matris çarpımı torch intra-op thread'leriyle yapılır (`torch.set_num_threads(4)`). Torch hesap sırasında GIL'i bırakır, multiprocess gerekmez.
+- Hesap endpointleri `def` (sync) yazılır. FastAPI bunları thread havuzunda çalıştırır, event loop (health check vb.) kilitlenmez.
+- Hesap kilidi: aynı anda tek hesap. 2 hesap × 4 thread aşırı thread kullanımı yapar. Gönderme/alma kilitsiz devam eder.
+
+## Y1 — Katman bazlı bölme (zincir)
+
+```
+forward:   M[emb + L1..La] ──▶ W1[La+1..Lb] ──▶ W2[..Ln] ──logits──▶ M[loss]
+backward:  M[emb + L1..La] ◀── W1 ◀── W2 ◀──dlogits── M[loss]
+```
+
+- Ana düğüm ilk stage'i alır (K-026). Zincir halka şeklindedir: ana düğümden çıkar, ana düğüme döner.
+
+- Her stage sonraki ve önceki stage'in adresini bilir (`/setup` ile verilir).
+- Çıktı doğrudan sonraki stage'e gider. Ana düğüm aradan çekilir.
+- Micro-batch pipeline (GPipe): batch m parçaya bölünür. Stage'ler farklı micro-batch'leri aynı anda işler. Önce tüm forward'lar, sonra tüm backward'lar yapılır. Gradyanlar birikir, adım sonunda güncellenir.
+- Stage'ler arası iletim şekli F6.1'de seçilir (K-027).
+
+## Y2 — Katman içi bölme (yıldız)
+
+```
+            ┌──▶ W1 ──┐
+M ──x───────┼──▶ W2 ──┼──▶ M (topla)
+            └──▶ M ───┘      (ana düğüm de bir parça hesaplar)
+```
+
+Öneri (S-009): ardışık iki Linear bir çift olarak bölünür.
+
+- **A katmanı, kolon bölme:** düğüm i, `W_A[:, parça_i]` ağırlığını tutar. `h_i = tanh(x · W_A,i + b_A,i)`. tanh eleman bazlı olduğu için yerelde uygulanır.
+- **B katmanı, satır bölme:** düğüm i, `W_B[parça_i, :]` ağırlığını tutar. `z_i = h_i · W_B,i`. Ana düğüm `z = Σ z_i + b_B` toplamını yapar.
+- **Forward:** her çift için 1 broadcast (x) + 1 toplama (z_i).
+- **Backward:** simetrik.
+  - Ana düğüm `dz`'yi herkese gönderir.
+  - Düğüm i `dW_B,i`, `dh_i`, `dW_A,i` ve `dx_i`'yi hesaplar.
+  - Ana düğüm `dx = Σ dx_i` toplamını yapar.
+- Linear sayısı tek ise (Büyük: 5) son katman (→90) ana düğümde hesaplanır veya kolon bölünür.
+- Gizli boyut düğüm sayısına tam bölünmeyebilir (256/3). Eşit olmayan bölme desteklenmeli.
+
+## Endpointler (taslak)
+
+### Worker
+
+| Metot | Yol | Girdi | Çıktı | Görev |
+|-------|-----|-------|-------|-------|
+| GET | `/health` | — | `{status, step}` | F1.6 |
+| GET | `/info` | — | sistem bilgisi JSON | F1.5 |
+| POST | `/setup` | JSON: rol, yöntem, stage/parça, komşu adresleri, thread | `{ok}` | F4.1 |
+| POST | `/weights` | octet-stream (parça) | `{ok}` | F4.2 |
+| GET | `/weights` | — | octet-stream (parça) | F4.3 |
+| POST | `/forward` | octet-stream (girdi) | octet-stream (çıktı) veya `202` | F5.1 |
+| POST | `/backward` | octet-stream (çıktı gradyanı) | octet-stream (girdi gradyanı) veya `202` | F5.2 |
+| POST | `/step` | JSON: step, lr | `{ok}` | F5.3 |
+
+### Ana düğüm
+
+| Metot | Yol | Görev |
+|-------|-----|-------|
+| POST | `/register` | Worker kaydı (adres, `/info` özeti) — F1.7 |
+| GET | `/health` | Worker'lar ana düğümü izler — F9.5 |
+| POST | `/result` | Y1'de son stage çıktısı ve ilk stage gradyanı buraya gelir — F6.1 |
+
+## Veri formatı
+
+Body: ham bayt (`tensor.numpy().tobytes()`), little-endian. Metadata header'larda:
+
+| Header | Örnek | Not |
+|--------|-------|-----|
+| `X-Run` | `y1-orta-3n-r1` | Run kimliği |
+| `X-Step` | `1250` | Eğitim adımı |
+| `X-Micro` | `3` | Micro-batch no (yoksa 0) |
+| `X-Pair` | `1` | Y2: katman çifti no |
+| `X-Shape` | `64,2048` | |
+| `X-Dtype` | `float32` | |
+| `X-Compression` | `none` / `blosc2-zstd` | F8 |
+| `X-Compute-Ns` | `1834000` | Yanıtta: worker'ın hesap süresi |
+
+`(X-Run, X-Step, X-Micro, X-Pair)` bir isteğin kimliğidir. Retry'da çift işlemeyi önler (F9.2).
+
+## Log şeması (JSONL)
+
+Her düğüm kendi dosyasına yazar: `logs/<run>/<node>.jsonl`
+
+```json
+{"run":"y1-orta-3n-r1","node":"rabia","role":"worker","step":1250,"micro":3,"event":"fwd_compute","dur_ns":1834000,"bytes":0,"peer":null}
+```
+
+| event | Anlamı |
+|-------|--------|
+| `fwd_compute`, `bwd_compute`, `update` | Hesap |
+| `serialize`, `deserialize`, `compress`, `decompress` | Dönüşüm |
+| `send` | İstek gönderildi → yanıt alındı (toplam) |
+| `wait` | Girdi beklenen boş süre (pipeline boşluğu) |
+| `loss`, `checkpoint` | Ana düğüm olayları |
+| `health_fail`, `timeout`, `retry`, `reassign`, `join`, `master_lost` | Resilience |
+
+İletişim süresi ≈ `send` − karşı tarafın `X-Compute-Ns` değeri − (de)serileştirme süresi.
+
+## Hata yönetimi (özet, F9)
+
+| Durum | Tespit | Davranış |
+|-------|--------|----------|
+| Worker yanıt vermiyor | Timeout / health fail | Retry (S-010). Sonra eğitim durur, parça yedek worker'a son checkpoint'ten yüklenir, o step'ten devam edilir. |
+| Yeni worker katılıyor | `/register` | Yedek listesine alınır. Bir worker koparsa yerine geçer, yeniden bölme yok (K-034) |
+| Ana düğüm çöktü | Worker'lar ana düğümün `/health`'ine ulaşamıyor | Worker'lar durur, bekler. Ana düğüm checkpoint'ten devam eder, `/setup` + `/weights` ile durumu yeniden yükler. |
+| Aynı istek iki kez geldi | İstek kimliği | Önbellekteki yanıt döner, tekrar hesaplanmaz/güncellenmez |
+
+## Düğümler
+
+F0.5'te doldurulacak.
+
+| Kişi | Hostname | Tailnet IP | CPU | Çekirdek | RAM | Ağ |
+|------|----------|------------|-----|----------|-----|----|
+| Selin | | | | | | |
+| Rabia | | | | | | |
+| Çağatay | | | | | | |
+| Ökkeş | | | | | | |

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.cache/
+data/
+*.txt
+!requirements*.txt
+checkpoints/
+*.pt
+*.ckpt
+logs/
+results/raw/
+.env
+.claude/settings.local.json

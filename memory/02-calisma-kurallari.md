@@ -1,0 +1,51 @@
+# 02 — Çalışma Kuralları
+
+## Memory
+
+1. Memory tek kaynaktır. Bir bilgi başka yerde (WhatsApp, sözlü) kararlaştırıldıysa buraya yazılmadan geçerli sayılmaz.
+2. Herkes günceller. Memory değişiklikleri de PR ile main'e girer. Kod PR'ı ile aynı PR'da olabilir.
+3. Sadece ilgili satırı/bölümü değiştir. Dosyayı baştan yazma, düzenini değiştirme (conflict çıkarır).
+4. Tarih formatı: `YYYY-MM-DD`.
+5. Dil Türkçe, sade ve direkt. Gereksiz açıklama yok.
+
+### Görevler (`05-gorevler.md`)
+
+- Göreve başlayınca: durum `Devam`, kişi adın.
+- PR açınca: durum `İncelemede`, PR linki.
+- Merge olunca: durum `Bitti`.
+- Takılırsan: durum `Bloke`, nedenini not sütununa yaz.
+- Durum değerleri: `Yapılacak` · `Devam` · `İncelemede` · `Bitti` · `Bloke` · `İptal`
+- Yeni alt görev gerekiyorsa ilgili fazın sonuna sıradaki numarayla ekle. Numaralar değiştirilmez.
+
+### Kararlar (`06-kararlar.md`)
+
+- Yeni karar: ilgili bölümün sonuna, sıradaki boş `K-xxx` numarasıyla eklenir. Tarih, karar veren, karar, gerekçe.
+- Eski karar silinmez. Değişirse eski karara `~~Geçersiz~~ → K-yyy` yazılır.
+
+### Açık sorular (`07-acik-sorular.md`)
+
+- Yeni soru: sıradaki `S-xxx` numarası.
+- Çözülünce: karar `06`'ya yazılır, soru "Çözülenler" bölümüne taşınır ve `→ K-xxx` eklenir.
+
+## Git
+
+1. Repo GitHub'da. `main`'e doğrudan push yok.
+2. Branch: `isim/konu` (ör. `okkes/model-split`, `selin/health-check`). İsimler: `selin`, `rabia`, `cagatay`, `okkes`.
+3. Her iş PR ile main'e girer. En az 1 kişinin onayı gerekir.
+4. PR küçük olsun, tek göreve bağlı olsun. PR açıklamasında görev numarası yazılır (ör. `F1.5`).
+5. Çalışmaya başlamadan önce main'den güncelle.
+6. Commit mesajı Türkçe, kısa, ne yapıldığını söyler.
+
+## Kod
+
+1. Paket yönetimi `uv`. Python 3.11. Bağımlılık `uv add` ile eklenir, `uv.lock` commit edilir.
+2. Değişken, fonksiyon, dosya isimleri İngilizce. Yorumlar, loglar, çıktılar Türkçe.
+3. Tek kod tabanı. Rol argümanla seçilir: `--role master|worker`.
+4. Veri dosyaları, `.cache/`, checkpoint'ler, loglar ve sonuç ham verisi git'e girmez.
+5. Ölçüm kodu süreyi `time.perf_counter_ns()` ile ölçer. Makineler arası timestamp karşılaştırılmaz (K-011).
+6. Yeni hesap kodu, B0 ile doğruluk testi olmadan merge edilmez.
+
+## Claude ile çalışma
+
+- Claude oturumu başında `memory/00-README.md` okunur.
+- Claude da bu kurallara uyar. Claude'un yaptığı memory değişiklikleri de PR ile girer.
