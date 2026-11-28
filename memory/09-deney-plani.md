@@ -62,11 +62,26 @@ Modern blok (RMSNorm, RoPE, SwiGLU) kullanılırsa sayılar biraz oynar, ~50M ci
 | Optimizer | SGD + momentum 0.9 | K-030 |
 | Batch size | 256 | K-030 |
 | Micro-batch (Y1) | 4 × 64 | K-030 |
-| lr | B0 taramasıyla seçilecek (0.01 / 0.03 / 0.1), son %50'de ×0.1 | K-030, F2.7 |
+| lr | 0.03, son %50'de ×0.1 | K-043 |
 | Seed | 42 | K-030 |
-| Adım sayısı | Sabit; B0 loss eğrisinden sonra belirlenecek | K-029, F2.7 |
+| Adım sayısı | Sabit; dağıtık süre bütçesine göre belirlenecek | K-038 |
 | Tekrar | 3 (vakit kalırsa) | K-016 |
 | Doğruluk toleransı | rtol=1e-4, atol=1e-5 | S-005 |
+
+## B0 ölçümleri (Ökkeş'in bilgisayarı, i5-12500H, 4 thread)
+
+lr taraması — Küçük, 5000 adım, batch 256:
+
+| lr | val loss | ms/adım |
+|----|----------|---------|
+| 0.01 | 1.654 | 7.4 |
+| **0.03** | **1.479** | 7.3 |
+| 0.1 | 1.515 | 8.4 |
+
+Adım süresi (B0, batch 256): Küçük 7.3 ms, Orta 53 ms, Büyük 179 ms.
+→ 5000 adım monolit: Küçük ~40 sn, Orta ~4.5 dk, Büyük ~15 dk.
+
+Komut: `uv run ddt-train --method b0 --model <model> --steps <n> --lr 0.03`
 
 ## Deney matrisi
 

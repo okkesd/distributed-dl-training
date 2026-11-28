@@ -35,12 +35,12 @@
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
 | F2.1 | MLP ailesi config'i: Küçük, Orta, Büyük, XL (`09`'daki tablo). Parametre sayıları kodla doğrulanır | İncelemede | Ökkeş | F0.3 | 3 | `src/ddt/model/config.py`, `MODELS["kucuk"\|"orta"\|"buyuk"\|"xl"]` |
-| F2.2 | B0: torch autograd ile monolit eğitim. `dagitik/model_train.py`'den taşınır, çok katmanlı hale getirilir | Yapılacak | Ökkeş | F2.1, F0.4 | 3 | |
+| F2.2 | B0: torch autograd ile monolit eğitim. `dagitik/model_train.py`'den taşınır, çok katmanlı hale getirilir | İncelemede | Ökkeş | F2.1, F0.4 | 3 | `uv run ddt-train --method b0`. `ddt/train.py` ortak döngü, `model/reference.py`, `model/params.py` |
 | F2.3 | Ortak log altyapısı: JSONL logger, `perf_counter_ns` zamanlayıcı, olay şeması (`08`) | Yapılacak | Selin | F0.3 | — | Tüm fazlar kullanır |
 | F2.4 | Elle forward/backward: Linear, tanh, cross-entropy (softmax ile birlikte), embedding. Autograd kapalı, sadece torch tensör işlemleri. SGD güncellemesi | Yapılacak | Ökkeş | F2.1 | — | K-004 |
 | F2.5 | B1: F2.4 ile monolit eğitim döngüsü | Yapılacak | Ökkeş | F2.4, F2.3 | — | |
 | F2.6 | Doğruluk testi: aynı seed ve batch ile B0 ve B1'in loss ve gradyanlarını adım adım karşılaştır (tolerans S-005) | Yapılacak | Ökkeş | F2.2, F2.5 | — | K-012 |
-| F2.7 | B0 Küçük ile lr taraması (0.01/0.03/0.1), loss eğrisine göre adım sayısının belirlenmesi; `09` ve K-030'un güncellenmesi | Yapılacak | Ökkeş | F2.2 | — | K-029, K-030 |
+| F2.7 | B0 Küçük ile lr taraması (0.01/0.03/0.1), loss eğrisine göre adım sayısının belirlenmesi; `09` ve K-030'un güncellenmesi | Devam | Ökkeş | F2.2 | — | lr=0.03 seçildi (K-043). Adım sayısı dağıtık ölçüme bağlı (K-038) |
 
 ## F3 — Model bölme (M1)
 

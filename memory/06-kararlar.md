@@ -41,6 +41,12 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
   - **Seed 42.**
   - B0 sonuçlarına göre F2.7'de gözden geçirilir.
 - **K-031** · 2026-11-28 · Ökkeş — Her düğümde 4 thread (herkeste mevcut).
+- **K-038** · 2026-11-28 · Ökkeş — Adım sayısını dağıtık hız belirler. Tek dağıtık koşu için süre bütçesi konur (ör. ≤30 dk); adım sayısı ilk dağıtık ölçümden sonra bütçeye göre sabitlenir. lr taraması 5000 adımla yapılır. "Anlamlı çıktı" için B0 ayrıca uzun eğitilebilir, karşılaştırmaya girmez.
+- **K-039** · 2026-11-28 · Ökkeş — Tüm yöntemler aynı init'ten başlar: `data/init/<model>_s<seed>.pt` (`ddt.model.params.get_init`). Format: `emb`, `W{i}` (girdi×çıktı), `b{i}`.
+- **K-040** · 2026-11-28 · Ökkeş — Batch sırası seed'li `torch.Generator` ile üretilir; tüm yöntemler aynı batch dizisini alır.
+- **K-041** · 2026-11-28 · Ökkeş — Val loss sabit alt kümede ölçülür: 20×256 pencere, seed+1. Geçici log: `runs/<run>/history.csv` + `summary.json` (F2.3 hazır olunca JSONL'e geçilir).
+- **K-042** · 2026-11-28 · Ökkeş — Ortak eğitim döngüsü `ddt/train.py`. Yöntemler sadece backend değiştirir (`train_step`, `eval_loss`, `logits`, `params`). Gerekçe: veri/lr/değerlendirme her yöntemde birebir aynı kalır.
+- **K-043** · 2026-11-28 · Ökkeş — lr = 0.03 (B0 Küçük taraması, aşağıdaki `09` sonuçları). Orta/Büyük için de 0.03 ile başlanır.
 - **K-034** · 2026-11-28 · Ökkeş — Join: yeni worker sadece yedek olarak bekler, kopan worker'ın yerine geçer. Eğitim ortasında model yeniden bölünmez. Gerekçe: yeni katılım nadir, formalite.
 
 ## Çalışma düzeni

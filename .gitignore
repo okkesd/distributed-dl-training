@@ -12,3 +12,4 @@ logs/
 results/raw/
 .env
 .claude/settings.local.json
+runs/

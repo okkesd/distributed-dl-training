@@ -32,7 +32,7 @@
 1. Repo GitHub'da. `main`'e doğrudan push yok.
 2. Branch: `isim/konu` (ör. `okkes/model-split`, `selin/health-check`). İsimler: `selin`, `rabia`, `cagatay`, `okkes`.
 3. Her iş PR ile main'e girer. En az 1 kişinin onayı gerekir.
-4. PR küçük olsun, tek göreve bağlı olsun. PR açıklamasında görev numarası yazılır (ör. `F1.5`).
+4. Birbirine bağlı görevler aynı PR'da toplanabilir (ör. F2.1-F2.6). PR açıklamasında görev numaraları yazılır. Her alt görevde PR açmak gerekmez.
 5. Çalışmaya başlamadan önce main'den güncelle.
 6. Commit mesajı Türkçe, kısa, ne yapıldığını söyler.
 
