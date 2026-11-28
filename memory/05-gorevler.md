@@ -12,9 +12,9 @@
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
 | F0.1 | GitHub reposunu aç, ekibi ekle, `main` için branch koruması (PR + 1 onay) | Yapılacak | Ökkeş | — | — | |
-| F0.2 | `uv` projesi: Python 3.11; torch (CPU), numpy, fastapi, uvicorn, httpx, blosc2. `uv.lock` commit | İncelemede | Ökkeş | F0.1 | — | torch 2.15 CPU, fastapi 0.165, blosc2 4.17 |
-| F0.3 | Kod iskeleti: paket dizinleri, `--role master\|worker` giriş noktası, `.gitignore` | İncelemede | Ökkeş | F0.2 | — | `ddt --role master\|worker`, `/ping` test endpoint'i |
-| F0.4 | Veri hazırlama scripti: TinyStories train ilk ~100MB (son yarım hikaye atılır), valid; vocab üretimi; `.cache/` kodlama. Herkes aynı vocab'ı üretmeli | İncelemede | Ökkeş | F0.3 | — | `uv run ddt-data`. 98.5M train, 22.2M valid karakter, vocab 90 |
+| F0.2 | `uv` projesi: Python 3.11; torch (CPU), numpy, fastapi, uvicorn, httpx, blosc2. `uv.lock` commit | Bitti | Ökkeş | F0.1 | — | torch 2.15 CPU, fastapi 0.165, blosc2 4.17 |
+| F0.3 | Kod iskeleti: paket dizinleri, `--role master\|worker` giriş noktası, `.gitignore` | Bitti | Ökkeş | F0.2 | — | `ddt --role master\|worker`, `/ping` test endpoint'i |
+| F0.4 | Veri hazırlama scripti: TinyStories train ilk ~100MB (son yarım hikaye atılır), valid; vocab üretimi; `.cache/` kodlama. Herkes aynı vocab'ı üretmeli | Bitti | Ökkeş | F0.3 | — | `uv run ddt-data`. 98.5M train, 22.2M valid karakter, vocab 90 |
 | F0.5 | Tailscale hesabının açılması, 4 bilgisayarın tailnet'e katılması, IP/hostname listesinin `08`'e yazılması | Devam | Ökkeş | — | — | K-032. Herkes kendi cihazını ekler |
 
 ## F1 — İletişim altyapısı (M0)
