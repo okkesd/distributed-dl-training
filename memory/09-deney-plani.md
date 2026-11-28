@@ -78,14 +78,16 @@ lr taraması — Küçük, 5000 adım, batch 256:
 | **0.03** | **1.479** | 7.3 |
 | 0.1 | 1.515 | 8.4 |
 
-Adım süresi (B0, batch 256): Küçük 7.3 ms, Orta 53 ms, Büyük 179 ms.
-→ 5000 adım monolit: Küçük ~40 sn, Orta ~4.5 dk, Büyük ~15 dk.
+Adım süresi (B0, batch 256): Küçük 7.3 ms, Orta 53 ms, Büyük 179 ms, XL 460 ms (ölçüm aralığına göre 250-565 ms oynadı).
+→ 5000 adım monolit: Küçük ~40 sn, Orta ~4.5 dk, Büyük ~15 dk, XL 38 dk (ölçüldü).
+
+XL, 5000 adım, lr 0.03: val 1.402 (Küçük aynı ayarla 1.479). Örnek metin hâlâ anlamsız; anlamlı çıktı için daha uzun eğitim gerekir.
 
 Komut: `uv run ddt-train --method b0 --model <model> --steps <n> --lr 0.03`
 
 ## XL dağıtık süre tahmini (2026-11-28, ölçülmedi — F1.8 ile doğrulanacak)
 
-Varsayım: XL, batch 256, fp32, 4 düğüm (3 worker + ana düğüm), monolit ~0.5 sn/adım.
+Varsayım: XL, batch 256, fp32, 4 düğüm (3 worker + ana düğüm), monolit ~0.5 sn/adım (ölçülen: 0.46).
 
 Adım başı aktarım:
 - Y2: ana düğüm ~39 MB gönderir + ~39 MB alır (2 katman çifti, ileri + geri).
