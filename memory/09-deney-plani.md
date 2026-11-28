@@ -39,6 +39,7 @@ Modern blok (RMSNorm, RoPE, SwiGLU) kullanılırsa sayılar biraz oynar, ~50M ci
 | TinyShakespeare | Hızlı deneme, hata ayıklama | ~1MB | Opsiyonel, sadece küçük modellerde |
 
 - Veri sadece ana düğümde gerekir (K-008).
+- Hazırlama: `uv run ddt-data` (F0.4). Sonuç: train 95.4MB → 98.5M karakter, valid 22.2M karakter, vocab 90 (kapsama %99.9999). sha: train `2f82a3e9d3634763`, valid `6874bae9a4c1a4e7`.
 - Tam dosyalar `~/okkes/school/dagitik/` altında mevcut (train 2.2GB, valid 22.5MB).
 
 ## Yöntemler
