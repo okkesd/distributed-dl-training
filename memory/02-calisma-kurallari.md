@@ -44,6 +44,15 @@
 4. Veri dosyaları, `.cache/`, checkpoint'ler, loglar ve sonuç ham verisi git'e girmez.
 5. Ölçüm kodu süreyi `time.perf_counter_ns()` ile ölçer. Makineler arası timestamp karşılaştırılmaz (K-011).
 6. Yeni hesap kodu, B0 ile doğruluk testi olmadan merge edilmez.
+7. Worker ve ana düğüm endpoint'leri kişi/alan bazlı ayrı dosyalarda `APIRouter` olarak yazılır. `worker/app.py` ve ana düğüm uygulaması sadece router'ları `include_router` ile ekler, içine endpoint yazılmaz. Gerekçe: aynı dosyada çalışan kişiler arasında merge conflict çıkmaz.
+   | Dosya | Endpoint'ler | Sahip |
+   |-------|--------------|-------|
+   | `worker/health.py` | `/health`, `/info` | Selin |
+   | `worker/weights.py` | `/setup`, `/weights` | Rabia - Çağatay |
+   | `worker/compute.py` | `/forward`, `/backward`, `/step` | Ökkeş |
+   | `master/registry.py` | `/register`, `/health` | Selin |
+   | `master/results.py` | `/result` | Ökkeş |
+   Yeni endpoint grubu gerekiyorsa yeni dosya açılır, tabloya eklenir.
 
 ## Claude ile çalışma
 

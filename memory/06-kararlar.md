@@ -48,6 +48,7 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
 - **K-018** · 2026-11-28 · Ekip — `uv`, Python 3.11, tek proje, `--role master|worker`.
 - **K-020** · 2026-11-28 · Ekip — Memory tek kaynak, Sheets bırakıldı. Herkes günceller, `02` kurallarına göre. Memory Türkçe.
 - **K-021** · 2026-11-28 · Ekip — Kod: isimler İngilizce, yorum ve loglar Türkçe.
+- **K-037** · 2026-11-28 · Ökkeş — Endpoint'ler alan bazlı ayrı `APIRouter` dosyalarında yazılır (`02` kod kuralı 7). Gerekçe: merge conflict önlemek.
 - **K-022** · 2026-11-28 · Ökkeş — GitHub reposunu Ökkeş açar. Kişi bazlı branch'ler, PR ile main'e alınır.
 - **K-023** · 2026-11-28 · Ekip — Teslim 2026-12-10. Ara teslim yok.
 - **K-024** · 2026-11-28 · Ekip — Görevler önce fazlara bölünür, atamalar sonra yapılır. Sheets'teki ilk atamalar korunur.
