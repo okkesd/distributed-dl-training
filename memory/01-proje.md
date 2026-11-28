@@ -34,6 +34,7 @@ Backward'da düğüm, gelen gradyanı alır ve bir önceki gradyanı üretip gö
 2. Kablosuz LAN üzerinde ölçüm
 3. Data parallelism
 4. GPU üzerinde test
+5. Model şekli: az-geniş vs çok-dar katman, aynı parametre (F12.8)
 
 ## Kapsam dışı
 

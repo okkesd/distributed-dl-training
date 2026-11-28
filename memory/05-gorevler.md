@@ -137,3 +137,4 @@
 | F12.5 | Kablosuz LAN üzerinde ölçüm (tailnet ile karşılaştırma) | Yapılacak | — | F10.3 | — | S-007 |
 | F12.6 | Data parallelism | Yapılacak | — | F10.3 | — | |
 | F12.7 | GPU testi | Yapılacak | — | F10.3 | — | |
+| F12.8 | Model şekli karşılaştırması: aynı parametre (~46M) ile derin-dar (2048 ×11), XL (3584 ×4), sığ-geniş (5796 ×2), tek katman (21504 ×1). B1, Y1, Y2 süre ve val loss. Hangisi tek makinede, hangisi dağıtıkta iyi | Yapılacak | Ökkeş | F10.3 | — | S-024. En sonda, opsiyonel |
