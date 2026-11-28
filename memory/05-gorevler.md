@@ -28,7 +28,7 @@
 | F1.5 | `GET /info`: CPU modeli, çekirdek, RAM, thread ayarı, OS, Python/torch sürümü, tailnet IP. Ana düğüm tüm worker'lardan toplayıp run loguna yazar | Yapılacak | Selin | F1.1, F1.3 | 2 | |
 | F1.6 | `GET /health` + ana düğümde periyodik health check (aralık S-010) | Yapılacak | Selin | F1.1, F1.3 | 2 | |
 | F1.7 | Dinamik kayıt: worker açılışta ana düğüme `POST /register` yapar; ana düğüm aktif worker listesini tutar | Yapılacak | Selin | F1.5, F1.6 | 2 | K-013 |
-| F1.8 | Ağ ölçüm aracı: düğüm çiftleri arası RTT ve bant genişliği (farklı boyutta tensör gönder-al). Her deneyden önce çalışır, sonucu loga yazar | Yapılacak | Selin | F1.4 | — | |
+| F1.8 | Ağ ölçüm aracı: düğüm çiftleri arası RTT ve bant genişliği (farklı boyutta tensör gönder-al). Her deneyden önce çalışır, sonucu loga yazar | Yapılacak | Selin | F1.4 | — | Öncelikli: ekip tailnet'e katılınca herkes ana düğüme `iperf3` ile ölçsün, sonuç `08` düğüm tablosuna. S-020 buna bağlı |
 
 ## F2 — Model ve baseline (M0)
 
@@ -76,7 +76,7 @@
 | F6.1 | Zincir yönlendirme: her stage çıktısını sonraki stage'e, gradyanı önceki stage'e gönderir. İlk stage ana düğümde, son stage çıktıyı ana düğüme gönderir | Yapılacak | Ökkeş | F5.3 | — | İletim şeklini seç, K-027'ye yaz |
 | F6.2 | Naive mod (1 micro-batch) ile Küçük MLP uçtan uca eğitim | Yapılacak | Ökkeş | F6.1 | — | |
 | F6.3 | Micro-batch pipeline (GPipe: tüm micro-batch'ler forward, sonra hepsi backward, gradyan biriktir, adım sonunda güncelle) | Yapılacak | Ökkeş | F6.2 | — | K-009 |
-| F6.4 | Doğruluk testi: Y1 vs B0 (Küçük, Orta, Büyük) | Yapılacak | Ökkeş | F6.3 | 7 | |
+| F6.4 | Doğruluk testi: Y1 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Ökkeş | F6.3 | 7 | |
 
 ## F7 — Y2: katman içi dağıtık eğitim (M2)
 
@@ -85,7 +85,7 @@
 | F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | |
 | F7.2 | Küçük MLP uçtan uca eğitim | Yapılacak | Rabia - Çağatay | F7.1 | — | |
 | F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Yapılacak | Ökkeş - Rabia - Çağatay | F7.2 | — | S-002, S-003 |
-| F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |
+| F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |
 
 ## F8 — Sıkıştırma (M2)
 
@@ -112,7 +112,7 @@
 |----|-------|-------|------|---------|------|-----|
 | F10.1 | Deney koşturucu: config (model, yöntem, düğüm sayısı, sıkıştırma) → çalıştır → logları topla. Run başında `/info` ve ağ ölçümü | Yapılacak | Selin | F2.3, F1.8 | — | Erken başlanabilir |
 | F10.2 | Doğruluk deneyleri: tüm model × yöntem kombinasyonları | Yapılacak | Ekip | F6.4, F7.4 | 7 | Koordinasyon: Ökkeş |
-| F10.3 | Süre deneyleri: Küçük, Orta, Büyük × B1, Y1, Y2 × düğüm sayısı (`09` matrisi) | Yapılacak | Ekip | F10.1, F10.2 | 7, 8 | Koordinasyon: Ökkeş |
+| F10.3 | Süre deneyleri: Küçük, Orta, Büyük, XL × B1, Y1, Y2 × düğüm sayısı (`09` matrisi) | Yapılacak | Ekip | F10.1, F10.2 | 7, 8 | Koordinasyon: Ökkeş |
 | F10.4 | Tekrarlar (vakit kalırsa 3) | Yapılacak | Ekip | F10.3 | 8 | K-016. Koordinasyon: Ökkeş |
 | F10.5 | Analiz: logları birleştir; adım süresi, hesap/iletişim/serileştirme/bekleme dağılımı, aktarılan bayt | Yapılacak | Selin | F2.3 | 7 | Script erken yazılabilir |
 
@@ -129,7 +129,7 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F12.1 | MLP XL deneyleri | Yapılacak | Ökkeş | F10.3 | 8 | |
+| F12.1 | MLP XL deneyleri | İptal | Ökkeş | F10.3 | 8 | XL zorunlu kapsama alındı, F10.3'e dahil (K-044) |
 | F12.2 | Transformer: elle forward/backward (attention, softmax, RMSNorm/LayerNorm, RoPE, SwiGLU) | Yapılacak | Ökkeş | F10.3 | — | |
 | F12.3 | Transformer: 8k byte-level BPE tokenizer, ~500MB veri hazırlama | Yapılacak | Ökkeş | — | — | |
 | F12.4 | Transformer: Y1 ve Y2 (12 head → 3 worker'a eşit) | Yapılacak | Ökkeş | F12.2 | — | |

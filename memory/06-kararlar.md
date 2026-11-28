@@ -10,6 +10,7 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
 - **K-004** · 2026-11-28 · Ekip — Torch sadece tensör/matris işlemleri için kullanılır. Dağıtık tarafta autograd yok, backward elle yazılır.
 - **K-005** · 2026-11-28 · Ekip — İki baseline: B0 (torch autograd, doğruluk referansı), B1 (elle yazılmış kod tek makinede, hız referansı). Gerekçe: B1 vs Y1/Y2 farkı sadece dağıtımdan gelir.
 - **K-006** · 2026-11-28 · Ekip — Data parallelism yapılmaz, opsiyonel. Gerekçe: zaman yetersiz.
+- **K-044** · 2026-11-28 · Ökkeş — XL MLP (46M) zorunlu kapsama alındı. Gerekçe: matris bölmenin (Y2) monolitten hızlı olabileceği nokta en büyük modelde ortaya çıkar; crossover'ı göstermek için gerekli. K-002'deki "Küçük, Orta, Büyük zorunlu" → "Küçük, Orta, Büyük, XL zorunlu".
 - **K-015** · 2026-11-28 · Ekip — Küçük MLP büyütülmez. Katman sayısının izin verdiği daha az düğümle denenir. Düğüm sayısı deney değişkenidir.
 
 ## Mimari

@@ -8,6 +8,7 @@ Kullanım:
 Çıktı: runs/<name>/{history.csv, summary.json, final.pt, sample.txt}
 """
 import argparse
+import functools
 import csv
 import json
 import time
@@ -20,6 +21,8 @@ import torch
 from ddt import data
 from ddt.model.config import MODELS, MLPConfig
 from ddt.model.params import Params, get_init
+
+print = functools.partial(print, flush=True)  # log dosyasına anında yazılsın
 
 
 @dataclass

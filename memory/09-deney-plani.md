@@ -2,7 +2,7 @@
 
 ## Modeller
 
-### MLP ailesi (Bengio tarzı, karakter seviyesi) — zorunlu
+### MLP ailesi (Bengio tarzı, karakter seviyesi) — hepsi zorunlu (K-044)
 
 Bağlam 64 karakter, embedding 32 → girdi 2048. Gizli katmanlarda tanh, her katmanda bias. Vocab 90.
 
@@ -11,7 +11,7 @@ Bağlam 64 karakter, embedding 32 → girdi 2048. Gizli katmanlarda tanh, her ka
 | Küçük | 2048 → 256 → 90 | 2 | 550,554 (2.1 MB) | 2 | Zorunlu |
 | Orta | 2048 → 1024 ×3 → 90 | 4 | 4,292,506 (16.4 MB) | 4 | Zorunlu |
 | Büyük | 2048 → 2048 ×4 → 90 | 5 | 16,972,698 (64.7 MB) | 5 | Zorunlu |
-| XL | 2048 → 3584 ×4 → 90 | 5 | 46,215,066 (176.3 MB) | 5 | Opsiyonel |
+| XL | 2048 → 3584 ×4 → 90 | 5 | 46,215,066 (176.3 MB) | 5 | Zorunlu (K-044) |
 
 - Önceki XL (4096 genişlik, ~59M) 50M sınırını aştığı için 3584'e düşürüldü.
 - Küçük büyütülmez, daha az düğümle denenir (K-015).
@@ -83,6 +83,27 @@ Adım süresi (B0, batch 256): Küçük 7.3 ms, Orta 53 ms, Büyük 179 ms.
 
 Komut: `uv run ddt-train --method b0 --model <model> --steps <n> --lr 0.03`
 
+## XL dağıtık süre tahmini (2026-11-28, ölçülmedi — F1.8 ile doğrulanacak)
+
+Varsayım: XL, batch 256, fp32, 4 düğüm (3 worker + ana düğüm), monolit ~0.5 sn/adım.
+
+Adım başı aktarım:
+- Y2: ana düğüm ~39 MB gönderir + ~39 MB alır (2 katman çifti, ileri + geri).
+- Y1: her stage sınırında 3.7 MB ileri + 3.7 MB geri.
+
+| Senaryo | Y2 sn/adım | Y2 5000 adım | Y1 sn/adım | Y1 5000 adım |
+|---------|-----------|--------------|-----------|--------------|
+| Ev interneti 20 Mbps upload | ~16 | ~22 saat | ~6 | ~8 saat |
+| Ev interneti 100 Mbps upload | ~3 | ~4.5 saat | ~2 | ~3 saat |
+| Kablolu LAN 1 Gbps | ~0.45 | ~40 dk | ~0.6 | ~50 dk |
+| Monolit | ~0.5 | ~40 dk | | |
+
+Çıkarımlar:
+- Hesap 4'e bölününce ~0.13 sn/adım; internette ağ süresi bunun 10-100 katı.
+- Batch boyutu oranı değiştirmez (hesap ve iletişim ikisi de batch ile doğrusal).
+- Y2'de iletişim/hesap oranı ∝ düğüm sayısı / gizli boyut. Geniş model + hızlı ağ Y2 lehine.
+- Y2 ancak ~1 Gbps LAN'da monolitle başa baş. Crossover'ı göstermek için LAN testi gerekebilir (S-020).
+
 ## Deney matrisi
 
 Doğruluk testi her kombinasyon için hız ölçümünden önce geçmeli (K-012).
@@ -92,11 +113,11 @@ Doğruluk testi her kombinasyon için hız ölçümünden önce geçmeli (K-012)
 | Küçük | ✓ | ✓ | 2 | 2, 3, 4 |
 | Orta | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
 | Büyük | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
-| XL (ops.) | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
+| XL | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
 
 Ek boyutlar: sıkıştırma açık/kapalı (F8 sonucuna göre), ağ (tailnet / kablosuz LAN, opsiyonel).
 
-Zorunlu koşu sayısı (tekrar hariç): 3 model × (B1 + Y1 + Y2 kombinasyonları) ≈ 3 + 7 + 9 = **19 koşu**.
+Zorunlu koşu sayısı (tekrar hariç): 4 model, B1 + Y1 + Y2 kombinasyonları = 4 + 10 + 12 = **26 koşu**.
 
 ## Metrikler
 
