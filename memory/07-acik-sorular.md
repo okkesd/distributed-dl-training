@@ -13,7 +13,7 @@ Format: `S-xxx` — soru. Seçenekler / öneri. İlgili görev.
 - **S-020** — Gerçek ağ ölçümünden (F1.8, `iperf3`) sonra karar verilecek: (a) dağıtık koşularda adım sayısı, özellikle XL için (öneri: XL dağıtıkta 1000 adım); (b) LAN testi (F12.5) zorunlu kapsama alınacak mı. Tahminler `09` → "XL dağıtık süre tahmini". → F1.8, F12.5
 - **S-015** — Checkpoint sıklığı ve formatı (`torch.save` + run metadata + momentum durumu). → F4.4
 - **S-021** — Y1 ve Y2 çok büyük matrislerde bile crossover göstermezse data parallelism (K-006, F12.6) öne alınacak mı? Not: her adım gradyan ortalaması XL'de ~176MB/adım, Y2'den (~78MB) kötü. Sadece K adımda bir model ortalaması (local SGD) ile kazanır; sonuç B0 ile birebir aynı olmaz. → F10.6, F12.6
-- **S-022** — Y2'de toplama ana düğümde mi (yıldız, K-009), worker'lar arası ring all-reduce ile mi? Ring'de her düğüm toplamın tamamını alır, sonraki katmana broadcast gerekmez, ana düğüm darboğaz olmaz. XL: ana düğüm adım başı ~39MB gönder + ~39MB al (yıldız) → düğüm başı ~22MB + ~22MB (ring). Topoloji yıldızdan tam bağlıya döner. → F7, F10.6
+- **S-022** — Y2'de toplama ana düğümde mi (yıldız, K-009), worker'lar arası ring all-reduce ile mi? Ring'de her düğüm toplamın tamamını alır, sonraki katmana broadcast gerekmez, ana düğüm darboğaz olmaz. XL: ana düğüm adım başı ~39MB gönder + ~39MB al (yıldız) → düğüm başı ~22MB + ~22MB (ring). Topoloji yıldızdan tam bağlıya döner. Karar F7'ye gelince verilecek (Ökkeş). → F7, F10.6
 - **S-023** — HTTP/serileştirme yavaş kalırsa iletim katmanı Rust/C'de veya ham TCP ile yazılır mı? Hesap iki tarafta da torch (C++), karşılaştırma bozulmaz; raporda belirtilir. Önce ölç (F1.8, F8.2), sonra Python içi çözümleri dene (sıfır kopya `torch.frombuffer`, ham socket). → F5, F8
 
 ## Çözülenler

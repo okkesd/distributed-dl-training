@@ -115,7 +115,7 @@
 | F10.3 | Süre deneyleri: Küçük, Orta, Büyük, XL × B1, Y1, Y2 × düğüm sayısı (`09` matrisi) | Yapılacak | Ekip | F10.1, F10.2 | 7, 8 | Koordinasyon: Ökkeş |
 | F10.4 | Tekrarlar (vakit kalırsa 3) | Yapılacak | Ekip | F10.3 | 8 | K-016. Koordinasyon: Ökkeş |
 | F10.5 | Analiz: logları birleştir; adım süresi, hesap/iletişim/serileştirme/bekleme dağılımı, aktarılan bayt | Yapılacak | Selin | F2.3 | 7 | Script erken yazılabilir |
-| F10.6 | Crossover mikro benchmark (K-045): matris boyutu taraması, her boyutta 1 forward+backward pass, 1000 tekrar ortalaması. m4 (lokal 4 thread), m16 (lokal 16 thread, ideal), n (4 düğüm × 4 thread, Y1 ve Y2). n > m olduğu boyutu bul | Yapılacak | Ökkeş | F5, F7.2 | — | Lokal m kısmı hemen yazılabilir. Sonuç F11.3'e |
+| F10.6 | Crossover mikro benchmark (K-045): matris boyutu taraması, her boyutta 1 forward+backward pass, 1000 tekrar ortalaması. m4 (lokal 4 thread), m16 (lokal 16 thread, ideal), n (4 düğüm × 4 thread, Y1 ve Y2). n > m olduğu boyutu bul | Devam | Ökkeş | F5, F7.2 | — | Lokal m: `uv run ddt-bench layer\|model` (`src/ddt/bench.py`). Gece ölçümü `scripts/night_bench.sh` (2026-11-29). Sonuç F11.3'e |
 
 ## F11 — Rapor (M5)
 
