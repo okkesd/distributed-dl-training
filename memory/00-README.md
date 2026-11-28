@@ -22,4 +22,4 @@ Projenin tek bilgi kaynağı bu klasördür. Google Sheets bırakıldı (K-020).
 
 - Teslim: **2026-12-10**
 - Şu anki faz: **Faz 0 — Kurulum**
-- Tüm içerik taslak. Planlama sürüyor.
+- Planlama ve görev ataması bitti. Kurulum: kök `README.md`.

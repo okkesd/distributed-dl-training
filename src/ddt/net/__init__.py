@@ -1,0 +1,6 @@
+"""Ağ katmanı.
+
+- serialize.py — F1.2 (Rabia): tensör encode/decode, header'lar (memory/08-mimari.md)
+- client.py    — F1.4 (Çağatay): httpx keep-alive client, timeout, süre ölçümü
+- compress.py  — F8 (Rabia): blosc2 + zstd + shuffle
+"""
