@@ -8,14 +8,15 @@ Bağlam 64 karakter, embedding 32 → girdi 2048. Gizli katmanlarda tanh, her ka
 
 | Model | Mimari | Linear sayısı | Parametre | Y1 en fazla stage | Durum |
 |-------|--------|---------------|-----------|-------------------|-------|
-| Küçük | 2048 → 256 → 90 | 2 | ~0.55M | 2 | Zorunlu |
-| Orta | 2048 → 1024 ×3 → 90 | 4 | ~4.3M | 4 | Zorunlu |
-| Büyük | 2048 → 2048 ×4 → 90 | 5 | ~17M | 5 | Zorunlu |
-| XL | 2048 → 3584 ×4 → 90 | 5 | ~46M | 5 | Opsiyonel |
+| Küçük | 2048 → 256 → 90 | 2 | 550,554 (2.1 MB) | 2 | Zorunlu |
+| Orta | 2048 → 1024 ×3 → 90 | 4 | 4,292,506 (16.4 MB) | 4 | Zorunlu |
+| Büyük | 2048 → 2048 ×4 → 90 | 5 | 16,972,698 (64.7 MB) | 5 | Zorunlu |
+| XL | 2048 → 3584 ×4 → 90 | 5 | 46,215,066 (176.3 MB) | 5 | Opsiyonel |
 
 - Önceki XL (4096 genişlik, ~59M) 50M sınırını aştığı için 3584'e düşürüldü.
 - Küçük büyütülmez, daha az düğümle denenir (K-015).
-- Mevcut kod: `~/okkes/school/dagitik/model_train.py` (Küçük, torch 2.15 CPU).
+- Config: `src/ddt/model/config.py` (`MODELS`). Özet: `uv run python -m ddt.model.config`.
+- Eski kod (referans): `~/okkes/school/dagitik/model_train.py`. Bu projede sıfırdan yazılıyor.
 
 ### Transformer ailesi — opsiyonel (F12)
 

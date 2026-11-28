@@ -34,7 +34,7 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F2.1 | MLP ailesi config'i: Küçük, Orta, Büyük, XL (`09`'daki tablo). Parametre sayıları kodla doğrulanır | Yapılacak | Ökkeş | F0.3 | 3 | |
+| F2.1 | MLP ailesi config'i: Küçük, Orta, Büyük, XL (`09`'daki tablo). Parametre sayıları kodla doğrulanır | İncelemede | Ökkeş | F0.3 | 3 | `src/ddt/model/config.py`, `MODELS["kucuk"\|"orta"\|"buyuk"\|"xl"]` |
 | F2.2 | B0: torch autograd ile monolit eğitim. `dagitik/model_train.py`'den taşınır, çok katmanlı hale getirilir | Yapılacak | Ökkeş | F2.1, F0.4 | 3 | |
 | F2.3 | Ortak log altyapısı: JSONL logger, `perf_counter_ns` zamanlayıcı, olay şeması (`08`) | Yapılacak | Selin | F0.3 | — | Tüm fazlar kullanır |
 | F2.4 | Elle forward/backward: Linear, tanh, cross-entropy (softmax ile birlikte), embedding. Autograd kapalı, sadece torch tensör işlemleri. SGD güncellemesi | Yapılacak | Ökkeş | F2.1 | — | K-004 |
