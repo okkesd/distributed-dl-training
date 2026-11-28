@@ -56,7 +56,11 @@ def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params):
         from ddt.model.reference import B0Backend
 
         return B0Backend(mcfg, params, tc.momentum)
-    raise ValueError(f"bilinmeyen yöntem: {tc.method} (B1: F2.5, Y1: F6, Y2: F7)")
+    if tc.method == "b1":
+        from ddt.model.manual import B1Backend
+
+        return B1Backend(mcfg, params, tc.momentum)
+    raise ValueError(f"bilinmeyen yöntem: {tc.method} (Y1: F6, Y2: F7)")
 
 
 def eval_loss(backend, ex: torch.Tensor, ey: torch.Tensor, chunk: int = 1024) -> float:

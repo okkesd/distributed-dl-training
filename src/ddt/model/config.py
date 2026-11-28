@@ -63,10 +63,10 @@ MODELS: dict[str, MLPConfig] = {
     "kucuk": MLPConfig("kucuk", hidden=(256,)),
     "orta": MLPConfig("orta", hidden=(1024,) * 3),
     "buyuk": MLPConfig("buyuk", hidden=(2048,) * 4),
-    "xl": MLPConfig("xl", hidden=(3584,) * 4),  # opsiyonel
+    "xl": MLPConfig("xl", hidden=(3584,) * 4),
 }
 
-REQUIRED = ("kucuk", "orta", "buyuk")
+REQUIRED = ("kucuk", "orta", "buyuk", "xl")  # K-044
 
 
 def summary(batch: int = 256) -> str:

@@ -37,9 +37,9 @@
 | F2.1 | MLP ailesi config'i: Küçük, Orta, Büyük, XL (`09`'daki tablo). Parametre sayıları kodla doğrulanır | İncelemede | Ökkeş | F0.3 | 3 | `src/ddt/model/config.py`, `MODELS["kucuk"\|"orta"\|"buyuk"\|"xl"]` |
 | F2.2 | B0: torch autograd ile monolit eğitim. `dagitik/model_train.py`'den taşınır, çok katmanlı hale getirilir | İncelemede | Ökkeş | F2.1, F0.4 | 3 | `uv run ddt-train --method b0`. `ddt/train.py` ortak döngü, `model/reference.py`, `model/params.py` |
 | F2.3 | Ortak log altyapısı: JSONL logger, `perf_counter_ns` zamanlayıcı, olay şeması (`08`) | Yapılacak | Selin | F0.3 | — | Tüm fazlar kullanır |
-| F2.4 | Elle forward/backward: Linear, tanh, cross-entropy (softmax ile birlikte), embedding. Autograd kapalı, sadece torch tensör işlemleri. SGD güncellemesi | Yapılacak | Ökkeş | F2.1 | — | K-004 |
-| F2.5 | B1: F2.4 ile monolit eğitim döngüsü | Yapılacak | Ökkeş | F2.4, F2.3 | — | |
-| F2.6 | Doğruluk testi: aynı seed ve batch ile B0 ve B1'in loss ve gradyanlarını adım adım karşılaştır (tolerans S-005) | Yapılacak | Ökkeş | F2.2, F2.5 | — | K-012 |
+| F2.4 | Elle forward/backward: Linear, tanh, cross-entropy (softmax ile birlikte), embedding. Autograd kapalı, sadece torch tensör işlemleri. SGD güncellemesi | İncelemede | Ökkeş | F2.1 | — | K-004. `src/ddt/model/ops.py` (saf fonksiyonlar, Y1/Y2 de kullanır) |
+| F2.5 | B1: F2.4 ile monolit eğitim döngüsü | İncelemede | Ökkeş | F2.4, F2.3 | — | `--method b1`, `model/manual.py`. 4 model 5000 adım koşuldu, val B0 ile aynı, hız B0 ile aynı (`09`). JSONL log F2.3 gelince eklenecek |
+| F2.6 | Doğruluk testi: aynı seed ve batch ile B0 ve B1'in loss ve gradyanlarını adım adım karşılaştır (tolerans S-005) | İncelemede | Ökkeş | F2.2, F2.5 | — | K-012, K-046. `tests/test_b1.py`: gradyanlar (test, Küçük, Orta) ve 30 adım sonrası ağırlıklar tolerans içinde |
 | F2.7 | B0 Küçük ile lr taraması (0.01/0.03/0.1), loss eğrisine göre adım sayısının belirlenmesi; `09` ve K-030'un güncellenmesi | Devam | Ökkeş | F2.2 | — | lr=0.03 seçildi (K-043). Adım sayısı dağıtık ölçüme bağlı (K-038) |
 
 ## F3 — Model bölme (M1)
@@ -115,6 +115,7 @@
 | F10.3 | Süre deneyleri: Küçük, Orta, Büyük, XL × B1, Y1, Y2 × düğüm sayısı (`09` matrisi) | Yapılacak | Ekip | F10.1, F10.2 | 7, 8 | Koordinasyon: Ökkeş |
 | F10.4 | Tekrarlar (vakit kalırsa 3) | Yapılacak | Ekip | F10.3 | 8 | K-016. Koordinasyon: Ökkeş |
 | F10.5 | Analiz: logları birleştir; adım süresi, hesap/iletişim/serileştirme/bekleme dağılımı, aktarılan bayt | Yapılacak | Selin | F2.3 | 7 | Script erken yazılabilir |
+| F10.6 | Crossover mikro benchmark (K-045): matris boyutu taraması, her boyutta 1 forward+backward pass, 1000 tekrar ortalaması. m4 (lokal 4 thread), m16 (lokal 16 thread, ideal), n (4 düğüm × 4 thread, Y1 ve Y2). n > m olduğu boyutu bul | Yapılacak | Ökkeş | F5, F7.2 | — | Lokal m kısmı hemen yazılabilir. Sonuç F11.3'e |
 
 ## F11 — Rapor (M5)
 
@@ -122,7 +123,7 @@
 |----|-------|-------|------|---------|------|-----|
 | F11.1 | Grafikler: yöntem başına toplam süre, süre dağılımı (stacked), model boyutu vs süre, loss eğrileri | Yapılacak | Selin | F10.5 | 7 | |
 | F11.2 | Rapor: yöntem, mimari, deney düzeni, sonuçlar, darboğazlar, sınırlamalar (CPU farkları, ağ) | Yapılacak | Herkes | F11.1 | 7 | |
-| F11.3 | Crossover analizi: ağ maliyeti hangi model boyutunda hesabın altına iniyor | Yapılacak | Ökkeş | F10.3 | 8 | Hedef 4 |
+| F11.3 | Crossover analizi: ağ maliyeti hangi model boyutunda hesabın altına iniyor | Yapılacak | Ökkeş | F10.3, F10.6 | 8 | Hedef 4 |
 | F11.4 | Sunum | Yapılacak | Herkes | F11.2 | — | K-033. Detaylar sona doğru |
 
 ## F12 — Opsiyonel

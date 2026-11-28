@@ -12,6 +12,7 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
 - **K-006** · 2026-11-28 · Ekip — Data parallelism yapılmaz, opsiyonel. Gerekçe: zaman yetersiz.
 - **K-044** · 2026-11-28 · Ökkeş — XL MLP (46M) zorunlu kapsama alındı. Gerekçe: matris bölmenin (Y2) monolitten hızlı olabileceği nokta en büyük modelde ortaya çıkar; crossover'ı göstermek için gerekli. K-002'deki "Küçük, Orta, Büyük zorunlu" → "Küçük, Orta, Büyük, XL zorunlu".
 - **K-015** · 2026-11-28 · Ekip — Küçük MLP büyütülmez. Katman sayısının izin verdiği daha az düğümle denenir. Düğüm sayısı deney değişkenidir.
+- **K-045** · 2026-11-28 · Ökkeş — Crossover mikro benchmark ile ölçülür (F10.6). m = tek makinede 1 forward+backward pass süresi, n = aynı pass dağıtık (böl, gönder, hesapla, geri al, birleştir). 1000 tekrar ortalaması. Matris boyutu taranır, n > m eşiği aranır. Ek olarak lokal 16 thread ölçülür: dağıtmak = thread eklemek + ağ maliyeti. Gerekçe: tam eğitimden daha kontrollü, boyut ekseninde sürekli eğri verir.
 
 ## Mimari
 
@@ -27,6 +28,7 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
 - **K-026** · 2026-11-28 · Ökkeş — Ana düğüm hesaba katılır, Y1'de de Y2'de de. Y1'de ana düğüm ilk stage'i (embedding + ilk katmanlar) alır. Düğüm sayısına ana düğüm dahildir.
 - **K-027** · 2026-11-28 · Ökkeş — Y1'de stage'ler arası iletim şekli (asenkron zincir / ana düğüm sırayla çağırır) F6.1'i yapan kişi tarafından seçilir. Seçim buraya yazılır.
 - **K-028** · 2026-11-28 · Ekip — Paralellik: tek worker process, matris çarpımı torch intra-op thread'leriyle (`set_num_threads(4)`). Multiprocess yok, torch hesap sırasında GIL'i bırakır. Hesap endpointleri `def` (async değil). uvicorn tek process. Worker'da hesap kilidi: aynı anda tek hesap, iletişim kilitsiz. Gerekçe: aşırı thread kullanımını ve event loop kilitlenmesini önler.
+- **K-046** · 2026-11-28 · Ökkeş — Doğruluk toleransı fp32 `rtol=1e-4, atol=1e-5` (S-005 önerisi). B0-B1 testi bununla geçti. Y1/Y2 aynı toleransı kullanır.
 
 ## Ölçüm ve deney
 

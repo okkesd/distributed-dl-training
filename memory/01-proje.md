@@ -20,7 +20,7 @@ Backward'da düğüm, gelen gradyanı alır ve bir önceki gradyanı üretip gö
 1. **Doğruluk:** Y1 ve Y2, B0 ile tolerans içinde aynı sonucu üretir.
 2. **Süre karşılaştırması:** Y1 ve Y2'nin eğitim süresi B1 ile karşılaştırılır. Sürenin nerede harcandığı (hesap, iletişim, serileştirme, bekleme) ölçülür ve darboğazlar gösterilir.
 3. **Resilience:** Worker kesilmesi, katılması ve ana düğüm çökmesi doğru sonucu bozmaz.
-4. **Crossover:** Model büyüdükçe ağ maliyetinin hesap maliyetinin altına indiği nokta CPU üzerinde gösterilir. Bu, 1-3 bittikten sonra yapılır.
+4. **Crossover:** Model büyüdükçe ağ maliyetinin hesap maliyetinin altına indiği nokta CPU üzerinde gösterilir. Mikro benchmark ile ölçülür (K-045, F10.6): lokal pass süresi m, dağıtık pass süresi n, n > m eşiği.
 
 ## Kapsam
 

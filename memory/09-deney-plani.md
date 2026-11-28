@@ -78,8 +78,21 @@ lr taraması — Küçük, 5000 adım, batch 256:
 | **0.03** | **1.479** | 7.3 |
 | 0.1 | 1.515 | 8.4 |
 
-Adım süresi (B0, batch 256): Küçük 7.3 ms, Orta 53 ms, Büyük 179 ms, XL 460 ms (ölçüm aralığına göre 250-565 ms oynadı).
-→ 5000 adım monolit: Küçük ~40 sn, Orta ~4.5 dk, Büyük ~15 dk, XL 38 dk (ölçüldü).
+Adım süresi — ilk ölçümler (B0): Küçük 7.3 ms, Orta 53 ms, Büyük 179 ms, XL 460 ms. **Bunlar şişik**, makine o sırada meşguldü.
+
+## B1 ölçümleri ve B0 karşılaştırması (5000 adım, lr 0.03)
+
+| Model | B0 val | B1 val | B1 ms/adım | B1 5000 adım |
+|-------|--------|--------|-----------|--------------|
+| Küçük | 1.4788 | 1.4788 | 2.6 | ~13 sn |
+| Orta | — | 1.3677 | 21 | ~1.8 dk |
+| Büyük | — | 1.3798 | 92 | ~7.7 dk |
+| XL | 1.4018 | 1.4018 | 235 | ~20 dk |
+
+- B1 val'i B0 ile aynı (4 hane).
+- Boş makinede arka arkaya 300 adım: B0 ve B1 hızı aynı (XL B0 235-273, B1 241-290 ms; Küçük B1 biraz hızlı).
+- Ölçüm gürültüsü ±%20. Hız ölçümleri boş makinede, şarja takılı, tekrarlı yapılmalı (F10.6).
+- Büyük'ün val'i Orta'dan kötü: 5000 adım büyük model için yetersiz olabilir.
 
 XL, 5000 adım, lr 0.03: val 1.402 (Küçük aynı ayarla 1.479). Örnek metin hâlâ anlamsız; anlamlı çıktı için daha uzun eğitim gerekir.
 
@@ -87,7 +100,7 @@ Komut: `uv run ddt-train --method b0 --model <model> --steps <n> --lr 0.03`
 
 ## XL dağıtık süre tahmini (2026-11-28, ölçülmedi — F1.8 ile doğrulanacak)
 
-Varsayım: XL, batch 256, fp32, 4 düğüm (3 worker + ana düğüm), monolit ~0.5 sn/adım (ölçülen: 0.46).
+Varsayım: XL, batch 256, fp32, 4 düğüm (3 worker + ana düğüm), monolit ~0.5 sn/adım. **Güncel: boş makinede monolit ~0.24 sn/adım, tablo buna göre iyimser.** 2.5G LAN'da Y2 yıldız ~0.25-0.4 (başa baş/kötü), ring all-reduce ile ~0.14 (S-022).
 
 Adım başı aktarım:
 - Y2: ana düğüm ~39 MB gönderir + ~39 MB alır (2 katman çifti, ileri + geri).
