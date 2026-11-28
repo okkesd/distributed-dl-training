@@ -130,4 +130,4 @@ F0.5'te doldurulacak.
 | Selin | | | | | | |
 | Rabia | | | | | | |
 | Çağatay | | | | | | |
-| Ökkeş | | | | | | |
+| Ökkeş | debian | 100.113.135.71 | | | | |

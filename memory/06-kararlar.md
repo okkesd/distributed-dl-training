@@ -54,3 +54,4 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
 - **K-032** · 2026-11-28 · Ökkeş — Tailscale hesabını Ökkeş açar, ekibi davet eder.
 - **K-033** · 2026-11-28 · Ökkeş — Teslimde rapor + sunum var. Detayları sona doğru konuşulacak.
 - **K-035** · 2026-11-28 · Ökkeş — Görev atamaları GitHub reposu açıldıktan sonra yapılacak.
+- **K-036** · 2026-11-28 · Ökkeş — Görev atamaları `05` ve `03`'teki gibi. Kritik yol (model, hesap, Y1) Ökkeş'te; Y2 iletişimi ve doğruluk testi Rabia-Çağatay'da; ortak dağıtık eğitimler ekipçe, koordinasyon Ökkeş.

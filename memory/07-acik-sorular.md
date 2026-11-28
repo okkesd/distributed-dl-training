@@ -10,13 +10,13 @@ Format: `S-xxx` — soru. Seçenekler / öneri. İlgili görev.
 - **S-007** — Kablosuz LAN denemesi yapılacak mı? Yapılırsa ne zaman, kimin cihazlarıyla? → F12.5
 - **S-009** — Y2 bölme şekli. Öneri (`08`): ardışık iki Linear için önce kolon bölme, sonra satır bölme. Böylece katman çifti başına tek toplama yapılır. → F3.2
 - **S-010** — Health check aralığı, istek timeout süresi, retry sayısı. → F1.6, F9.1
-- **S-012** — Atanmamış görevlerin kişileri. Repo açıldıktan sonra (K-035). → `05`
 - **S-014** — Sıkıştırma ne zaman açılır: her zaman, hiç, boyut eşiği üstünde? → F8.3
 - **S-015** — Checkpoint sıklığı ve formatı (`torch.save` + run metadata + momentum durumu). → F4.4
 
 ## Çözülenler
 
 - **S-006** — Tailscale hesabı? → K-032
+- **S-012** — Görev atamaları? → K-036
 - **S-016** — Join'de yeniden bölme? → K-034
 - **S-018** — Sunum/demo? → K-033
 - **S-001** — Tam eğitim mi, sabit adım mı? → K-029
