@@ -10,15 +10,14 @@ K-028: hesap endpointleri `def` (async değil) yazılır, hesap kilidi kullanıl
 """
 from fastapi import FastAPI
 
+from ddt.worker.ping import router as ping_router
+
 
 def create_app(name: str, master: str | None = None) -> FastAPI:
     app = FastAPI(title=f"ddt-worker-{name}")
     app.state.name = name
     app.state.master = master
 
-    @app.get("/ping")
-    def ping() -> dict:
-        # Kurulum testi için geçici. F1.6'da /health ile değiştirilecek.
-        return {"node": name, "role": "worker"}
+    app.include_router(ping_router)
 
     return app
