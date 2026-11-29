@@ -98,6 +98,38 @@ XL, 5000 adım, lr 0.03: val 1.402 (Küçük aynı ayarla 1.479). Örnek metin h
 
 Komut: `uv run ddt-train --method b0 --model <model> --steps <n> --lr 0.03`
 
+## Gece ölçümü (2026-11-29 01:00-05:08, boş makine, `runs/night/20261129-0100`)
+
+Tam eğitim, 5000 adım, 4 thread:
+
+| Model | B0 val | B1 val | B0 ms/adım | B1 ms/adım |
+|-------|--------|--------|-----------|-----------|
+| Küçük | 1.4788 | 1.4788 | 2.9 | 2.5 |
+| Orta | 1.3677 | 1.3677 | 20.4 | 20.3 |
+| Büyük | 1.3798 | 1.3798 | 95.7 | 90.0 |
+| XL | 1.4018 | 1.4018 | 251 | 254 |
+
+Pass ölçümü (`ddt-bench model`, 1000 tekrar, 4 thread, ms ortalama): Küçük B0 3.7 / B1 2.7-3.4, Orta 20, Büyük 84, XL 245-252. Sapma ~%1.
+
+Sonuçlar:
+- **Sayılar sağlam.** 4 thread'de sapma ~%1; başta (A) ve sonda (B) aynı, ısınma etkisi yok. P-çekirdeğe sabitleme (pinned) fark etmedi. Önceki ±%20 gürültü meşgul makinedendi.
+- B0 ve B1 Orta ve üstünde aynı hız. Hız referansı B1.
+- **Thread artırmak kazandırmıyor.** 8 thread 4'ten %25-30 yavaş, 16 thread kararsız (Büyük'te 3 kat yavaş, p95 2 katı). Sebep: i5-12500H'de 4 P + 8 E çekirdek; iş eşit bölününce yavaş E-çekirdekler bekletiyor. Yani tek makinede "daha fazla thread" yolu kapalı; dağıtmak gerçek hesap ekliyor (K-045'teki m16 üst sınırı bu CPU'da anlamsız).
+- Katman bölme hesabı doğrusal ya da biraz üstü: /4 bölünce 4.2-4.8 kat hızlı (cache etkisi).
+
+Katman çifti (H×H kolon + H×H satır, batch 256, 4 thread), ölçülen m ve tahmini n (4 düğüm, yıldız, ağ süresi teorik, HTTP yükü yok):
+
+| H | m (ms) | düğüm hesabı (ms) | n 2.5G çift yönlü | n 2.5G sıralı | n 1G |
+|---|--------|------------------|-------------------|---------------|------|
+| 1024 | 10 | 1.9 | 23 | 45 | 56 |
+| 2048 | 31 | 7.4 | 50 | 93 | 115 |
+| 3584 | 109 | 23 | 98 | 173 | 211 |
+| 4096 | 138 | 30 | 115 | 201 | 245 |
+| 6144 | 304 | 73 | 201 | 330 | 396 |
+| 8192 | 543 | 129 | 300 | 471 | 559 |
+
+→ Tahmini crossover (yıldız): 2.5G'de H≈3500 (en iyi durum) ile H≈8000 (sıralı gönderim) arası. 1G'de H=8192'de bile başa baş. İnternette (tailnet WAN) yok. Ring all-reduce (S-022) eşiği aşağı çeker. Gerçek n, F7 + LAN ile ölçülecek.
+
 ## XL dağıtık süre tahmini (2026-11-28, ölçülmedi — F1.8 ile doğrulanacak)
 
 Varsayım: XL, batch 256, fp32, 4 düğüm (3 worker + ana düğüm), monolit ~0.5 sn/adım. **Güncel: boş makinede monolit ~0.24 sn/adım, tablo buna göre iyimser.** 2.5G LAN'da Y2 yıldız ~0.25-0.4 (başa baş/kötü), ring all-reduce ile ~0.14 (S-022).
