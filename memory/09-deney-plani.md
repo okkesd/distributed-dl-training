@@ -128,6 +128,10 @@ Katman çifti (H×H kolon + H×H satır, batch 256, 4 thread), ölçülen m ve t
 | 6144 | 304 | 73 | 201 | 330 | 396 |
 | 8192 | 543 | 129 | 300 | 471 | 559 |
 
+- "Sıralı": ana düğüm önce x'i gönderir, worker'lar hesaplar, sonra kısmi toplamlar gelir; gönderme ve alma ayrı zamanlarda. Tek batch'li Y2 budur (gerçekçi olan).
+- "Çift yönlü": gönderme ve alma aynı anda (port full-duplex). Y2'de bu ancak micro-batch pipeline ile olur (S-003): micro 2'nin x'i giderken micro 1'in sonucu gelir.
+- Y1 karşılaştırması (4 × 8192 katman, 4 düğüm, tahmin): monolit ~1090 ms; Y1 pipeline'sız ~1260 (yavaş, aynı anda tek düğüm çalışır); Y1 4 micro-batch ~520 (balon %43, iletişim küçük: sınır başına 8.4MB/4); Y2 yıldız 600-940. Dengeli stage'lerde Y1 pipeline Y2 yıldızdan iyi olabilir. Riskler: küçük micro-batch'te matmul verimi düşer, gerçek modellerde stage'ler dengesiz (ilk katman 2048→H, son H→90).
+
 → Tahmini crossover (yıldız): 2.5G'de H≈3500 (en iyi durum) ile H≈8000 (sıralı gönderim) arası. 1G'de H=8192'de bile başa baş. İnternette (tailnet WAN) yok. Ring all-reduce (S-022) eşiği aşağı çeker. Gerçek n, F7 + LAN ile ölçülecek.
 
 ## XL dağıtık süre tahmini (2026-11-28, ölçülmedi — F1.8 ile doğrulanacak)
