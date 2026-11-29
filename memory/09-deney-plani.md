@@ -2,20 +2,21 @@
 
 ## Modeller
 
-### MLP ailesi (Bengio tarzı, karakter seviyesi) — zorunlu
+### MLP ailesi (Bengio tarzı, karakter seviyesi) — hepsi zorunlu (K-044)
 
 Bağlam 64 karakter, embedding 32 → girdi 2048. Gizli katmanlarda tanh, her katmanda bias. Vocab 90.
 
 | Model | Mimari | Linear sayısı | Parametre | Y1 en fazla stage | Durum |
 |-------|--------|---------------|-----------|-------------------|-------|
-| Küçük | 2048 → 256 → 90 | 2 | ~0.55M | 2 | Zorunlu |
-| Orta | 2048 → 1024 ×3 → 90 | 4 | ~4.3M | 4 | Zorunlu |
-| Büyük | 2048 → 2048 ×4 → 90 | 5 | ~17M | 5 | Zorunlu |
-| XL | 2048 → 3584 ×4 → 90 | 5 | ~46M | 5 | Opsiyonel |
+| Küçük | 2048 → 256 → 90 | 2 | 550,554 (2.1 MB) | 2 | Zorunlu |
+| Orta | 2048 → 1024 ×3 → 90 | 4 | 4,292,506 (16.4 MB) | 4 | Zorunlu |
+| Büyük | 2048 → 2048 ×4 → 90 | 5 | 16,972,698 (64.7 MB) | 5 | Zorunlu |
+| XL | 2048 → 3584 ×4 → 90 | 5 | 46,215,066 (176.3 MB) | 5 | Zorunlu (K-044) |
 
 - Önceki XL (4096 genişlik, ~59M) 50M sınırını aştığı için 3584'e düşürüldü.
 - Küçük büyütülmez, daha az düğümle denenir (K-015).
-- Mevcut kod: `~/okkes/school/dagitik/model_train.py` (Küçük, torch 2.15 CPU).
+- Config: `src/ddt/model/config.py` (`MODELS`). Özet: `uv run python -m ddt.model.config`.
+- Eski kod (referans): `~/okkes/school/dagitik/model_train.py`. Bu projede sıfırdan yazılıyor.
 
 ### Transformer ailesi — opsiyonel (F12)
 
@@ -61,11 +62,98 @@ Modern blok (RMSNorm, RoPE, SwiGLU) kullanılırsa sayılar biraz oynar, ~50M ci
 | Optimizer | SGD + momentum 0.9 | K-030 |
 | Batch size | 256 | K-030 |
 | Micro-batch (Y1) | 4 × 64 | K-030 |
-| lr | B0 taramasıyla seçilecek (0.01 / 0.03 / 0.1), son %50'de ×0.1 | K-030, F2.7 |
+| lr | 0.03, son %50'de ×0.1 | K-043 |
 | Seed | 42 | K-030 |
-| Adım sayısı | Sabit; B0 loss eğrisinden sonra belirlenecek | K-029, F2.7 |
+| Adım sayısı | Sabit; dağıtık süre bütçesine göre belirlenecek | K-038 |
 | Tekrar | 3 (vakit kalırsa) | K-016 |
 | Doğruluk toleransı | rtol=1e-4, atol=1e-5 | S-005 |
+
+## B0 ölçümleri (Ökkeş'in bilgisayarı, i5-12500H, 4 thread)
+
+lr taraması — Küçük, 5000 adım, batch 256:
+
+| lr | val loss | ms/adım |
+|----|----------|---------|
+| 0.01 | 1.654 | 7.4 |
+| **0.03** | **1.479** | 7.3 |
+| 0.1 | 1.515 | 8.4 |
+
+Adım süresi — ilk ölçümler (B0): Küçük 7.3 ms, Orta 53 ms, Büyük 179 ms, XL 460 ms. **Bunlar şişik**, makine o sırada meşguldü.
+
+## B1 ölçümleri ve B0 karşılaştırması (5000 adım, lr 0.03)
+
+| Model | B0 val | B1 val | B1 ms/adım | B1 5000 adım |
+|-------|--------|--------|-----------|--------------|
+| Küçük | 1.4788 | 1.4788 | 2.6 | ~13 sn |
+| Orta | — | 1.3677 | 21 | ~1.8 dk |
+| Büyük | — | 1.3798 | 92 | ~7.7 dk |
+| XL | 1.4018 | 1.4018 | 235 | ~20 dk |
+
+- B1 val'i B0 ile aynı (4 hane).
+- Boş makinede arka arkaya 300 adım: B0 ve B1 hızı aynı (XL B0 235-273, B1 241-290 ms; Küçük B1 biraz hızlı).
+- Ölçüm gürültüsü ±%20. Hız ölçümleri boş makinede, şarja takılı, tekrarlı yapılmalı (F10.6).
+- Büyük'ün val'i Orta'dan kötü: 5000 adım büyük model için yetersiz olabilir.
+
+XL, 5000 adım, lr 0.03: val 1.402 (Küçük aynı ayarla 1.479). Örnek metin hâlâ anlamsız; anlamlı çıktı için daha uzun eğitim gerekir.
+
+Komut: `uv run ddt-train --method b0 --model <model> --steps <n> --lr 0.03`
+
+## Gece ölçümü (2026-11-29 01:00-05:08, boş makine, `runs/night/20261129-0100`)
+
+Tam eğitim, 5000 adım, 4 thread:
+
+| Model | B0 val | B1 val | B0 ms/adım | B1 ms/adım |
+|-------|--------|--------|-----------|-----------|
+| Küçük | 1.4788 | 1.4788 | 2.9 | 2.5 |
+| Orta | 1.3677 | 1.3677 | 20.4 | 20.3 |
+| Büyük | 1.3798 | 1.3798 | 95.7 | 90.0 |
+| XL | 1.4018 | 1.4018 | 251 | 254 |
+
+Pass ölçümü (`ddt-bench model`, 1000 tekrar, 4 thread, ms ortalama): Küçük B0 3.7 / B1 2.7-3.4, Orta 20, Büyük 84, XL 245-252. Sapma ~%1.
+
+Sonuçlar:
+- **Sayılar sağlam.** 4 thread'de sapma ~%1; başta (A) ve sonda (B) aynı, ısınma etkisi yok. P-çekirdeğe sabitleme (pinned) fark etmedi. Önceki ±%20 gürültü meşgul makinedendi.
+- B0 ve B1 Orta ve üstünde aynı hız. Hız referansı B1.
+- **Thread artırmak kazandırmıyor.** 8 thread 4'ten %25-30 yavaş, 16 thread kararsız (Büyük'te 3 kat yavaş, p95 2 katı). Sebep: i5-12500H'de 4 P + 8 E çekirdek; iş eşit bölününce yavaş E-çekirdekler bekletiyor. Yani tek makinede "daha fazla thread" yolu kapalı; dağıtmak gerçek hesap ekliyor (K-045'teki m16 üst sınırı bu CPU'da anlamsız).
+- Katman bölme hesabı doğrusal ya da biraz üstü: /4 bölünce 4.2-4.8 kat hızlı (cache etkisi).
+
+Katman çifti (H×H kolon + H×H satır, batch 256, 4 thread), ölçülen m ve tahmini n (4 düğüm, yıldız, ağ süresi teorik, HTTP yükü yok):
+
+| H | m (ms) | düğüm hesabı (ms) | n 2.5G çift yönlü | n 2.5G sıralı | n 1G |
+|---|--------|------------------|-------------------|---------------|------|
+| 1024 | 10 | 1.9 | 23 | 45 | 56 |
+| 2048 | 31 | 7.4 | 50 | 93 | 115 |
+| 3584 | 109 | 23 | 98 | 173 | 211 |
+| 4096 | 138 | 30 | 115 | 201 | 245 |
+| 6144 | 304 | 73 | 201 | 330 | 396 |
+| 8192 | 543 | 129 | 300 | 471 | 559 |
+
+- "Sıralı": ana düğüm önce x'i gönderir, worker'lar hesaplar, sonra kısmi toplamlar gelir; gönderme ve alma ayrı zamanlarda. Tek batch'li Y2 budur (gerçekçi olan).
+- "Çift yönlü": gönderme ve alma aynı anda (port full-duplex). Y2'de bu ancak micro-batch pipeline ile olur (S-003): micro 2'nin x'i giderken micro 1'in sonucu gelir.
+- Y1 karşılaştırması (4 × 8192 katman, 4 düğüm, tahmin): monolit ~1090 ms; Y1 pipeline'sız ~1260 (yavaş, aynı anda tek düğüm çalışır); Y1 4 micro-batch ~520 (balon %43, iletişim küçük: sınır başına 8.4MB/4); Y2 yıldız 600-940. Dengeli stage'lerde Y1 pipeline Y2 yıldızdan iyi olabilir. Riskler: küçük micro-batch'te matmul verimi düşer, gerçek modellerde stage'ler dengesiz (ilk katman 2048→H, son H→90).
+
+→ Tahmini crossover (yıldız): 2.5G'de H≈3500 (en iyi durum) ile H≈8000 (sıralı gönderim) arası. 1G'de H=8192'de bile başa baş. İnternette (tailnet WAN) yok. Ring all-reduce (S-022) eşiği aşağı çeker. Gerçek n, F7 + LAN ile ölçülecek.
+
+## XL dağıtık süre tahmini (2026-11-28, ölçülmedi — F1.8 ile doğrulanacak)
+
+Varsayım: XL, batch 256, fp32, 4 düğüm (3 worker + ana düğüm), monolit ~0.5 sn/adım. **Güncel: boş makinede monolit ~0.24 sn/adım, tablo buna göre iyimser.** 2.5G LAN'da Y2 yıldız ~0.25-0.4 (başa baş/kötü), ring all-reduce ile ~0.14 (S-022).
+
+Adım başı aktarım:
+- Y2: ana düğüm ~39 MB gönderir + ~39 MB alır (2 katman çifti, ileri + geri).
+- Y1: her stage sınırında 3.7 MB ileri + 3.7 MB geri.
+
+| Senaryo | Y2 sn/adım | Y2 5000 adım | Y1 sn/adım | Y1 5000 adım |
+|---------|-----------|--------------|-----------|--------------|
+| Ev interneti 20 Mbps upload | ~16 | ~22 saat | ~6 | ~8 saat |
+| Ev interneti 100 Mbps upload | ~3 | ~4.5 saat | ~2 | ~3 saat |
+| Kablolu LAN 1 Gbps | ~0.45 | ~40 dk | ~0.6 | ~50 dk |
+| Monolit | ~0.5 | ~40 dk | | |
+
+Çıkarımlar:
+- Hesap 4'e bölününce ~0.13 sn/adım; internette ağ süresi bunun 10-100 katı.
+- Batch boyutu oranı değiştirmez (hesap ve iletişim ikisi de batch ile doğrusal).
+- Y2'de iletişim/hesap oranı ∝ düğüm sayısı / gizli boyut. Geniş model + hızlı ağ Y2 lehine.
+- Y2 ancak ~1 Gbps LAN'da monolitle başa baş. Crossover'ı göstermek için LAN testi gerekebilir (S-020).
 
 ## Deney matrisi
 
@@ -76,11 +164,11 @@ Doğruluk testi her kombinasyon için hız ölçümünden önce geçmeli (K-012)
 | Küçük | ✓ | ✓ | 2 | 2, 3, 4 |
 | Orta | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
 | Büyük | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
-| XL (ops.) | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
+| XL | ✓ | ✓ | 2, 3, 4 | 2, 3, 4 |
 
 Ek boyutlar: sıkıştırma açık/kapalı (F8 sonucuna göre), ağ (tailnet / kablosuz LAN, opsiyonel).
 
-Zorunlu koşu sayısı (tekrar hariç): 3 model × (B1 + Y1 + Y2 kombinasyonları) ≈ 3 + 7 + 9 = **19 koşu**.
+Zorunlu koşu sayısı (tekrar hariç): 4 model, B1 + Y1 + Y2 kombinasyonları = 4 + 10 + 12 = **26 koşu**.
 
 ## Metrikler
 

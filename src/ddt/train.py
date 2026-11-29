@@ -1,0 +1,179 @@
+"""Ortak eğitim döngüsü — tüm yöntemler (B0, B1, Y1, Y2) bunu kullanır.
+
+Yöntemler arasında değişen tek şey backend'dir. Veri, batch sırası, lr, değerlendirme aynı.
+- Aynı init (K-039), aynı seed'li batch sırası (K-040), sabit val alt kümesi (K-041).
+
+Kullanım:
+    uv run ddt-train --method b0 --model kucuk --steps 5000 --lr 0.03
+Çıktı: runs/<name>/{history.csv, summary.json, final.pt, sample.txt}
+"""
+import argparse
+import functools
+import csv
+import json
+import time
+from dataclasses import asdict, dataclass
+from datetime import datetime
+from pathlib import Path
+
+import torch
+
+from ddt import data
+from ddt.model.config import MODELS, MLPConfig
+from ddt.model.params import Params, get_init
+
+print = functools.partial(print, flush=True)  # log dosyasına anında yazılsın
+
+
+@dataclass
+class TrainConfig:
+    method: str = "b0"
+    model: str = "kucuk"
+    steps: int = 5000
+    batch: int = 256
+    lr: float = 0.03
+    momentum: float = 0.9
+    seed: int = 42
+    eval_every: int = 500
+    eval_windows: int = 20 * 256
+    threads: int = 4
+    data_dir: str = "data"
+    out_dir: str = "runs"
+    name: str | None = None
+
+    @property
+    def run_name(self) -> str:
+        return self.name or f"{self.method}-{self.model}-s{self.steps}-lr{self.lr:g}"
+
+
+def lr_at(tc: TrainConfig, step: int) -> float:
+    """Adımların son %50'sinde ×0.1 (K-030)."""
+    return tc.lr * (0.1 if step >= tc.steps // 2 else 1.0)
+
+
+def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params):
+    if tc.method == "b0":
+        from ddt.model.reference import B0Backend
+
+        return B0Backend(mcfg, params, tc.momentum)
+    if tc.method == "b1":
+        from ddt.model.manual import B1Backend
+
+        return B1Backend(mcfg, params, tc.momentum)
+    raise ValueError(f"bilinmeyen yöntem: {tc.method} (Y1: F6, Y2: F7)")
+
+
+def eval_loss(backend, ex: torch.Tensor, ey: torch.Tensor, chunk: int = 1024) -> float:
+    total = 0.0
+    for i in range(0, ex.shape[0], chunk):
+        xb, yb = ex[i:i + chunk], ey[i:i + chunk]
+        total += backend.eval_loss(xb, yb) * xb.shape[0]
+    return total / ex.shape[0]
+
+
+@torch.no_grad()
+def sample(backend, itos: list[str], valid: torch.Tensor, block: int, n: int = 400, seed: int = 0) -> str:
+    """Valid'deki ilk hikaye sonundan (EOT) başlayıp n karakter üretir."""
+    eot_id = itos.index("\0")
+    eots = (valid[block:] == eot_id).nonzero()
+    i = int(eots[0]) + block if len(eots) else block - 1
+    ctx = valid[i - block + 1:i + 1].long().tolist()
+    g = torch.Generator().manual_seed(seed)
+    out = []
+    for _ in range(n):
+        logits = backend.logits(torch.tensor([ctx]))
+        nxt = int(torch.multinomial(torch.softmax(logits[0], -1), 1, generator=g))
+        out.append(nxt)
+        ctx = ctx[1:] + [nxt]
+    return "".join(itos[t] for t in out).replace("\0", "\n<|endoftext|>\n")
+
+
+def run(tc: TrainConfig) -> dict:
+    torch.set_num_threads(tc.threads)
+    mcfg = MODELS[tc.model]
+    itos, train, valid = data.load(tc.data_dir)
+    params = get_init(mcfg, tc.seed, tc.data_dir)
+    backend = make_backend(tc, mcfg, params)
+
+    gen = torch.Generator().manual_seed(tc.seed)  # batch sırası (K-040)
+    ex, ey = data.get_batch(valid, mcfg.block_size, tc.eval_windows,
+                            torch.Generator().manual_seed(tc.seed + 1))  # sabit val (K-041)
+
+    out = Path(tc.out_dir) / tc.run_name
+    out.mkdir(parents=True, exist_ok=True)
+    print(f"[{tc.run_name}] {mcfg.name}: {mcfg.n_params:,} parametre, "
+          f"batch={tc.batch}, adım={tc.steps}, lr={tc.lr}, thread={tc.threads}")
+
+    history = []  # step, lr, loss, val_loss, train_s
+    val0 = eval_loss(backend, ex, ey)
+    history.append((0, lr_at(tc, 0), None, val0, 0.0))
+    print(f"  {0:>7}  val={val0:.4f}")
+
+    data_ns = step_ns = 0
+    loss_acc, n_acc = 0.0, 0
+    for step in range(tc.steps):
+        t0 = time.perf_counter_ns()
+        x, y = data.get_batch(train, mcfg.block_size, tc.batch, gen)
+        t1 = time.perf_counter_ns()
+        loss = backend.train_step(x, y, lr_at(tc, step))
+        t2 = time.perf_counter_ns()
+        data_ns += t1 - t0
+        step_ns += t2 - t1
+        loss_acc += loss
+        n_acc += 1
+        done = step + 1
+        if done % tc.eval_every == 0 or done == tc.steps:
+            val = eval_loss(backend, ex, ey)
+            train_s = step_ns / 1e9
+            history.append((done, lr_at(tc, step), loss_acc / n_acc, val, train_s))
+            print(f"  {done:>7}  loss={loss_acc / n_acc:.4f}  val={val:.4f}  "
+                  f"t={train_s:.1f}s  {step_ns / 1e6 / done:.2f} ms/adım")
+            loss_acc, n_acc = 0.0, 0
+
+    final = backend.params()
+    torch.save(final, out / "final.pt")
+    text = sample(backend, itos, valid, mcfg.block_size, seed=tc.seed)
+    (out / "sample.txt").write_text(text, encoding="utf-8")
+    with open(out / "history.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["step", "lr", "train_loss", "val_loss", "train_s"])
+        w.writerows(history)
+    summary = {
+        "run": tc.run_name,
+        "date": datetime.now().isoformat(timespec="seconds"),
+        "config": asdict(tc),
+        "n_params": mcfg.n_params,
+        "val_loss": history[-1][3],
+        "train_s": step_ns / 1e9,
+        "data_s": data_ns / 1e9,
+        "ms_per_step": step_ns / 1e6 / tc.steps,
+        "torch": torch.__version__,
+    }
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
+    print(f"  bitti: val={summary['val_loss']:.4f}  {summary['ms_per_step']:.2f} ms/adım  → {out}")
+    print("  örnek:\n" + "\n".join("    " + s for s in text.splitlines()[:6]))
+    return summary
+
+
+def main() -> None:
+    d = TrainConfig()
+    p = argparse.ArgumentParser(prog="ddt-train", description="Monolit/dağıtık eğitim")
+    p.add_argument("--method", default=d.method, choices=["b0", "b1", "y1", "y2"])
+    p.add_argument("--model", default=d.model, choices=list(MODELS))
+    p.add_argument("--steps", type=int, default=d.steps)
+    p.add_argument("--batch", type=int, default=d.batch)
+    p.add_argument("--lr", type=float, default=d.lr)
+    p.add_argument("--momentum", type=float, default=d.momentum)
+    p.add_argument("--seed", type=int, default=d.seed)
+    p.add_argument("--eval-every", type=int, default=d.eval_every)
+    p.add_argument("--eval-windows", type=int, default=d.eval_windows)
+    p.add_argument("--threads", type=int, default=d.threads)
+    p.add_argument("--data-dir", default=d.data_dir)
+    p.add_argument("--out-dir", default=d.out_dir)
+    p.add_argument("--name", default=None)
+    a = vars(p.parse_args())
+    run(TrainConfig(**{k.replace("-", "_"): v for k, v in a.items()}))
+
+
+if __name__ == "__main__":
+    main()

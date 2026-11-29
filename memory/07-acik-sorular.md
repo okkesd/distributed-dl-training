@@ -6,14 +6,21 @@ Format: `S-xxx` — soru. Seçenekler / öneri. İlgili görev.
 
 - **S-002** — Y2'de ağırlıklar ana düğüme ne sıklıkla senkronlanır: her adım mı, N adımda bir mi? → F7.3
 - **S-003** — Y2'de pipeline kullanılacak mı? → F7.3
-- **S-005** — Doğruluk toleransı. Öneri: fp32, `torch.allclose(rtol=1e-4, atol=1e-5)`; toplama sırası farkları için. → F2.6
-- **S-007** — Kablosuz LAN denemesi yapılacak mı? Yapılırsa ne zaman, kimin cihazlarıyla? → F12.5
+- **S-007** — Kablosuz LAN denemesi yapılacak mı? Yapılırsa ne zaman, kimin cihazlarıyla? Seçenekler: (a) aynı yerde aynı Wi-Fi (Tailscale aynı ağda doğrudan LAN yolunu kullanır; Wi-Fi ortak hava, 4 cihaz bant genişliğini paylaşır); (b) telefon hotspot (muhtemelen en yavaş, bazı telefonlar cihazlar arası trafiği engeller); (c) ucuz gigabit switch + kablo (USB-Ethernet adaptör gerekebilir, statik IP). Öneri: önce (a)'yı `iperf3` ile ölç, yetmezse (c). Aday: 2.5G switch (TP-Link TL-SG105-M2, ~2.200 TL). Ökkeş'in kartı 2.5GbE (RTL8125). Y2 yıldızda darboğaz ana düğümün portu: ana düğüm 2.5G ise worker'lar 1G olabilir. Tahmin XL Y2 (monolit güncel ~0.24 sn/adım): 2.5G yıldız ~0.25-0.4, 2.5G ring ~0.14, 1G yıldız ~0.45-0.8. → F12.5
 - **S-009** — Y2 bölme şekli. Öneri (`08`): ardışık iki Linear için önce kolon bölme, sonra satır bölme. Böylece katman çifti başına tek toplama yapılır. → F3.2
 - **S-010** — Health check aralığı, istek timeout süresi, retry sayısı. → F1.6, F9.1
 - **S-014** — Sıkıştırma ne zaman açılır: her zaman, hiç, boyut eşiği üstünde? → F8.3
+- **S-020** — Gerçek ağ ölçümünden (F1.8, `iperf3`) sonra karar verilecek: (a) dağıtık koşularda adım sayısı, özellikle XL için (öneri: XL dağıtıkta 1000 adım); (b) LAN testi (F12.5) zorunlu kapsama alınacak mı. Tahminler `09` → "XL dağıtık süre tahmini". → F1.8, F12.5
 - **S-015** — Checkpoint sıklığı ve formatı (`torch.save` + run metadata + momentum durumu). → F4.4
+- **S-021** — Y1 ve Y2 çok büyük matrislerde bile crossover göstermezse data parallelism (K-006, F12.6) öne alınacak mı? Not: her adım gradyan ortalaması XL'de ~176MB/adım, Y2'den (~78MB) kötü. Sadece K adımda bir model ortalaması (local SGD) ile kazanır; sonuç B0 ile birebir aynı olmaz. → F10.6, F12.6
+- **S-022** — Y2'de toplama ana düğümde mi (yıldız, K-009), worker'lar arası ring all-reduce ile mi? Ring'de her düğüm toplamın tamamını alır, sonraki katmana broadcast gerekmez, ana düğüm darboğaz olmaz. XL: ana düğüm adım başı ~39MB gönder + ~39MB al (yıldız) → düğüm başı ~22MB + ~22MB (ring). Topoloji yıldızdan tam bağlıya döner. Örnek H=8192, 2.5G, katman çifti ileri+geri: yıldız ~471 ms, ring ~215 ms, monolit 543 ms. Ring tur başına RTT öder (all-reduce başına 6 tur): LAN'da önemsiz, internette pahalı. Karar F7'ye gelince verilecek (Ökkeş). → F7, F10.6
+- **S-023** — HTTP/serileştirme yavaş kalırsa iletim katmanı Rust/C'de veya ham TCP ile yazılır mı? Hesap iki tarafta da torch (C++), karşılaştırma bozulmaz; raporda belirtilir. Önce ölç (F1.8, F8.2), sonra Python içi çözümleri dene (sıfır kopya `torch.frombuffer`, ham socket). → F5, F8
+- **S-024** — Network yükü hâlâ fazlaysa XXL yerine "XL-geniş" (aynı ~46M parametre, daha az ama daha geniş katman) kullanılır mı? Y2'de iletişim ∝ katman sayısı × genişlik, hesap ∝ katman sayısı × genişlik². Aynı parametrede genişlik artınca iletişim düşer. Yıldız, ana düğüm adım başı gönderim (tahmin): XL ~39MB, 5796 ×2 ~24MB, 21504 ×1 ~6MB. Bedeli: Y1 için kötü (az stage, dengesiz), val loss farklı olabilir. → F12.8, F10.6
+- **S-025** — Y1'de hızlı stage, yavaş stage'e iş yığabilir. Şu an açık kuyruk yok: sync endpoint + hesap kilidi örtük kuyruk yapar (thread havuzu kilitte bekler; sıra garantisi yok, havuz ~40 thread ile sınırlı). Öneri: worker'da sınırlı `queue.Queue(maxsize=micro sayısı)` + tek hesap thread'i, `X-Micro` sırasıyla işler. Kuyruk doluysa endpoint bekler veya 503 döner, gönderen yavaşlar (backpressure). GPipe adım bariyeri (K-030) zaten adım başı en fazla 4 micro-batch bırakır: XL'de en fazla ~15MB bekler. Y2'de sorun yok: ana düğüm her katmanda hepsini bekler, hızlı düğüm boşta kalır (bekleme süresi loglanır). → F5.4, F6.1, K-027
 
 ## Çözülenler
+
+- **S-005** — Doğruluk toleransı? → K-046
 
 - **S-006** — Tailscale hesabı? → K-032
 - **S-012** — Görev atamaları? → K-036

@@ -125,9 +125,9 @@ Her düğüm kendi dosyasına yazar: `logs/<run>/<node>.jsonl`
 
 F0.5'te doldurulacak.
 
-| Kişi | Hostname | Tailnet IP | CPU | Çekirdek | RAM | Ağ |
-|------|----------|------------|-----|----------|-----|----|
-| Selin | | | | | | |
-| Rabia | | | | | | |
-| Çağatay | | | | | | |
-| Ökkeş | debian | 100.113.135.71 | | | | |
+| Kişi | Hostname | Tailnet IP | CPU | Çekirdek | RAM | Ağ | RTT → ana düğüm | Upload / Download (iperf3) |
+|------|----------|------------|-----|----------|-----|----|-----------------|----------------------------|
+| Selin | | | | | | | | |
+| Rabia | | | | | | | | |
+| Çağatay | | | | | | | | |
+| Ökkeş | debian | 100.113.135.71 | i5-12500H | 12 (16 thread) | | | — | |

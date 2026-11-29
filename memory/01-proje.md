@@ -20,21 +20,21 @@ Backward'da düğüm, gelen gradyanı alır ve bir önceki gradyanı üretip gö
 1. **Doğruluk:** Y1 ve Y2, B0 ile tolerans içinde aynı sonucu üretir.
 2. **Süre karşılaştırması:** Y1 ve Y2'nin eğitim süresi B1 ile karşılaştırılır. Sürenin nerede harcandığı (hesap, iletişim, serileştirme, bekleme) ölçülür ve darboğazlar gösterilir.
 3. **Resilience:** Worker kesilmesi, katılması ve ana düğüm çökmesi doğru sonucu bozmaz.
-4. **Crossover:** Model büyüdükçe ağ maliyetinin hesap maliyetinin altına indiği nokta CPU üzerinde gösterilir. Bu, 1-3 bittikten sonra yapılır.
+4. **Crossover:** Model büyüdükçe ağ maliyetinin hesap maliyetinin altına indiği nokta CPU üzerinde gösterilir. Mikro benchmark ile ölçülür (K-045, F10.6): lokal pass süresi m, dağıtık pass süresi n, n > m eşiği.
 
 ## Kapsam
 
 - CPU üzerinde. Her düğümde aynı thread sayısı (K-003).
-- MLP ailesi: Küçük, Orta, Büyük **zorunlu**.
+- MLP ailesi: Küçük, Orta, Büyük, XL **zorunlu** (K-044).
 - Ağ: tailnet (farklı ağlardaki bilgisayarlar).
 
 ## Opsiyonel (zaman kalırsa, sırasıyla)
 
-1. MLP XL
-2. Transformer ailesi (gittiği yere kadar)
-3. Kablosuz LAN üzerinde ölçüm
-4. Data parallelism
-5. GPU üzerinde test
+1. Transformer ailesi (gittiği yere kadar)
+2. Kablosuz LAN üzerinde ölçüm
+3. Data parallelism
+4. GPU üzerinde test
+5. Model şekli: az-geniş vs çok-dar katman, aynı parametre (F12.8)
 
 ## Kapsam dışı
 

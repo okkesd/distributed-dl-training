@@ -10,7 +10,9 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
 - **K-004** · 2026-11-28 · Ekip — Torch sadece tensör/matris işlemleri için kullanılır. Dağıtık tarafta autograd yok, backward elle yazılır.
 - **K-005** · 2026-11-28 · Ekip — İki baseline: B0 (torch autograd, doğruluk referansı), B1 (elle yazılmış kod tek makinede, hız referansı). Gerekçe: B1 vs Y1/Y2 farkı sadece dağıtımdan gelir.
 - **K-006** · 2026-11-28 · Ekip — Data parallelism yapılmaz, opsiyonel. Gerekçe: zaman yetersiz.
+- **K-044** · 2026-11-28 · Ökkeş — XL MLP (46M) zorunlu kapsama alındı. Gerekçe: matris bölmenin (Y2) monolitten hızlı olabileceği nokta en büyük modelde ortaya çıkar; crossover'ı göstermek için gerekli. K-002'deki "Küçük, Orta, Büyük zorunlu" → "Küçük, Orta, Büyük, XL zorunlu".
 - **K-015** · 2026-11-28 · Ekip — Küçük MLP büyütülmez. Katman sayısının izin verdiği daha az düğümle denenir. Düğüm sayısı deney değişkenidir.
+- **K-045** · 2026-11-28 · Ökkeş — Crossover mikro benchmark ile ölçülür (F10.6). m = tek makinede 1 forward+backward pass süresi, n = aynı pass dağıtık (böl, gönder, hesapla, geri al, birleştir). 1000 tekrar ortalaması. Matris boyutu taranır, n > m eşiği aranır. Ek olarak lokal 16 thread ölçülür: dağıtmak = thread eklemek + ağ maliyeti. Gerekçe: tam eğitimden daha kontrollü, boyut ekseninde sürekli eğri verir.
 
 ## Mimari
 
@@ -26,6 +28,7 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
 - **K-026** · 2026-11-28 · Ökkeş — Ana düğüm hesaba katılır, Y1'de de Y2'de de. Y1'de ana düğüm ilk stage'i (embedding + ilk katmanlar) alır. Düğüm sayısına ana düğüm dahildir.
 - **K-027** · 2026-11-28 · Ökkeş — Y1'de stage'ler arası iletim şekli (asenkron zincir / ana düğüm sırayla çağırır) F6.1'i yapan kişi tarafından seçilir. Seçim buraya yazılır.
 - **K-028** · 2026-11-28 · Ekip — Paralellik: tek worker process, matris çarpımı torch intra-op thread'leriyle (`set_num_threads(4)`). Multiprocess yok, torch hesap sırasında GIL'i bırakır. Hesap endpointleri `def` (async değil). uvicorn tek process. Worker'da hesap kilidi: aynı anda tek hesap, iletişim kilitsiz. Gerekçe: aşırı thread kullanımını ve event loop kilitlenmesini önler.
+- **K-046** · 2026-11-28 · Ökkeş — Doğruluk toleransı fp32 `rtol=1e-4, atol=1e-5` (S-005 önerisi). B0-B1 testi bununla geçti. Y1/Y2 aynı toleransı kullanır.
 
 ## Ölçüm ve deney
 
@@ -41,6 +44,12 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
   - **Seed 42.**
   - B0 sonuçlarına göre F2.7'de gözden geçirilir.
 - **K-031** · 2026-11-28 · Ökkeş — Her düğümde 4 thread (herkeste mevcut).
+- **K-038** · 2026-11-28 · Ökkeş — Adım sayısını dağıtık hız belirler. Tek dağıtık koşu için süre bütçesi konur (ör. ≤30 dk); adım sayısı ilk dağıtık ölçümden sonra bütçeye göre sabitlenir. lr taraması 5000 adımla yapılır. "Anlamlı çıktı" için B0 ayrıca uzun eğitilebilir, karşılaştırmaya girmez.
+- **K-039** · 2026-11-28 · Ökkeş — Tüm yöntemler aynı init'ten başlar: `data/init/<model>_s<seed>.pt` (`ddt.model.params.get_init`). Format: `emb`, `W{i}` (girdi×çıktı), `b{i}`.
+- **K-040** · 2026-11-28 · Ökkeş — Batch sırası seed'li `torch.Generator` ile üretilir; tüm yöntemler aynı batch dizisini alır.
+- **K-041** · 2026-11-28 · Ökkeş — Val loss sabit alt kümede ölçülür: 20×256 pencere, seed+1. Geçici log: `runs/<run>/history.csv` + `summary.json` (F2.3 hazır olunca JSONL'e geçilir).
+- **K-042** · 2026-11-28 · Ökkeş — Ortak eğitim döngüsü `ddt/train.py`. Yöntemler sadece backend değiştirir (`train_step`, `eval_loss`, `logits`, `params`). Gerekçe: veri/lr/değerlendirme her yöntemde birebir aynı kalır.
+- **K-043** · 2026-11-28 · Ökkeş — lr = 0.03 (B0 Küçük taraması, aşağıdaki `09` sonuçları). Orta/Büyük için de 0.03 ile başlanır.
 - **K-034** · 2026-11-28 · Ökkeş — Join: yeni worker sadece yedek olarak bekler, kopan worker'ın yerine geçer. Eğitim ortasında model yeniden bölünmez. Gerekçe: yeni katılım nadir, formalite.
 
 ## Çalışma düzeni

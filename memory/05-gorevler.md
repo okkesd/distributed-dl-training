@@ -28,19 +28,19 @@
 | F1.5 | `GET /info`: CPU modeli, çekirdek, RAM, thread ayarı, OS, Python/torch sürümü, tailnet IP. Ana düğüm tüm worker'lardan toplayıp run loguna yazar | Yapılacak | Selin | F1.1, F1.3 | 2 | |
 | F1.6 | `GET /health` + ana düğümde periyodik health check (aralık S-010) | Yapılacak | Selin | F1.1, F1.3 | 2 | |
 | F1.7 | Dinamik kayıt: worker açılışta ana düğüme `POST /register` yapar; ana düğüm aktif worker listesini tutar | Yapılacak | Selin | F1.5, F1.6 | 2 | K-013 |
-| F1.8 | Ağ ölçüm aracı: düğüm çiftleri arası RTT ve bant genişliği (farklı boyutta tensör gönder-al). Her deneyden önce çalışır, sonucu loga yazar | Yapılacak | Selin | F1.4 | — | |
+| F1.8 | Ağ ölçüm aracı: düğüm çiftleri arası RTT ve bant genişliği (farklı boyutta tensör gönder-al). Her deneyden önce çalışır, sonucu loga yazar | Yapılacak | Selin | F1.4 | — | Öncelikli: ekip tailnet'e katılınca herkes ana düğüme `iperf3` ile ölçsün, sonuç `08` düğüm tablosuna. S-020 buna bağlı |
 
 ## F2 — Model ve baseline (M0)
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F2.1 | MLP ailesi config'i: Küçük, Orta, Büyük, XL (`09`'daki tablo). Parametre sayıları kodla doğrulanır | Yapılacak | Ökkeş | F0.3 | 3 | |
-| F2.2 | B0: torch autograd ile monolit eğitim. `dagitik/model_train.py`'den taşınır, çok katmanlı hale getirilir | Yapılacak | Ökkeş | F2.1, F0.4 | 3 | |
+| F2.1 | MLP ailesi config'i: Küçük, Orta, Büyük, XL (`09`'daki tablo). Parametre sayıları kodla doğrulanır | İncelemede | Ökkeş | F0.3 | 3 | `src/ddt/model/config.py`, `MODELS["kucuk"\|"orta"\|"buyuk"\|"xl"]` |
+| F2.2 | B0: torch autograd ile monolit eğitim. `dagitik/model_train.py`'den taşınır, çok katmanlı hale getirilir | İncelemede | Ökkeş | F2.1, F0.4 | 3 | `uv run ddt-train --method b0`. `ddt/train.py` ortak döngü, `model/reference.py`, `model/params.py` |
 | F2.3 | Ortak log altyapısı: JSONL logger, `perf_counter_ns` zamanlayıcı, olay şeması (`08`) | Yapılacak | Selin | F0.3 | — | Tüm fazlar kullanır |
-| F2.4 | Elle forward/backward: Linear, tanh, cross-entropy (softmax ile birlikte), embedding. Autograd kapalı, sadece torch tensör işlemleri. SGD güncellemesi | Yapılacak | Ökkeş | F2.1 | — | K-004 |
-| F2.5 | B1: F2.4 ile monolit eğitim döngüsü | Yapılacak | Ökkeş | F2.4, F2.3 | — | |
-| F2.6 | Doğruluk testi: aynı seed ve batch ile B0 ve B1'in loss ve gradyanlarını adım adım karşılaştır (tolerans S-005) | Yapılacak | Ökkeş | F2.2, F2.5 | — | K-012 |
-| F2.7 | B0 Küçük ile lr taraması (0.01/0.03/0.1), loss eğrisine göre adım sayısının belirlenmesi; `09` ve K-030'un güncellenmesi | Yapılacak | Ökkeş | F2.2 | — | K-029, K-030 |
+| F2.4 | Elle forward/backward: Linear, tanh, cross-entropy (softmax ile birlikte), embedding. Autograd kapalı, sadece torch tensör işlemleri. SGD güncellemesi | İncelemede | Ökkeş | F2.1 | — | K-004. `src/ddt/model/ops.py` (saf fonksiyonlar, Y1/Y2 de kullanır) |
+| F2.5 | B1: F2.4 ile monolit eğitim döngüsü | İncelemede | Ökkeş | F2.4, F2.3 | — | `--method b1`, `model/manual.py`. 4 model 5000 adım koşuldu, val B0 ile aynı, hız B0 ile aynı (`09`). JSONL log F2.3 gelince eklenecek |
+| F2.6 | Doğruluk testi: aynı seed ve batch ile B0 ve B1'in loss ve gradyanlarını adım adım karşılaştır (tolerans S-005) | İncelemede | Ökkeş | F2.2, F2.5 | — | K-012, K-046. `tests/test_b1.py`: gradyanlar (test, Küçük, Orta) ve 30 adım sonrası ağırlıklar tolerans içinde |
+| F2.7 | B0 Küçük ile lr taraması (0.01/0.03/0.1), loss eğrisine göre adım sayısının belirlenmesi; `09` ve K-030'un güncellenmesi | Devam | Ökkeş | F2.2 | — | lr=0.03 seçildi (K-043). Adım sayısı dağıtık ölçüme bağlı (K-038) |
 
 ## F3 — Model bölme (M1)
 
@@ -76,7 +76,7 @@
 | F6.1 | Zincir yönlendirme: her stage çıktısını sonraki stage'e, gradyanı önceki stage'e gönderir. İlk stage ana düğümde, son stage çıktıyı ana düğüme gönderir | Yapılacak | Ökkeş | F5.3 | — | İletim şeklini seç, K-027'ye yaz |
 | F6.2 | Naive mod (1 micro-batch) ile Küçük MLP uçtan uca eğitim | Yapılacak | Ökkeş | F6.1 | — | |
 | F6.3 | Micro-batch pipeline (GPipe: tüm micro-batch'ler forward, sonra hepsi backward, gradyan biriktir, adım sonunda güncelle) | Yapılacak | Ökkeş | F6.2 | — | K-009 |
-| F6.4 | Doğruluk testi: Y1 vs B0 (Küçük, Orta, Büyük) | Yapılacak | Ökkeş | F6.3 | 7 | |
+| F6.4 | Doğruluk testi: Y1 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Ökkeş | F6.3 | 7 | |
 
 ## F7 — Y2: katman içi dağıtık eğitim (M2)
 
@@ -85,7 +85,7 @@
 | F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | |
 | F7.2 | Küçük MLP uçtan uca eğitim | Yapılacak | Rabia - Çağatay | F7.1 | — | |
 | F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Yapılacak | Ökkeş - Rabia - Çağatay | F7.2 | — | S-002, S-003 |
-| F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |
+| F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |
 
 ## F8 — Sıkıştırma (M2)
 
@@ -112,9 +112,10 @@
 |----|-------|-------|------|---------|------|-----|
 | F10.1 | Deney koşturucu: config (model, yöntem, düğüm sayısı, sıkıştırma) → çalıştır → logları topla. Run başında `/info` ve ağ ölçümü | Yapılacak | Selin | F2.3, F1.8 | — | Erken başlanabilir |
 | F10.2 | Doğruluk deneyleri: tüm model × yöntem kombinasyonları | Yapılacak | Ekip | F6.4, F7.4 | 7 | Koordinasyon: Ökkeş |
-| F10.3 | Süre deneyleri: Küçük, Orta, Büyük × B1, Y1, Y2 × düğüm sayısı (`09` matrisi) | Yapılacak | Ekip | F10.1, F10.2 | 7, 8 | Koordinasyon: Ökkeş |
+| F10.3 | Süre deneyleri: Küçük, Orta, Büyük, XL × B1, Y1, Y2 × düğüm sayısı (`09` matrisi) | Yapılacak | Ekip | F10.1, F10.2 | 7, 8 | Koordinasyon: Ökkeş |
 | F10.4 | Tekrarlar (vakit kalırsa 3) | Yapılacak | Ekip | F10.3 | 8 | K-016. Koordinasyon: Ökkeş |
 | F10.5 | Analiz: logları birleştir; adım süresi, hesap/iletişim/serileştirme/bekleme dağılımı, aktarılan bayt | Yapılacak | Selin | F2.3 | 7 | Script erken yazılabilir |
+| F10.6 | Crossover mikro benchmark (K-045): matris boyutu taraması, her boyutta 1 forward+backward pass, 1000 tekrar ortalaması. m4 (lokal 4 thread), m16 (lokal 16 thread, ideal), n (4 düğüm × 4 thread, Y1 ve Y2). n > m olduğu boyutu bul | Devam | Ökkeş | F5, F7.2 | — | Lokal m: `uv run ddt-bench layer\|model` (`src/ddt/bench.py`). Gece ölçümü yapıldı (2026-11-29), lokal m tamam, sonuç `09`. Kalan: dağıtık n. Sonuç F11.3'e |
 
 ## F11 — Rapor (M5)
 
@@ -122,17 +123,18 @@
 |----|-------|-------|------|---------|------|-----|
 | F11.1 | Grafikler: yöntem başına toplam süre, süre dağılımı (stacked), model boyutu vs süre, loss eğrileri | Yapılacak | Selin | F10.5 | 7 | |
 | F11.2 | Rapor: yöntem, mimari, deney düzeni, sonuçlar, darboğazlar, sınırlamalar (CPU farkları, ağ) | Yapılacak | Herkes | F11.1 | 7 | |
-| F11.3 | Crossover analizi: ağ maliyeti hangi model boyutunda hesabın altına iniyor | Yapılacak | Ökkeş | F10.3 | 8 | Hedef 4 |
+| F11.3 | Crossover analizi: ağ maliyeti hangi model boyutunda hesabın altına iniyor | Yapılacak | Ökkeş | F10.3, F10.6 | 8 | Hedef 4 |
 | F11.4 | Sunum | Yapılacak | Herkes | F11.2 | — | K-033. Detaylar sona doğru |
 
 ## F12 — Opsiyonel
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F12.1 | MLP XL deneyleri | Yapılacak | Ökkeş | F10.3 | 8 | |
+| F12.1 | MLP XL deneyleri | İptal | Ökkeş | F10.3 | 8 | XL zorunlu kapsama alındı, F10.3'e dahil (K-044) |
 | F12.2 | Transformer: elle forward/backward (attention, softmax, RMSNorm/LayerNorm, RoPE, SwiGLU) | Yapılacak | Ökkeş | F10.3 | — | |
 | F12.3 | Transformer: 8k byte-level BPE tokenizer, ~500MB veri hazırlama | Yapılacak | Ökkeş | — | — | |
 | F12.4 | Transformer: Y1 ve Y2 (12 head → 3 worker'a eşit) | Yapılacak | Ökkeş | F12.2 | — | |
 | F12.5 | Kablosuz LAN üzerinde ölçüm (tailnet ile karşılaştırma) | Yapılacak | — | F10.3 | — | S-007 |
 | F12.6 | Data parallelism | Yapılacak | — | F10.3 | — | |
 | F12.7 | GPU testi | Yapılacak | — | F10.3 | — | |
+| F12.8 | Model şekli karşılaştırması: aynı parametre (~46M) ile derin-dar (2048 ×11), XL (3584 ×4), sığ-geniş (5796 ×2), tek katman (21504 ×1). B1, Y1, Y2 süre ve val loss. Hangisi tek makinede, hangisi dağıtıkta iyi | Yapılacak | Ökkeş | F10.3 | — | S-024. En sonda, opsiyonel |

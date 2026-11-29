@@ -16,6 +16,8 @@ dependencies = [
 [project.scripts]
 ddt = "ddt.cli:main"
 ddt-data = "ddt.data:main"
+ddt-train = "ddt.train:main"
+ddt-bench = "ddt.bench:main"
 
 [build-system]
 requires = ["hatchling"]
