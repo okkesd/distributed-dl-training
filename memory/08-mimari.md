@@ -67,6 +67,7 @@ M ──x───────┼──▶ W2 ──┼──▶ M (topla)
 | POST | `/forward` | octet-stream (girdi) | octet-stream (çıktı) veya `202` | F5.1 |
 | POST | `/backward` | octet-stream (çıktı gradyanı) | octet-stream (girdi gradyanı) veya `202` | F5.2 |
 | POST | `/step` | JSON: step, lr | `{ok}` | F5.3 |
+| GET | `/ping` | — | `{node, role}` | F0.3 (geçici) |
 
 ### Ana düğüm
 
@@ -128,6 +129,6 @@ F0.5'te doldurulacak.
 | Kişi | Hostname | Tailnet IP | CPU | Çekirdek | RAM | Ağ | RTT → ana düğüm | Upload / Download (iperf3) |
 |------|----------|------------|-----|----------|-----|----|-----------------|----------------------------|
 | Selin | | | | | | | | |
-| Rabia | | | | | | | | |
+| Rabia | 192 | 100.124.145.8 | i7-1165G7 | 4 (8 thread) | 15 GiB | Wi-Fi | 126.09 ms | |
 | Çağatay | | | | | | | | |
 | Ökkeş | debian | 100.113.135.71 | i5-12500H | 12 (16 thread) | | | — | |
