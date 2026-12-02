@@ -58,29 +58,65 @@ class Y1Sim:
 
 
 class Y2Sim:
-    """Y2 yıldız. Ana düğüm embedding, toplama (Σ z_i + b_B), tanh, tail Linear ve
-    loss'u yapar; parça 0'ı da kendisi hesaplar (K-026)."""
+    """Y2. Ana düğüm embedding, tail Linear ve loss'u yapar; parça 0'ı da kendisi hesaplar (K-026).
+    topology="star": ana düğüm Σ z_i + b_B ve tanh'ı yapar, sonucu yayar.
+    topology="a2a": düğümler arası reduce-scatter + all-gather (split.py başı, S-022)."""
 
-    def __init__(self, cfg: MLPConfig, params: Params, momentum: float, nodes: int):
+    def __init__(self, cfg: MLPConfig, params: Params, momentum: float, nodes: int,
+                 topology: str = "star"):
         self.cfg = cfg
-        self.plan = plan_y2(cfg, nodes)
+        self.plan = plan_y2(cfg, nodes, topology)
         master, shards = split_y2(self.plan, params)
         self.p = master
         self.opt = ops.SGD(momentum)
         self.shards = [Y2Shard(self.plan, s, momentum) for s in shards]
 
+    # --- çift sınırı: forward ---------------------------------------------
+
+    def _pair_forward(self, j: int, h: torch.Tensor, key) -> torch.Tensor:
+        zs = [s.forward(j, h, key) for s in self.shards]  # h herkese (broadcast/all-gather)
+        if self.plan.topology == "star":
+            b = self.plan.pairs[j][1]
+            z = torch.stack(zs).sum(0) + self.p[f"b{b}"]
+            return ops.tanh_forward(z) if self.plan.tanh_after_pair(j) else z
+        # reduce-scatter: düğüm k herkesin k. dilimini alır; all-gather (son çiftte gather)
+        ob = self.plan.out_bounds[j]
+        owned = [s.reduce_own(j, [z[:, a:e] for z in zs], key) for s, (a, e) in zip(self.shards, ob)]
+        return torch.cat(owned, dim=1)
+
+    # --- çift sınırı: backward --------------------------------------------
+
+    def _pair_backward(self, j: int, d, key, g: Params, from_master: bool) -> list[torch.Tensor]:
+        """d: çift çıktısının gradyanı. from_master=True ise ana düğümdeki tam tensör,
+        değilse sonraki çiftin düğüm başı kısmi dx_i listesi. Düğüm başı kısmi dx_i döner."""
+        plan = self.plan
+        if plan.topology == "star":
+            dh = d if from_master else torch.stack(d).sum(0)
+            b = plan.pairs[j][1]
+            dz = ops.tanh_backward(self._h[j + 1], dh) if plan.tanh_after_pair(j) else dh
+            g[f"b{b}"] = dz.sum(0)
+        else:
+            ob = plan.out_bounds[j]
+            parts = ([[d[:, a:e]] for a, e in ob] if from_master  # ana düğüm dilimleri dağıtır
+                     else [[dx[:, a:e] for dx in d] for a, e in ob])  # reduce-scatter
+            dz = torch.cat([s.reduce_own_backward(j, pk, key)
+                            for s, pk in zip(self.shards, parts)], dim=1)  # all-gather
+        return [s.backward(j, dz, key) for s in self.shards]
+
     def forward(self, x: torch.Tensor, keep: bool = False):
         cfg, p = self.cfg, self.p
+        key = 0 if keep else None
         h = ops.embedding_forward(p["emb"], x)
         hs = [h]  # her çiftin/tail'in girdisi, en sonda logits
-        for j, (_, b) in enumerate(self.plan.pairs):
-            z = sum(s.forward(j, h, key=0 if keep else None) for s in self.shards) + p[f"b{b}"]
-            h = ops.tanh_forward(z) if tanh_after(cfg, b) else z
+        for j in range(len(self.plan.pairs)):
+            h = self._pair_forward(j, h, key)
             hs.append(h)
         for k in self.plan.tail:
             z = ops.linear_forward(h, p[f"W{k}"], p[f"b{k}"])
             h = ops.tanh_forward(z) if tanh_after(cfg, k) else z
             hs.append(h)
+        if keep:
+            self._h = hs
         return (h, hs) if keep else h
 
     def grads(self, x: torch.Tensor, y: torch.Tensor) -> tuple[float, Params]:
@@ -89,33 +125,31 @@ class Y2Sim:
         loss, d = ops.cross_entropy_backward(logits, y)
         g: Params = {}
         np_ = len(plan.pairs)
-        # tail (ters sırada): d çıktının gradyanı
+        # tail (ana düğümde, ters sırada): d çıktının gradyanı
         for t, k in reversed(list(enumerate(plan.tail))):
             out = hs[np_ + t + 1]
             dz = ops.tanh_backward(out, d) if tanh_after(cfg, k) else d
             d, g[f"W{k}"], g[f"b{k}"] = ops.linear_backward(hs[np_ + t], p[f"W{k}"], dz)
-        # çiftler
+        # çiftler: son çiftin gradyanı ana düğümden, diğerleri kısmi dx_i'lerden
         for j in reversed(range(np_)):
-            b = plan.pairs[j][1]
-            dz = ops.tanh_backward(hs[j + 1], d) if tanh_after(cfg, b) else d
-            g[f"b{b}"] = dz.sum(0)
-            d = sum(s.backward(j, dz, key=0) for s in self.shards)
+            d = self._pair_backward(j, d, 0, g, from_master=(j == np_ - 1))
+        d = torch.stack(d).sum(0)  # ilk çiftin dx_i'leri ana düğümde toplanır (embedding için)
         g["emb"] = ops.embedding_backward(p["emb"].shape, x, d)
         self.g = g
-        merged = merge_y2(plan, g, [s.g for s in self.shards])
-        return loss.item(), merged
+        self._h = None
+        return loss.item(), merge_y2(plan, g, [s.g for s in self.shards])
 
 
 class SimBackend:
-    """train.py arayüzü. method: y1sim | y2sim."""
+    """train.py arayüzü. method: y1sim | y2sim (topology: star | a2a)."""
 
     def __init__(self, method: str, cfg: MLPConfig, params: Params, momentum: float,
-                 nodes: int, micro: int = 4):
+                 nodes: int, micro: int = 4, topology: str = "star"):
         self.name = method
         if method == "y1sim":
             self.sim = Y1Sim(cfg, params, momentum, nodes, micro)
         elif method == "y2sim":
-            self.sim = Y2Sim(cfg, params, momentum, nodes)
+            self.sim = Y2Sim(cfg, params, momentum, nodes, topology)
         else:
             raise ValueError(method)
 

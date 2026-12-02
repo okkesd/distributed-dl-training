@@ -4,8 +4,13 @@ Ağdan bağımsız: bölme planı, ağırlıkları parçalara ayırma/birleştir
 Worker (F5) ve ağsız simülasyon (F3.3, model/sim.py) aynı sınıfları kullanır.
 
 Y1: art arda Linear'lar stage'lere. Stage 0 ana düğümde, embedding de onda (K-026).
-Y2: ardışık iki Linear bir çift (S-009). A kolon, B satır bölünür. Düğüm i, A çıktısının
+Y2: ardışık iki Linear bir çift (K-048). A kolon, B satır bölünür. Düğüm i, A çıktısının
     bounds[j][i] aralığını tutar. Düğüm 0 ana düğüm. Çiftlenemeyen son Linear ana düğümde.
+    Toplama (Σ z_i) iki şekilde (S-022):
+    - star: ana düğüm toplar, b_B + tanh uygular, sonucu herkese gönderir.
+    - a2a:  düğümler arası reduce-scatter + all-gather. B çıktısı out_bounds[j] ile dilimlenir,
+            düğüm k k. dilimin sahibidir: Σ z_i[k] + b_B[k], tanh → h[k] (b_B[k] onda durur).
+            Sonra all-gather (son çiftte ana düğüme gather). Backward simetrik.
 
 Özet tablo: uv run python -m ddt.model.split
 """
@@ -160,31 +165,47 @@ def even_split(size: int, n: int) -> tuple[tuple[int, int], ...]:
     return tuple(bounds)
 
 
+TOPOLOGIES = ("star", "a2a")
+
+
 @dataclass(frozen=True)
 class Y2Plan:
     model: str
     n: int
+    n_linear: int
     pairs: tuple[tuple[int, int], ...]  # (A, B) Linear indeksleri
     tail: tuple[int, ...]  # çiftlenemeyen, ana düğümde tek başına hesaplanan Linear'lar
     bounds: tuple[tuple[tuple[int, int], ...], ...]  # bounds[j][i]: çift j, düğüm i'nin A çıktı aralığı
+    topology: str = "star"
+    out_bounds: tuple[tuple[tuple[int, int], ...], ...] = ()  # a2a: out_bounds[j][k], düğüm k'nın B çıktı dilimi
+
+    def tanh_after_pair(self, j: int) -> bool:
+        return self.pairs[j][1] < self.n_linear - 1
 
 
-def plan_y2(cfg: MLPConfig, n: int) -> Y2Plan:
+def plan_y2(cfg: MLPConfig, n: int, topology: str = "star") -> Y2Plan:
+    if topology not in TOPOLOGIES:
+        raise ValueError(f"topology {TOPOLOGIES} olmalı, {topology} verildi")
     L = cfg.n_linear
     pairs = tuple((k, k + 1) for k in range(0, L - 1, 2))
     tail = (L - 1,) if L % 2 else ()
-    bounds = []
-    for a, _ in pairs:
-        h = cfg.layer_dims[a][1]
-        if not 1 <= n <= h:
-            raise ValueError(f"{cfg.name}: Y2 için düğüm sayısı 1..{h} olmalı, {n} verildi")
+    bounds, out_bounds = [], []
+    for a, b in pairs:
+        h, o = cfg.layer_dims[a][1], cfg.layer_dims[b][1]
+        lim = min(h, o) if topology == "a2a" else h
+        if not 1 <= n <= lim:
+            raise ValueError(f"{cfg.name}: Y2 için düğüm sayısı 1..{lim} olmalı, {n} verildi")
         bounds.append(even_split(h, n))
-    return Y2Plan(cfg.name, n, pairs, tail, tuple(bounds))
+        out_bounds.append(even_split(o, n))
+    return Y2Plan(cfg.name, n, L, pairs, tail, tuple(bounds), topology,
+                  tuple(out_bounds) if topology == "a2a" else ())
 
 
 def y2_master_keys(plan: Y2Plan) -> list[str]:
-    """Bölünmeyen, sadece ana düğümde duran ağırlıklar: embedding, B bias'ları, tail."""
-    keys = ["emb"] + [f"b{b}" for _, b in plan.pairs]
+    """Bölünmeyen, sadece ana düğümde duran ağırlıklar: embedding, tail; star'da B bias'ları."""
+    keys = ["emb"]
+    if plan.topology == "star":
+        keys += [f"b{b}" for _, b in plan.pairs]
     for k in plan.tail:
         keys += [f"W{k}", f"b{k}"]
     return keys
@@ -197,6 +218,9 @@ def y2_shard_params(plan: Y2Plan, params: Params, i: int) -> Params:
         p[f"W{a}"] = params[f"W{a}"][:, s:e]
         p[f"b{a}"] = params[f"b{a}"][s:e]
         p[f"W{b}"] = params[f"W{b}"][s:e, :]
+    for (_, b), ob in zip(plan.pairs, plan.out_bounds):  # a2a: sahip olunan b_B dilimi
+        s, e = ob[i]
+        p[f"b{b}"] = params[f"b{b}"][s:e]
     return {k: v.clone().contiguous() for k, v in p.items()}
 
 
@@ -212,6 +236,8 @@ def merge_y2(plan: Y2Plan, master: Params, shards: list[Params]) -> Params:
         out[f"W{a}"] = torch.cat([s[f"W{a}"] for s in shards], dim=1)
         out[f"b{a}"] = torch.cat([s[f"b{a}"] for s in shards], dim=0)
         out[f"W{b}"] = torch.cat([s[f"W{b}"] for s in shards], dim=0)
+        if plan.topology == "a2a":
+            out[f"b{b}"] = torch.cat([s[f"b{b}"] for s in shards], dim=0)
     return out
 
 
@@ -242,6 +268,28 @@ class Y2Shard:
         self._acc(f"W{a}", dWa)
         self._acc(f"b{a}", dba)
         return dx
+
+    # --- a2a: sahip olunan dilim (out_bounds[j][i]) -----------------------
+
+    def reduce_own(self, j: int, parts: list[torch.Tensor], key=None) -> torch.Tensor:
+        """Reduce-scatter sonrası: parts = her düğümün z_i'sinin bu düğüme düşen dilimi.
+        Σ + b_B[k], son Linear değilse tanh. Sonuç all-gather ile herkese (son çiftte ana düğüme)."""
+        b = self.plan.pairs[j][1]
+        z = torch.stack(parts).sum(0) + self.p[f"b{b}"]
+        out = ops.tanh_forward(z) if self.plan.tanh_after_pair(j) else z
+        if key is not None:
+            self.cache[("own", j, key)] = out
+        return out
+
+    def reduce_own_backward(self, j: int, parts: list[torch.Tensor], key=None) -> torch.Tensor:
+        """parts = çift çıktısı gradyanının bu düğüme düşen dilimleri (ara sınırda her düğümün
+        dx_i dilimi, son çiftte ana düğümden gelen tek dilim). dz[k] döner, all-gather ile herkese."""
+        b = self.plan.pairs[j][1]
+        out = self.cache.pop(("own", j, key))
+        dh = torch.stack(parts).sum(0)
+        dz = ops.tanh_backward(out, dh) if self.plan.tanh_after_pair(j) else dh
+        self._acc(f"b{b}", dz.sum(0))
+        return dz
 
     def _acc(self, k: str, g: torch.Tensor) -> None:
         if k in self.g:

@@ -52,6 +52,11 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
   - Ana düğüm `dx = Σ dx_i` toplamını yapar.
 - Linear sayısı tek ise (Büyük, XL: 5) son katman (→90) ana düğümde tek başına hesaplanır.
 - Gizli boyut düğüm sayısına tam bölünmeyebilir: kalan ilk parçalara (256/3 → 86/85/85).
+- Opsiyon `a2a` (S-022, kullanılması kesin değil): toplama ana düğüm yerine düğümler arasında. B çıktısı N dilime bölünür, düğüm k k. dilimin sahibi.
+  - Reduce-scatter: her düğüm `z_i`'nin k. dilimini düğüm k'ya gönderir. Düğüm k: `Σ z_i[k] + b_B[k]`, tanh. `b_B[k]` düğüm k'da durur.
+  - All-gather: her düğüm kendi dilimini diğerlerine gönderir. Son çiftte dilimler sadece ana düğüme gider.
+  - Backward simetrik: kısmi `dx_i`'ler reduce-scatter, sahip tanh türevini ve `db_B[k]`'yı hesaplar, `dz` all-gather.
+  - Düğüm tarafı: `Y2Shard.reduce_own`, `reduce_own_backward`. Akış: `model/sim.py` `Y2Sim`.
 
 ## Endpointler (taslak)
 

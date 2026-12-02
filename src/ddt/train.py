@@ -40,6 +40,7 @@ class TrainConfig:
     threads: int = 4
     nodes: int = 2  # y1sim/y2sim: düğüm sayısı (ana düğüm dahil, K-026)
     micro: int = 4  # y1sim: micro-batch sayısı (K-030)
+    topology: str = "star"  # y2sim: star | a2a (S-022)
     data_dir: str = "data"
     out_dir: str = "runs"
     name: str | None = None
@@ -49,6 +50,8 @@ class TrainConfig:
         if self.name:
             return self.name
         nodes = f"-n{self.nodes}" if self.method.endswith("sim") else ""
+        if self.method == "y2sim" and self.topology != "star":
+            nodes += f"-{self.topology}"
         return f"{self.method}{nodes}-{self.model}-s{self.steps}-lr{self.lr:g}"
 
 
@@ -69,7 +72,8 @@ def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params):
     if tc.method in ("y1sim", "y2sim"):
         from ddt.model.sim import SimBackend
 
-        return SimBackend(tc.method, mcfg, params, tc.momentum, tc.nodes, tc.micro)
+        return SimBackend(tc.method, mcfg, params, tc.momentum, tc.nodes, tc.micro,
+                          tc.topology)
     raise ValueError(f"bilinmeyen yöntem: {tc.method} (Y1: F6, Y2: F7)")
 
 
@@ -180,6 +184,7 @@ def main() -> None:
     p.add_argument("--threads", type=int, default=d.threads)
     p.add_argument("--nodes", type=int, default=d.nodes)
     p.add_argument("--micro", type=int, default=d.micro)
+    p.add_argument("--topology", default=d.topology, choices=["star", "a2a"])
     p.add_argument("--data-dir", default=d.data_dir)
     p.add_argument("--out-dir", default=d.out_dir)
     p.add_argument("--name", default=None)

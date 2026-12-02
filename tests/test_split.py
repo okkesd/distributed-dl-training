@@ -67,8 +67,18 @@ def test_split_merge_roundtrip(n):
     p = init_params(SMALL, 42)
     pl1 = plan_y1(SMALL, n)
     assert_close(merge_y1(split_y1(pl1, p)), p)
-    pl2 = plan_y2(SMALL, n)
-    assert_close(merge_y2(pl2, *split_y2(pl2, p)), p)
+    for topo in ("star", "a2a"):
+        pl2 = plan_y2(SMALL, n, topo)
+        assert_close(merge_y2(pl2, *split_y2(pl2, p)), p)
+
+
+def test_a2a_bias_owned_by_nodes():
+    """a2a'da b_B ana düğümde değil, dilim sahiplerinde."""
+    pl = plan_y2(MODELS["orta"], 3, "a2a")
+    master, shards = split_y2(pl, init_params(MODELS["orta"], 42))
+    assert set(master) == {"emb"}
+    assert [s["b1"].shape[0] for s in shards] == [342, 341, 341]
+    assert [s["b3"].shape[0] for s in shards] == [30, 30, 30]
 
 
 # --- Doğruluk: gradyan --------------------------------------------------
@@ -93,27 +103,30 @@ def test_y1_grads_match_b0(cfg, n, micro):
 @pytest.mark.parametrize("cfg", [SMALL, SMALL4, MODELS["kucuk"], MODELS["orta"]],
                          ids=lambda c: c.name)
 @pytest.mark.parametrize("n", [1, 2, 3, 4])
-def test_y2_grads_match_b0(cfg, n):
+@pytest.mark.parametrize("topo", ["star", "a2a"])
+def test_y2_grads_match_b0(cfg, n, topo):
     params = init_params(cfg, 42)
     x, y = batch(cfg)
     l0, g0 = b0_grads(cfg, params, x, y)
-    l2, g2 = Y2Sim(cfg, params, 0.9, n).grads(x, y)
+    l2, g2 = Y2Sim(cfg, params, 0.9, n, topo).grads(x, y)
     assert abs(l0 - l2) < ATOL
     assert_close(g0, g2)
 
 
 # --- Doğruluk: adımlar (momentum, lr değişimi) ---------------------------
 
-@pytest.mark.parametrize("method,cfg,n", [
-    ("y1sim", MODELS["kucuk"], 2),
-    ("y1sim", SMALL4, 3),
-    ("y2sim", MODELS["kucuk"], 3),
-    ("y2sim", SMALL, 4),
+@pytest.mark.parametrize("method,cfg,n,topo", [
+    ("y1sim", MODELS["kucuk"], 2, "star"),
+    ("y1sim", SMALL4, 3, "star"),
+    ("y2sim", MODELS["kucuk"], 3, "star"),
+    ("y2sim", SMALL, 4, "star"),
+    ("y2sim", MODELS["kucuk"], 3, "a2a"),
+    ("y2sim", SMALL, 3, "a2a"),
 ], ids=lambda v: getattr(v, "name", v))
-def test_steps_match_b0(method, cfg, n):
+def test_steps_match_b0(method, cfg, n, topo):
     params = init_params(cfg, 42)
     b0 = B0Backend(cfg, params, 0.9)
-    sim = SimBackend(method, cfg, params, 0.9, n)
+    sim = SimBackend(method, cfg, params, 0.9, n, topology=topo)
     for s in range(30):
         x, y = batch(cfg, 64, seed=s)
         lr = 0.03 if s < 15 else 0.003
@@ -125,9 +138,9 @@ def test_steps_match_b0(method, cfg, n):
 
 
 @pytest.mark.skipif(not HAS_DATA, reason="veri yok: uv run ddt-data")
-@pytest.mark.parametrize("method", ["y1sim", "y2sim"])
-def test_sim_run_close_to_b0(tmp_path, method):
+@pytest.mark.parametrize("method,topo", [("y1sim", "star"), ("y2sim", "star"), ("y2sim", "a2a")])
+def test_sim_run_close_to_b0(tmp_path, method, topo):
     kw = dict(model="kucuk", steps=50, eval_every=25, eval_windows=256, out_dir=str(tmp_path))
     s0 = run(TrainConfig(method="b0", name="b0", **kw))
-    s1 = run(TrainConfig(method=method, name=method, nodes=2, **kw))
+    s1 = run(TrainConfig(method=method, name=f"{method}-{topo}", nodes=2, topology=topo, **kw))
     assert abs(s0["val_loss"] - s1["val_loss"]) < 1e-4
