@@ -23,6 +23,15 @@ from ddt.model import ops
 from ddt.model.config import MODELS, MLPConfig
 from ddt.model.params import Params
 
+@dataclass(frozen=True)
+class NodeProfile:
+    """Düğüm profili (S-026, opsiyonel). Verilmezse tüm düğümler eşit varsayılır.
+    gflops: etkin hesap hızı (ör. /setup'ta 4 thread matmul benchmark'ı).
+    mb_s:   ağ hızı, MB/s (ör. F1.8 / iperf3). Link hızı = iki ucun yavaşı."""
+    gflops: float = 100.0
+    mb_s: float = 117.0  # 1G
+
+
 # Y1 planında darboğazı en fazla bu oranda kötüleştiren bölmeler de aday sayılır;
 # aralarından ana düğüm stage'i en hafif olan seçilir (ana düğüm ayrıca veri, embedding,
 # loss ve koordinasyon yapar). Sonra değişebilir: ölçümden sonra gözden geçir.
@@ -47,32 +56,55 @@ def tanh_after(cfg: MLPConfig, k: int) -> bool:
 class Y1Plan:
     model: str
     stages: tuple[tuple[int, int], ...]  # stage s: Linear [k0, k1). Stage 0 = ana düğüm
+    order: tuple[int, ...] = ()  # order[s]: stage s'i alan düğüm (profil indeksi). Boş: sırayla
 
     @property
     def n(self) -> int:
         return len(self.stages)
 
+    def node(self, s: int) -> int:
+        return self.order[s] if self.order else s
 
-def plan_y1(cfg: MLPConfig, n: int) -> Y1Plan:
+
+def plan_y1(cfg: MLPConfig, n: int, nodes: list[NodeProfile] | None = None,
+            batch: int = 256) -> Y1Plan:
     """Linear'ları n art arda gruba böler. Tüm bölmeler denenir (en fazla 5 Linear).
 
-    Seçim: darboğaz (en ağır stage) en aza ± Y1_TOLERANCE; adaylar arasında ana düğüm
-    stage'i en hafif olan; o da eşitse maliyetler daha dengeli olan.
+    Profilsiz: maliyet = stage FLOP payı. Profilli (S-026): her worker sıralaması da denenir
+    (stage 0 hep ana düğüm = nodes[0], K-026); maliyet = stage hesap süresi (FLOP / gflops)
+    ve stage'ler arası link süreleri (aktivasyon / iki ucun yavaş linki), ileri + geri.
+    Seçim: darboğaz en aza ± Y1_TOLERANCE; adaylar arasında ana düğüm stage'i en hafif olan;
+    o da eşitse maliyetler daha dengeli olan.
     """
     L = cfg.n_linear
     if not 1 <= n <= L:
         raise ValueError(f"{cfg.name}: Y1 için düğüm sayısı 1..{L} olmalı, {n} verildi")
+    if nodes is not None and len(nodes) != n:
+        raise ValueError(f"{n} düğüm için {len(nodes)} profil verildi")
     costs = layer_costs(cfg)
+    orders = ([(0, *p) for p in itertools.permutations(range(1, n))] if nodes else [()])
     cands = []
-    for cuts in itertools.combinations(range(1, L), n - 1):
-        bounds = (0, *cuts, L)
-        stages = tuple(itertools.pairwise(bounds))
-        sc = [sum(costs[a:b]) for a, b in stages]
-        cands.append((max(sc), sc, stages))
+    for order in orders:
+        for cuts in itertools.combinations(range(1, L), n - 1):
+            stages = tuple(itertools.pairwise((0, *cuts, L)))
+            if nodes is None:
+                sc = [sum(costs[a:b]) for a, b in stages]
+                times = sc
+            else:
+                sc = [6 * batch * sum(costs[a:b]) / (nodes[order[s]].gflops * 1e9)
+                      for s, (a, b) in enumerate(stages)]
+                links = []
+                for s, (_, b) in enumerate(stages):
+                    u, v = nodes[order[s]], nodes[order[(s + 1) % n]]
+                    if n > 1:
+                        width = cfg.layer_dims[b - 1][1]
+                        links.append(2 * batch * width * 4 / (min(u.mb_s, v.mb_s) * 1e6))
+                times = sc + links
+            cands.append((max(times), sc[0], sorted(times, reverse=True), stages, order))
     best = min(c[0] for c in cands)
     ok = [c for c in cands if c[0] <= best * (1 + Y1_TOLERANCE)]
-    _, _, stages = min(ok, key=lambda c: (c[1][0], sorted(c[1], reverse=True)))
-    return Y1Plan(cfg.name, stages)
+    *_, stages, order = min(ok, key=lambda c: (c[1], c[2]))
+    return Y1Plan(cfg.name, stages, order)
 
 
 def y1_stage_params(plan: Y1Plan, params: Params, s: int) -> Params:
@@ -156,12 +188,23 @@ class Y1Stage:
 
 def even_split(size: int, n: int) -> tuple[tuple[int, int], ...]:
     """[0, size) aralığını n parçaya böler; kalan ilk parçalara 1'er eklenir (256/3 → 86, 85, 85)."""
-    q, r = divmod(size, n)
+    return weighted_split(size, [1.0] * n)
+
+
+def weighted_split(size: int, weights: list[float]) -> tuple[tuple[int, int], ...]:
+    """[0, size) aralığını ağırlıklarla orantılı böler (en büyük kalan yöntemi).
+    Eşit ağırlıkta even_split ile aynı. Her parça en az 1."""
+    tot = sum(weights)
+    raw = [size * w / tot for w in weights]
+    sizes = [int(r) for r in raw]
+    for i in sorted(range(len(raw)), key=lambda i: sizes[i] - raw[i])[:size - sum(sizes)]:
+        sizes[i] += 1
+    if min(sizes) < 1:
+        raise ValueError(f"{size} boyutu {weights} ağırlıklarıyla bölünemez (boş parça)")
     bounds, s = [], 0
-    for i in range(n):
-        e = s + q + (1 if i < r else 0)
-        bounds.append((s, e))
-        s = e
+    for z in sizes:
+        bounds.append((s, s + z))
+        s += z
     return tuple(bounds)
 
 
@@ -183,7 +226,12 @@ class Y2Plan:
         return self.pairs[j][1] < self.n_linear - 1
 
 
-def plan_y2(cfg: MLPConfig, n: int, topology: str = "star") -> Y2Plan:
+def plan_y2(cfg: MLPConfig, n: int, topology: str = "star",
+            nodes: list[NodeProfile] | None = None) -> Y2Plan:
+    """Profilli (S-026): A parçaları düğüm gflops'u ile orantılı. Ağ hızı parça boyutunu
+    değiştirmez (her düğüm girdinin tamamını alır). a2a dilimleri (out_bounds) eşit kalır."""
+    if nodes is not None and len(nodes) != n:
+        raise ValueError(f"{n} düğüm için {len(nodes)} profil verildi")
     if topology not in TOPOLOGIES:
         raise ValueError(f"topology {TOPOLOGIES} olmalı, {topology} verildi")
     L = cfg.n_linear
@@ -195,7 +243,7 @@ def plan_y2(cfg: MLPConfig, n: int, topology: str = "star") -> Y2Plan:
         lim = min(h, o) if topology == "a2a" else h
         if not 1 <= n <= lim:
             raise ValueError(f"{cfg.name}: Y2 için düğüm sayısı 1..{lim} olmalı, {n} verildi")
-        bounds.append(even_split(h, n))
+        bounds.append(weighted_split(h, [p.gflops for p in nodes]) if nodes else even_split(h, n))
         out_bounds.append(even_split(o, n))
     return Y2Plan(cfg.name, n, L, pairs, tail, tuple(bounds), topology,
                   tuple(out_bounds) if topology == "a2a" else ())

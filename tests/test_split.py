@@ -9,7 +9,8 @@ from ddt.model.config import MODELS, MLPConfig
 from ddt.model.params import init_params
 from ddt.model.reference import B0Backend
 from ddt.model.sim import SimBackend, Y1Sim, Y2Sim
-from ddt.model.split import even_split, merge_y1, merge_y2, plan_y1, plan_y2, split_y1, split_y2
+from ddt.model.split import (NodeProfile, even_split, merge_y1, merge_y2, plan_y1, plan_y2,
+                             split_y1, split_y2, weighted_split)
 from ddt.train import TrainConfig, run
 from test_b1 import ATOL, SMALL, assert_close, b0_grads, batch
 
@@ -144,3 +145,56 @@ def test_sim_run_close_to_b0(tmp_path, method, topo):
     s0 = run(TrainConfig(method="b0", name="b0", **kw))
     s1 = run(TrainConfig(method=method, name=f"{method}-{topo}", nodes=2, topology=topo, **kw))
     assert abs(s0["val_loss"] - s1["val_loss"]) < 1e-4
+
+
+# --- Düğüm profili (S-026, opsiyonel) -----------------------------------
+
+P = NodeProfile
+G1, G25 = 117.0, 294.0
+
+
+def test_weighted_split():
+    assert weighted_split(1024, [2, 1, 1]) == ((0, 512), (512, 768), (768, 1024))
+    assert weighted_split(256, [1, 1, 1]) == even_split(256, 3)
+    with pytest.raises(ValueError):
+        weighted_split(2, [1, 1, 100])
+
+
+@pytest.mark.parametrize("key", [k for k in Y1_EXPECTED if k[1] <= 3])
+def test_plan_y1_equal_profiles_same_as_default(key):
+    name, n = key
+    pl = plan_y1(MODELS[name], n, [P(100, 1e6)] * n)
+    assert pl.stages == Y1_EXPECTED[key] and pl.order == tuple(range(n))
+
+
+@pytest.mark.parametrize("name", ["orta", "buyuk", "xl"])
+def test_plan_y1_slow_link_last(name):
+    """1G düğüm zincirin sonuna: son link sadece logits taşır."""
+    pl = plan_y1(MODELS[name], 3, [P(100, G25), P(100, G1), P(100, G25)])
+    assert pl.order == (0, 2, 1)
+
+
+def test_plan_y1_slow_cpu_gets_less():
+    cfg = MODELS["buyuk"]
+    pl = plan_y1(cfg, 3, [P(100, G25), P(100, G25), P(50, G25)])
+    share = {pl.node(s): b - a for s, (a, b) in enumerate(pl.stages)}
+    assert share[2] < share[1]
+
+
+def test_plan_y2_weighted_by_gflops():
+    pl = plan_y2(MODELS["orta"], 3, nodes=[P(100), P(100), P(50)])
+    assert [e - s for s, e in pl.bounds[0]] == [410, 409, 205]
+
+
+@pytest.mark.parametrize("topo", ["star", "a2a"])
+def test_profiled_sims_match_b0(topo):
+    """Ağırlıklı/eşit olmayan bölmeler de B0 ile aynı sonucu verir."""
+    cfg = MODELS["orta"]
+    prof = [P(100, G25), P(100, G1), P(40, G25)]
+    params = init_params(cfg, 42)
+    x, y = batch(cfg)
+    l0, g0 = b0_grads(cfg, params, x, y)
+    for sim in (Y1Sim(cfg, params, 0.9, 3, 4, prof), Y2Sim(cfg, params, 0.9, 3, topo, prof)):
+        l, g = sim.grads(x, y)
+        assert abs(l0 - l) < ATOL
+        assert_close(g0, g)

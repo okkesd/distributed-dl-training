@@ -11,7 +11,7 @@ import torch
 from ddt.model import ops
 from ddt.model.config import MLPConfig
 from ddt.model.params import Params
-from ddt.model.split import (Y1Stage, Y2Shard, merge_y1, merge_y2, plan_y1, plan_y2,
+from ddt.model.split import (NodeProfile, Y1Stage, Y2Shard, merge_y1, merge_y2, plan_y1, plan_y2,
                              split_y1, split_y2, tanh_after)
 
 
@@ -19,9 +19,10 @@ class Y1Sim:
     """Y1 zinciri, GPipe (K-009): tüm micro-batch'ler forward, sonra hepsi backward,
     gradyanlar birikir, adım sonunda her stage kendi parçasını günceller."""
 
-    def __init__(self, cfg: MLPConfig, params: Params, momentum: float, nodes: int, micro: int = 4):
+    def __init__(self, cfg: MLPConfig, params: Params, momentum: float, nodes: int, micro: int = 4,
+                 profiles: list[NodeProfile] | None = None):
         self.cfg, self.micro = cfg, micro
-        self.plan = plan_y1(cfg, nodes)
+        self.plan = plan_y1(cfg, nodes, profiles)
         self.stages = [Y1Stage(cfg, self.plan, s, p, momentum)
                        for s, p in enumerate(split_y1(self.plan, params))]
 
@@ -63,9 +64,9 @@ class Y2Sim:
     topology="a2a": düğümler arası reduce-scatter + all-gather (split.py başı, S-022)."""
 
     def __init__(self, cfg: MLPConfig, params: Params, momentum: float, nodes: int,
-                 topology: str = "star"):
+                 topology: str = "star", profiles: list[NodeProfile] | None = None):
         self.cfg = cfg
-        self.plan = plan_y2(cfg, nodes, topology)
+        self.plan = plan_y2(cfg, nodes, topology, profiles)
         master, shards = split_y2(self.plan, params)
         self.p = master
         self.opt = ops.SGD(momentum)
@@ -144,12 +145,13 @@ class SimBackend:
     """train.py arayüzü. method: y1sim | y2sim (topology: star | a2a)."""
 
     def __init__(self, method: str, cfg: MLPConfig, params: Params, momentum: float,
-                 nodes: int, micro: int = 4, topology: str = "star"):
+                 nodes: int, micro: int = 4, topology: str = "star",
+                 profiles: list[NodeProfile] | None = None):
         self.name = method
         if method == "y1sim":
-            self.sim = Y1Sim(cfg, params, momentum, nodes, micro)
+            self.sim = Y1Sim(cfg, params, momentum, nodes, micro, profiles)
         elif method == "y2sim":
-            self.sim = Y2Sim(cfg, params, momentum, nodes, topology)
+            self.sim = Y2Sim(cfg, params, momentum, nodes, topology, profiles)
         else:
             raise ValueError(method)
 
