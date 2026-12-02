@@ -41,7 +41,7 @@ M ──x───────┼──▶ W2 ──┼──▶ M (topla)
             └──▶ M ───┘      (ana düğüm de bir parça hesaplar)
 ```
 
-Öneri (S-009): ardışık iki Linear bir çift olarak bölünür.
+K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/split.py`.
 
 - **A katmanı, kolon bölme:** düğüm i, `W_A[:, parça_i]` ağırlığını tutar. `h_i = tanh(x · W_A,i + b_A,i)`. tanh eleman bazlı olduğu için yerelde uygulanır.
 - **B katmanı, satır bölme:** düğüm i, `W_B[parça_i, :]` ağırlığını tutar. `z_i = h_i · W_B,i`. Ana düğüm `z = Σ z_i + b_B` toplamını yapar.
@@ -50,8 +50,8 @@ M ──x───────┼──▶ W2 ──┼──▶ M (topla)
   - Ana düğüm `dz`'yi herkese gönderir.
   - Düğüm i `dW_B,i`, `dh_i`, `dW_A,i` ve `dx_i`'yi hesaplar.
   - Ana düğüm `dx = Σ dx_i` toplamını yapar.
-- Linear sayısı tek ise (Büyük: 5) son katman (→90) ana düğümde hesaplanır veya kolon bölünür.
-- Gizli boyut düğüm sayısına tam bölünmeyebilir (256/3). Eşit olmayan bölme desteklenmeli.
+- Linear sayısı tek ise (Büyük, XL: 5) son katman (→90) ana düğümde tek başına hesaplanır.
+- Gizli boyut düğüm sayısına tam bölünmeyebilir: kalan ilk parçalara (256/3 → 86/85/85).
 
 ## Endpointler (taslak)
 

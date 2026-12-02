@@ -46,9 +46,9 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F3.1 | Y1 bölme: katmanları N stage'e ata (parametre/FLOP dengeli). Hangi model kaç stage'e bölünebilir tablosu | Yapılacak | Ökkeş | F2.1 | 4 | Küçük MLP en fazla 2 stage (K-015) |
-| F3.2 | Y2 bölme: her Linear'ı N parçaya böl (kolon/satır bölme, `08`). Ana düğüm de bir parça alır | Yapılacak | Ökkeş | F2.1 | 4 | |
-| F3.3 | Ağsız simülasyon: bölünmüş parçalarla tek süreçte eğitim. B0 ile doğruluk testi | Yapılacak | Ökkeş | F3.1, F3.2, F2.6 | 4 | Ağ hatalarını hesap hatalarından ayırır |
+| F3.1 | Y1 bölme: katmanları N stage'e ata (parametre/FLOP dengeli). Hangi model kaç stage'e bölünebilir tablosu | Devam | Ökkeş | F2.1 | 4 | Küçük MLP en fazla 2 stage (K-015). `model/split.py` `plan_y1`, `Y1Stage`. K-047, tablo `09` |
+| F3.2 | Y2 bölme: her Linear'ı N parçaya böl (kolon/satır bölme, `08`). Ana düğüm de bir parça alır | Devam | Ökkeş | F2.1 | 4 | `plan_y2`, `Y2Shard`. K-048 |
+| F3.3 | Ağsız simülasyon: bölünmüş parçalarla tek süreçte eğitim. B0 ile doğruluk testi | Devam | Ökkeş | F3.1, F3.2, F2.6 | 4 | Ağ hatalarını hesap hatalarından ayırır. `model/sim.py`, `--method y1sim\|y2sim --nodes N`. `tests/test_split.py`: 4 model × N=2-4 gradyan B0 ile toleransta |
 
 ## F4 — Ağırlık dağıtımı (M1)
 
