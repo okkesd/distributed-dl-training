@@ -77,6 +77,24 @@ M ──x───────┼──▶ W2 ──┼──▶ M (topla)
 | GET | `/health` | Worker'lar ana düğümü izler — F9.5 |
 | POST | `/result` | Y1'de son stage çıktısı ve ilk stage gradyanı buraya gelir — F6.1 |
 
+### Router dosya yapısı (K-037)
+
+| Dosya | Endpointler |
+|-------|-------------|
+| `worker/ping.py` | `GET /ping` (geçici) |
+| `worker/health.py` | `GET /health`, `GET /info` |
+| `worker/weights.py` | `POST /setup`, `POST /weights`, `GET /weights` |
+| `worker/compute.py` | `POST /forward`, `POST /backward`, `POST /step` |
+| `master/registry.py` | `POST /register`, `GET /health` |
+| `master/results.py` | `POST /result` |
+
+Endpointler ayrı APIRouter dosyalarında tanımlanır ve uygulama
+dosyalarına include_router ile bağlanır.
+
+Geçici /ping endpointi F1.6 kapsamında /health ile değiştirilir.
+Hesap endpointleri K-028 gereği senkron çalışır.
+Y1 stage'ler arası iletim şekli F6.1 kapsamında kesinleştirilir.
+
 ## Veri formatı
 
 Body: ham bayt (`tensor.numpy().tobytes()`), little-endian. Metadata header'larda:
