@@ -177,6 +177,22 @@ Adım başı aktarım:
 - Y2'de iletişim/hesap oranı ∝ düğüm sayısı / gizli boyut. Geniş model + hızlı ağ Y2 lehine.
 - Y2 ancak ~1 Gbps LAN'da monolitle başa baş. Crossover'ı göstermek için LAN testi gerekebilir (S-020).
 
+## LAN tahmini (2026-12-02, ölçülmedi — iperf3 ve F6/F7 ile doğrulanacak)
+
+Analitik model: B1 ölçümü + F3 planı. Faz süresi = en yavaş düğümün gönder/al süresi + faz başı 2 ms (HTTP/serileştirme tahmini). Link: 1G = 117 MB/s, 2.5G = 294 MB/s. CPU'lar ana düğüm kadar hızlı varsayıldı. Sayı = monolite göre hız (>1 kazanç).
+
+| Kurulum | Büyük Y1 | Büyük Y2 star / a2a | XL Y1 | XL Y2 star / a2a |
+|---------|----------|---------------------|-------|------------------|
+| N=2, M 2.5G + W 2.5G | 1.32 | 0.76 / 0.82 | 1.37 | 1.09 / 1.19 |
+| N=2, M 2.5G + W 1G | 1.10 | 0.44 / 0.51 | 1.30 | 0.69 / 0.82 |
+| N=3, M 2.5G + 1G + (1G veya 2.5G) | 0.95 | 0.47 / 0.52 | 1.32 | 0.78 / 0.88 |
+| N=3, hepsi 2.5G | 1.19 | 0.56 / 0.79 | 1.48 | 0.91 / 1.28 |
+
+- Orta ve Küçük hiçbir kurulumda geçmez.
+- Bir düğüm 1G ise her fazı o belirler. 3. bilgisayar 2.5G olsa da 1G düğüm varken N=3 sonucu değişmez.
+- Y2'de her worker x'in tamamını alır; parçayı küçültmek 1G darboğazını çözmez.
+- Y2'de crossover için düğümlerin hepsi 2.5G olmalı; a2a bu durumda yıldızdan belirgin iyi.
+
 ## Deney matrisi
 
 Doğruluk testi her kombinasyon için hız ölçümünden önce geçmeli (K-012).
