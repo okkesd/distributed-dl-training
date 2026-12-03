@@ -156,3 +156,33 @@ def test_backward_without_forward_409():
     body, h = encode(torch.randn(4, cfg.vocab_size))
     h.update({"X-Step": "5", "X-Micro": "0"})
     assert w.c.post("/backward", content=body, headers=h).status_code == 409
+
+
+# --- Sıkıştırma (F8.1) ---------------------------------------------------------
+
+@pytest.mark.parametrize("method", ["blosc2-zstd", "blosc2-zstd3", "blosc2-zstd-bit", "blosc2-lz4"])
+@pytest.mark.parametrize("t", [torch.tanh(torch.randn(64, 256)), torch.randint(0, 90, (8, 64)),
+                               torch.zeros(1000)])
+def test_compress_roundtrip(method, t):
+    """Kayıpsız: açılan tensör birebir aynı."""
+    body, h = encode(t, method)
+    assert h["X-Compression"] == method
+    assert torch.equal(decode(body, h), t)
+
+
+def test_http_steps_match_b0_compressed(monkeypatch):
+    import ddt.net.serialize as ser
+    monkeypatch.setattr(ser, "COMPRESSION", "blosc2-zstd")
+    test_http_steps_match_b0("y2sim", MODELS["kucuk"], 3)
+
+
+def test_embedding_compresses_well():
+    """K-052: embedding çıktısı tekrar eden satırlardan oluşur, çok iyi sıkışır."""
+    from ddt.model import ops
+    from ddt.net.serialize import EMB_COMPRESSION
+    cfg = MODELS["kucuk"]
+    x, _ = batch(cfg, 256)
+    h = ops.embedding_forward(init_params(cfg, 42)["emb"], x)
+    body, hd = encode(h, EMB_COMPRESSION)
+    assert h.numel() * 4 / len(body) > 5
+    assert torch.equal(decode(body, hd), h)

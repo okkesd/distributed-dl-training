@@ -193,6 +193,36 @@ Analitik model: B1 ölçümü + F3 planı. Faz süresi = en yavaş düğümün g
 - Y2'de her worker x'in tamamını alır; parçayı küçültmek 1G darboğazını çözmez.
 - Y2'de crossover için düğümlerin hepsi 2.5G olmalı; a2a bu durumda yıldızdan belirgin iyi.
 
+## Sıkıştırma ölçümü (F8.2, 2026-12-03, Ökkeş'in bilgisayarı, ağsız)
+
+`uv run ddt-bench compress --models kucuk,orta,buyuk,xl --reps 20 --out runs/bench/compress.jsonl`. 5000 adım eğitilmiş ağırlıklar, valid verisi, batch 256. Kayıpsız (F8.1, `net/compress.py`).
+
+Sıkıştırma oranı (zstd clevel 1 + byte shuffle; zstd3, bitshuffle, lz4 daha kötü veya daha yavaş):
+
+| Tensör | Nerede gider | Oran |
+|--------|--------------|------|
+| Aktivasyon (tanh çıktısı) | Y1 ileri, Y2 yayın x | 1.18-1.23 |
+| Gradyan | Y1 geri, Y2 kısmi dx_i | 1.16-1.18 |
+| Kısmi z | Y2 toplama | 1.18 |
+| Logits | Son stage → M | 1.22 |
+| **Embedding çıktısı** | Y2 ilk çiftin yayın x'i | **12.9** |
+
+XL, 3.67 MB tensör, p50: sıkıştırma 3.9 ms (1 thread) / 1.4 ms (4 thread), açma 0.8 / 0.25 ms.
+
+Eşik: link bu hızdan yavaşsa sıkıştırma kazandırır (kazanılan bayt / (sıkıştırma + açma süresi)):
+
+| | 1 thread | 4 thread |
+|-|----------|----------|
+| Aktivasyon, gradyan | ~120 MB/s | ~350 MB/s |
+| Embedding çıktısı | ~950 MB/s | ~2700 MB/s |
+
+Tahmini etki (ölçülmedi, iperf3 + F6/F7 ile doğrulanacak):
+- **Tailnet / internet (≤ ~20 MB/s):** aktarım süresi ~%15 kısalır. Sıkıştırma süresi önemsiz.
+- **1G LAN (117 MB/s):** aktivasyon/gradyanda başa baş, kazanç yok.
+- **2.5G LAN (294 MB/s):** 1 thread'de %20 kayıp; 4 thread'de başa baş ama hesap thread'leriyle yarışır.
+- **Embedding çıktısı her ağda kazandırır.** Y2 XL'de adım başı ~6 MB yayının ~5.8 MB'ı kalkar: 2.5G'de ~20 ms, 1G'de ~50 ms/adım. Y1'de embedding gönderilmez (stage 0 ana düğümde).
+- Öneri (F8.3'e girdi): embedding çıktısı her zaman sıkıştırılır; diğerleri link < ~100 MB/s ise. Karar iperf3'ten sonra.
+
 ## Deney matrisi
 
 Doğruluk testi her kombinasyon için hız ölçümünden önce geçmeli (K-012).

@@ -84,7 +84,7 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim` |
+| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. Embedding çıktısı `encode(h, EMB_COMPRESSION)` ile gönderilir (K-052) |
 | F7.2 | Küçük MLP uçtan uca eğitim | Yapılacak | Rabia - Çağatay | F7.1 | — | |
 | F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Yapılacak | Ökkeş - Rabia - Çağatay | F7.2 | — | S-002, S-003 |
 | F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |
@@ -93,9 +93,9 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F8.1 | blosc2 + zstd + byte shuffle ile encode/decode; `X-Compression` header'ı | Yapılacak | Ökkeş | F1.2 | — | |
-| F8.2 | Ölçüm: gerçek aktivasyon/gradyan tensörlerinde sıkıştırma oranı ve süre. Tailnet'te kazanç var mı | Yapılacak | Ökkeş | F8.1, F1.8 | — | |
-| F8.3 | Karar: açık/kapalı/eşik boyutu. `06`'ya yaz | Yapılacak | Ökkeş | F8.2 | — | S-014 |
+| F8.1 | blosc2 + zstd + byte shuffle ile encode/decode; `X-Compression` header'ı | Devam | Ökkeş | F1.2 | — | `net/compress.py` (zstd/lz4, shuffle/bitshuffle, kayıpsız). `encode(t, compression)`, `X-Compression`. Varsayılan kapalı (`serialize.COMPRESSION`). Test: B0 ile aynı |
+| F8.2 | Ölçüm: gerçek aktivasyon/gradyan tensörlerinde sıkıştırma oranı ve süre. Tailnet'te kazanç var mı | Devam | Ökkeş | F8.1, F1.8 | — | Ağsız kısım bitti: `ddt-bench compress`, sonuç `09`. Oran ~1.18, embedding çıktısı 12.9. Kalan: gerçek link hızı (F1.8) ile kazanç |
+| F8.3 | Karar: açık/kapalı/eşik boyutu. `06`'ya yaz | Devam | Ökkeş | F8.2 | — | K-052: sadece embedding çıktısı. iperf3 sonrası tailnet için gözden geçirilebilir |
 
 ## F9 — Resilience (M3)
 

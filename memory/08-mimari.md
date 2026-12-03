@@ -116,7 +116,7 @@ Body: ham bayt (`tensor.numpy().tobytes()`), little-endian. Metadata header'lard
 | `X-Pair` | `1` | Y2: katman çifti no |
 | `X-Shape` | `64,2048` | |
 | `X-Dtype` | `float32` | |
-| `X-Compression` | `none` / `blosc2-zstd` | F8 |
+| `X-Compression` | `none` / `blosc2-zstd` | F8. Varsayılan sadece embedding çıktısı sıkıştırılır (K-052) |
 | `X-Compute-Ns` | `1834000` | Yanıtta: worker'ın hesap süresi |
 | `X-Queue` | `3` | Y1 202 yanıtında: kuyruktaki mesaj sayısı (K-050) |
 | `X-Mode` | `train` / `eval` | `eval`: aktivasyon saklanmaz (val loss). Varsayılan `train` |

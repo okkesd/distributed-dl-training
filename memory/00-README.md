@@ -17,6 +17,7 @@ Projenin tek bilgi kaynağı bu klasördür. Google Sheets bırakıldı (K-020).
 | 07 | `07-acik-sorular.md` | Karar bekleyen sorular (S-xxx) |
 | 08 | `08-mimari.md` | Roller, topolojiler, protokol, endpointler, log şeması |
 | 09 | `09-deney-plani.md` | Modeller, veri, baseline, metrikler, deney matrisi |
+| 10 | `10-dogrulanacaklar.md` | Varsayımlar ve tahminler: bir araya gelince test edilecekler (D-xx) |
 
 ## Hızlı durum
 
