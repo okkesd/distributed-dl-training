@@ -8,7 +8,6 @@ Format: `S-xxx` — soru. Seçenekler / öneri. İlgili görev.
 - **S-003** — Y2'de pipeline kullanılacak mı? → F7.3
 - **S-007** — Kablosuz LAN denemesi yapılacak mı? Yapılırsa ne zaman, kimin cihazlarıyla? Seçenekler: (a) aynı yerde aynı Wi-Fi (Tailscale aynı ağda doğrudan LAN yolunu kullanır; Wi-Fi ortak hava, 4 cihaz bant genişliğini paylaşır); (b) telefon hotspot (muhtemelen en yavaş, bazı telefonlar cihazlar arası trafiği engeller); (c) ucuz gigabit switch + kablo (USB-Ethernet adaptör gerekebilir, statik IP). Öneri: önce (a)'yı `iperf3` ile ölç, yetmezse (c). Aday: 2.5G switch (TP-Link TL-SG105-M2, ~2.200 TL). Ökkeş'in kartı 2.5GbE (RTL8125). Y2 yıldızda darboğaz ana düğümün portu: ana düğüm 2.5G ise worker'lar 1G olabilir. Tahmin XL Y2 (monolit güncel ~0.24 sn/adım): 2.5G yıldız ~0.25-0.4, 2.5G ring ~0.14, 1G yıldız ~0.45-0.8. **2026-12-02: 2.5G switch alındı, kablolar var (10G). Kartlar: Ökkeş 2.5G, bir bilgisayar 1G, üçüncüsü bilinmiyor.** Tahmin `09` → "LAN tahmini". → F12.5
 - **S-010** — Health check aralığı, istek timeout süresi, retry sayısı. → F1.6, F9.1
-- **S-014** — Sıkıştırma ne zaman açılır: her zaman, hiç, boyut eşiği üstünde? F8.2 ağsız sonuç (`09`): oran ~1.18, eşik ~120 MB/s (1 thread); embedding çıktısı 12.9. Öneri: embedding her zaman, diğerleri link < ~100 MB/s ise. iperf3 sonrası karar. → F8.3
 - **S-020** — Gerçek ağ ölçümünden (F1.8, `iperf3`) sonra karar verilecek: (a) dağıtık koşularda adım sayısı, özellikle XL için (öneri: XL dağıtıkta 1000 adım); (b) LAN testi (F12.5) zorunlu kapsama alınacak mı. Tahminler `09` → "XL dağıtık süre tahmini". → F1.8, F12.5
 - **S-015** — Checkpoint sıklığı ve formatı (`torch.save` + run metadata + momentum durumu). → F4.4
 - **S-021** — Y1 ve Y2 çok büyük matrislerde bile crossover göstermezse data parallelism (K-006, F12.6) öne alınacak mı? Not: her adım gradyan ortalaması XL'de ~176MB/adım, Y2'den (~78MB) kötü. Sadece K adımda bir model ortalaması (local SGD) ile kazanır; sonuç B0 ile birebir aynı olmaz. → F10.6, F12.6
@@ -35,3 +34,4 @@ Format: `S-xxx` — soru. Seçenekler / öneri. İlgili görev.
 - **S-017** — Y1 stage'ler arası iletim şekli? → K-027 (F6.1'de karar verilecek)
 - **S-019** — Y1'de ana düğüm stage alır mı? → K-026
 - **S-025** — Y1 worker kuyruğu, yavaş stage? → K-050
+- **S-014** — Sıkıştırma ne zaman açılır? → K-052

@@ -174,3 +174,15 @@ def test_http_steps_match_b0_compressed(monkeypatch):
     import ddt.net.serialize as ser
     monkeypatch.setattr(ser, "COMPRESSION", "blosc2-zstd")
     test_http_steps_match_b0("y2sim", MODELS["kucuk"], 3)
+
+
+def test_embedding_compresses_well():
+    """K-052: embedding çıktısı tekrar eden satırlardan oluşur, çok iyi sıkışır."""
+    from ddt.model import ops
+    from ddt.net.serialize import EMB_COMPRESSION
+    cfg = MODELS["kucuk"]
+    x, _ = batch(cfg, 256)
+    h = ops.embedding_forward(init_params(cfg, 42)["emb"], x)
+    body, hd = encode(h, EMB_COMPRESSION)
+    assert h.numel() * 4 / len(body) > 5
+    assert torch.equal(decode(body, hd), h)
