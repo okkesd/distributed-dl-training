@@ -7,7 +7,12 @@
 Aktivasyonlar `(X-Step, X-Micro)` anahtarıyla saklanır. `X-Mode: eval` ise saklanmaz (val loss).
 K-028: endpointler sync `def`, hesap kilit içinde; süre `X-Compute-Ns` header'ında döner.
 Gövde okuma/yazma (serileştirme) kilit dışında.
+
+Y1 zinciri (F6.1, K-049): parça kuyrukla yüklendiyse (`app.state.pipe`) /forward ve /backward
+mesajı kuyruğa koyar, `202` + `X-Queue` döner; sonuç komşuya gider. Kuyruk doluysa `503`.
+/step yük raporunu döner (K-050).
 """
+import queue
 import time
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -46,6 +51,20 @@ def _run(request: Request, fn):
         return out, time.perf_counter_ns() - t0
 
 
+def _enqueue(request: Request, kind: str, t) -> Response | None:
+    """Y1 zinciri: kuyruğa koy, 202. Kuyruk yoksa None (senkron yol)."""
+    pipe = request.app.state.pipe
+    if pipe is None:
+        return None
+    meta = {k: request.headers[k] for k in ("X-Step", "X-Micro", "X-Mode") if k in request.headers}
+    try:
+        n = pipe.submit(kind, t, meta)
+    except queue.Full:
+        pipe.alert(f"kuyruk dolu ({kind})", meta)
+        raise HTTPException(503, "kuyruk dolu") from None
+    return Response(status_code=202, headers={"X-Queue": str(n)})
+
+
 def _reply(out, ns: int) -> Response:
     if out is None:
         return Response(status_code=204, headers={"X-Compute-Ns": str(ns)})
@@ -58,6 +77,8 @@ def _reply(out, ns: int) -> Response:
 def forward(request: Request, body: bytes = Depends(raw_body)) -> Response:
     h = request.headers
     x, key = decode(body, h), _key(h)
+    if (r := _enqueue(request, "fwd", x)) is not None:
+        return r
 
     def fn(part):
         if isinstance(part, Y1Stage):
@@ -71,6 +92,8 @@ def forward(request: Request, body: bytes = Depends(raw_body)) -> Response:
 def backward(request: Request, body: bytes = Depends(raw_body)) -> Response:
     h = request.headers
     d, key = decode(body, h), _key(h)
+    if (r := _enqueue(request, "bwd", d)) is not None:
+        return r
 
     def fn(part):
         if isinstance(part, Y1Stage):
@@ -87,5 +110,11 @@ class StepIn(BaseModel):
 
 @router.post("/step")
 def step(request: Request, req: StepIn) -> dict:
+    pipe = request.app.state.pipe
+    if pipe is not None and not pipe.wait_idle(5.0):
+        raise HTTPException(409, "kuyrukta iş varken /step")
     _, ns = _run(request, lambda part: part.step(req.lr))
-    return {"ok": True, "step": req.step, "compute_ns": ns}
+    out = {"ok": True, "step": req.step, "update_ns": ns}
+    if pipe is not None:
+        out.update(pipe.take_stats())  # K-050
+    return out

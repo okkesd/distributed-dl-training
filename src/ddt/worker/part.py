@@ -2,6 +2,10 @@
 
 `/setup` + `/weights` (F4.1, F4.2) parçayı `load_part` ile yükler; `/weights` GET (F4.3)
 `export_part` ile ağırlık + momentum çeker (F5.5, K-030). Hesap endpointleri: compute.py.
+
+Y1 zinciri (F6.1, K-049): `next_url` ve `prev_url` verilirse parça kuyrukla çalışır
+(worker/pipeline.py). next_url: sonraki stage'in `/forward`'ı veya ana düğümün `/result`'ı
+(son stage). prev_url: önceki stage'in `/backward`'ı veya ana düğümün `/result`'ı (stage 1).
 """
 import threading
 
@@ -10,15 +14,19 @@ from fastapi import FastAPI
 from ddt.model.config import MLPConfig
 from ddt.model.params import Params
 from ddt.model.split import Y1Plan, Y1Stage, Y2Plan, Y2Shard
+from ddt.worker.pipeline import Pipeline
 
 
 def init_state(app: FastAPI) -> None:
     app.state.part = None  # Y1Stage | Y2Shard
     app.state.lock = threading.Lock()  # K-028: aynı anda tek hesap
+    app.state.pipe = None  # Pipeline | None (Y1 zinciri)
 
 
 def load_part(app: FastAPI, method: str, cfg: MLPConfig, plan: Y1Plan | Y2Plan, index: int,
-              params: Params, momentum: float = 0.9, opt_state: Params | None = None) -> None:
+              params: Params, momentum: float = 0.9, opt_state: Params | None = None,
+              next_url: str | None = None, prev_url: str | None = None,
+              alert_url: str | None = None, micro: int = 4) -> None:
     """method: y1 (index = stage no) | y2 (index = parça no; params bu parçanın)."""
     if method == "y1":
         part = Y1Stage(cfg, plan, index, params, momentum)
@@ -28,8 +36,18 @@ def load_part(app: FastAPI, method: str, cfg: MLPConfig, plan: Y1Plan | Y2Plan, 
         raise ValueError(method)
     if opt_state is not None:
         part.opt.load_state(opt_state)
+    close_part(app)
     with app.state.lock:
         app.state.part = part
+    if method == "y1" and next_url and prev_url:
+        app.state.pipe = Pipeline(app.state.name, part, app.state.lock, next_url, prev_url,
+                                  alert_url, maxsize=2 * micro)  # K-050
+
+
+def close_part(app: FastAPI) -> None:
+    if app.state.pipe is not None:
+        app.state.pipe.close()
+        app.state.pipe = None
 
 
 def export_part(app: FastAPI) -> tuple[Params, Params]:

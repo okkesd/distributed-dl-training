@@ -41,6 +41,7 @@ class TrainConfig:
     nodes: int = 2  # y1sim/y2sim: düğüm sayısı (ana düğüm dahil, K-026)
     micro: int = 4  # y1sim: micro-batch sayısı (K-030)
     topology: str = "star"  # y2sim: star | a2a (S-022)
+    workers: str = "local"  # y1: "local" (aynı süreçte, localhost HTTP) veya adresler (F4 gerekir)
     data_dir: str = "data"
     out_dir: str = "runs"
     name: str | None = None
@@ -49,7 +50,7 @@ class TrainConfig:
     def run_name(self) -> str:
         if self.name:
             return self.name
-        nodes = f"-n{self.nodes}" if self.method.endswith("sim") else ""
+        nodes = f"-n{self.nodes}" if self.method.endswith("sim") or self.method == "y1" else ""
         if self.method == "y2sim" and self.topology != "star":
             nodes += f"-{self.topology}"
         return f"{self.method}{nodes}-{self.model}-s{self.steps}-lr{self.lr:g}"
@@ -74,7 +75,26 @@ def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params):
 
         return SimBackend(tc.method, mcfg, params, tc.momentum, tc.nodes, tc.micro,
                           tc.topology)
-    raise ValueError(f"bilinmeyen yöntem: {tc.method} (Y1: F6, Y2: F7)")
+    if tc.method == "y1":
+        if tc.workers != "local":
+            raise NotImplementedError("uzak worker'a parça yükleme F4.1/F4.2'de; şimdilik --workers local")
+        from ddt.master.y1 import LocalCluster
+
+        cluster = LocalCluster(tc.nodes)
+        return cluster.backend(mcfg, params, tc.momentum, tc.micro)
+    raise ValueError(f"bilinmeyen yöntem: {tc.method} (Y2: F7)")
+
+
+def load_summary(stats: list[dict]) -> dict:
+    """Y1 yük raporu özeti (K-050, F6.5): stage başı adım ortalaması, ms."""
+    out = {}
+    for rep in stats:
+        for nd in rep["nodes"]:
+            o = out.setdefault(f"stage{nd['stage']}", {"compute_ms": 0.0, "idle_ms": 0.0, "max_queue": 0})
+            o["compute_ms"] += nd["compute_ns"] / 1e6 / len(stats)
+            o["idle_ms"] += nd["idle_ns"] / 1e6 / len(stats)
+            o["max_queue"] = max(o["max_queue"], nd["max_queue"])
+    return out
 
 
 def eval_loss(backend, ex: torch.Tensor, ey: torch.Tensor, chunk: int = 1024) -> float:
@@ -163,7 +183,13 @@ def run(tc: TrainConfig) -> dict:
         "ms_per_step": step_ns / 1e6 / tc.steps,
         "torch": torch.__version__,
     }
+    if getattr(backend, "stats", None):  # Y1 yük raporu (F6.5)
+        with open(out / "load.jsonl", "w") as f:
+            f.writelines(json.dumps(r) + "\n" for r in backend.stats)
+        summary["load"] = load_summary(backend.stats)
     (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
+    if hasattr(backend, "close"):
+        backend.close()
     print(f"  bitti: val={summary['val_loss']:.4f}  {summary['ms_per_step']:.2f} ms/adım  → {out}")
     print("  örnek:\n" + "\n".join("    " + s for s in text.splitlines()[:6]))
     return summary
@@ -187,6 +213,7 @@ def main() -> None:
     p.add_argument("--topology", default=d.topology, choices=["star", "a2a"])
     p.add_argument("--data-dir", default=d.data_dir)
     p.add_argument("--out-dir", default=d.out_dir)
+    p.add_argument("--workers", default=d.workers)
     p.add_argument("--name", default=None)
     a = vars(p.parse_args())
     run(TrainConfig(**{k.replace("-", "_"): v for k, v in a.items()}))
