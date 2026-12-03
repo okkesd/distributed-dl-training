@@ -40,3 +40,4 @@ Backward'da düğüm, gelen gradyanı alır ve bir önceki gradyanı üretip gö
 
 - CPU'lar arası performans farkının giderilmesi. Fark göz ardı edilir, raporda belirtilir.
 - Ana düğüm için yedekleme. Ana düğüm çökerse sistem durur ve checkpoint'ten devam eder (K-014).
+- fp16/bf16 hesap veya iletişim. Her şey fp32 (K-053).
