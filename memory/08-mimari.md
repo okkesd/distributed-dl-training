@@ -30,7 +30,7 @@ backward:  M[emb + L1..La] ◀── W1 ◀── W2 ◀──dlogits── M[lo
 
 - Her stage sonraki ve önceki stage'in adresini bilir (`/setup` ile verilir).
 - Çıktı doğrudan sonraki stage'e gider. Ana düğüm aradan çekilir.
-- Micro-batch pipeline (GPipe): batch m parçaya bölünür. Stage'ler farklı micro-batch'leri aynı anda işler. Önce tüm forward'lar, sonra tüm backward'lar yapılır. Gradyanlar birikir, adım sonunda güncellenir.
+- Micro-batch pipeline: batch m parçaya bölünür. Stage'ler farklı micro-batch'leri aynı anda işler. Ana düğüm durmaz: logits gelince hemen backward gönderir, arada yeni micro verir (K-051). Gradyanlar birikir, adım sonunda güncellenir.
 - İletim asenkron zincir (K-049). `/forward`, `/backward` mesajı kuyruğa koyup `202` döner. 202 gelmezse gönderen ana düğüme `POST /alert` yapar.
 - Worker: kuyruk `2×micro`, hesap thread'i, gönderme thread'i (K-050). Yük raporu: `X-Queue`, `/step` yanıtı.
 

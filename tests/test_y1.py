@@ -79,6 +79,9 @@ def test_pipeline_overlaps(cluster):
     f1 = [(a, b) for k, _, a, b in w1 if k == "fwd"]
     f2 = [(a, b) for k, _, a, b in w2 if k == "fwd"]
     assert any(a1 < b2 and a2 < b1 for a1, b1 in f1 for a2, b2 in f2), "forward'lar örtüşmüyor"
+    # K-051: son stage, tüm forward'lar bitmeden ilk backward'ı alıyor (ana düğüm beklemiyor)
+    kinds = [k for k, *_ in sorted(w2, key=lambda r: r[2])]
+    assert kinds.index("bwd") < len(kinds) - 1 - kinds[::-1].index("fwd"), kinds
     # sıralı: 2 worker × 4 micro × (fwd + bwd) × 30 ms = 480 ms; pipeline: 2 × (4+1) × 30 = 300 ms
     assert dt < 0.42, f"adım {dt * 1000:.0f} ms, pipeline yok gibi"
 

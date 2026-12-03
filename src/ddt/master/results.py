@@ -32,6 +32,23 @@ class ResultBox:
             self.alerts.append(info)
             self._cv.notify_all()
 
+    def take_any(self, keys: set, timeout: float):
+        """keys'ten ilk gelen (key, tensör). timeout=0: yoksa None döner (beklemez)."""
+        end = time.monotonic() + timeout
+        with self._cv:
+            while True:
+                if self.alerts:
+                    raise Aborted(f"worker hatası: {self.alerts[-1]}")
+                for k in keys:
+                    if k in self._d:
+                        return k, self._d.pop(k)
+                if timeout == 0:
+                    return None
+                left = end - time.monotonic()
+                if left <= 0:
+                    raise Aborted(f"sonuç gelmedi ({timeout:.0f} sn): {len(keys)} sonuç bekleniyor")
+                self._cv.wait(left)
+
     def get(self, key, timeout: float):
         end = time.monotonic() + timeout
         with self._cv:

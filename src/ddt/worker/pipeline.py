@@ -19,7 +19,7 @@ from ddt.net.serialize import encode
 
 # S-010 kararına kadar geçici değerler
 SEND_TIMEOUT_S = 30.0
-SEND_RETRIES = 2
+SEND_RETRIES = 1
 
 
 class Pipeline:

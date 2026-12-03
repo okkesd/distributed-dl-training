@@ -1,9 +1,10 @@
 """Y1 dağıtık eğitim, ana düğüm tarafı — F6 (Ökkeş). K-009, K-026, K-049, K-050.
 
-Stage 0 (embedding + ilk Linear'lar) ana düğümde. Akış (bir adım, GPipe):
+Stage 0 (embedding + ilk Linear'lar) ana düğümde. Akış (bir adım):
 1. Her micro-batch için stage 0 forward → stage 1'e POST /forward (202 hemen döner, beklenmez).
 2. Zincir çıktıyı iletir; son stage logits'i ana düğümün /result'ına gönderir.
-3. Tüm logits gelince loss, dlogits → son stage /backward. Zincir geri iletir.
+3. Ana düğüm durmaz (K-051): her logits gelince loss, dlogits hemen son stage'e /backward;
+   arada sıradaki micro'yu zincire verir. Zincir gradyanı geri iletir.
 4. Stage 1'in gradyanları /result'a gelir → stage 0 backward.
 5. Tüm gradyanlar geldiyse herkes bitirmiştir (bariyer): /step hepsine paralel, yük raporu toplanır.
 
@@ -78,23 +79,32 @@ class Y1Backend:
     # --- eğitim ----------------------------------------------------------------
 
     def train_step(self, x: torch.Tensor, y: torch.Tensor, lr: float) -> float:
+        """Ana düğüm durmaz (K-051): gelen sonuç varsa önce onu işler (logits → loss → backward
+        hemen son stage'e; gradyan → stage 0 backward), yoksa sıradaki micro'yu zincire verir."""
         step, first, last = self.step_no, self.addr[1], self.addr[-1]
         B = x.shape[0]
         xs, ys = x.chunk(self.micro), y.chunk(self.micro)
-        q = 0
-        for m, xm in enumerate(xs):  # forward: stage 0 hesaplar, zincire bırakır, beklemez
-            h = self.stage0.forward(xm, (step, m))
-            q = max(q, self._send(f"{first}/forward", h, "train", step, m))
-        loss, dls = 0.0, []
-        for m, ym in enumerate(ys):  # GPipe: tüm logits gelince backward (K-009)
-            lm, d = ops.cross_entropy_backward(self._wait("fwd", "train", step, m), ym)
-            w = ym.shape[0] / B
-            loss += lm.item() * w
-            dls.append(d.mul_(w))
-        for m, d in enumerate(dls):
-            q = max(q, self._send(f"{last}/backward", d, "train", step, m))
-        for m in range(len(xs)):
-            self.stage0.backward(self._wait("bwd", "train", step, m), (step, m))
+        M = len(xs)
+        pending = {result_key(k, "train", step, m) for k in ("fwd", "bwd") for m in range(M)}
+        loss, q, sent, done = 0.0, 0, 0, 0
+        while done < M:
+            got = self.box.take_any(pending, 0 if sent < M else self.timeout)
+            if got is None:  # sonuç yok: sıradaki girdiyi ver
+                h = self.stage0.forward(xs[sent], (step, sent))
+                q = max(q, self._send(f"{first}/forward", h, "train", step, sent))
+                sent += 1
+                continue
+            key, t = got
+            pending.discard(key)
+            kind, m = key[0], key[3]
+            if kind == "fwd":
+                lm, d = ops.cross_entropy_backward(t, ys[m])
+                w = ys[m].shape[0] / B
+                loss += lm.item() * w
+                q = max(q, self._send(f"{last}/backward", d.mul_(w), "train", step, m))
+            else:
+                self.stage0.backward(t, (step, m))
+                done += 1
         # bariyer: stage 0'a tüm gradyanlar geldiyse zincirdeki herkes backward'ı bitirdi
         futs = [self.pool.submit(self.client.post, f"{a}/step", json={"step": step, "lr": lr})
                 for a in self.addr[1:]]
