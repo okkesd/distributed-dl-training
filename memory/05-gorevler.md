@@ -16,6 +16,7 @@
 | F0.3 | Kod iskeleti: paket dizinleri, `--role master\|worker` giriş noktası, `.gitignore` | Bitti | Ökkeş | F0.2 | — | `ddt --role master\|worker`, `/ping` test endpoint'i |
 | F0.4 | Veri hazırlama scripti: TinyStories train ilk ~100MB (son yarım hikaye atılır), valid; vocab üretimi; `.cache/` kodlama. Herkes aynı vocab'ı üretmeli | Bitti | Ökkeş | F0.3 | — | `uv run ddt-data`. 98.5M train, 22.2M valid karakter, vocab 90 |
 | F0.5 | Tailscale hesabının açılması, 4 bilgisayarın tailnet'e katılması, IP/hostname listesinin `08`'e yazılması | Devam | Ökkeş | — | — | K-032. Herkes kendi cihazını ekler |
+| F0.6 | LAN kurulumu ve kontrol: statik IP, sürüm/commit kontrolü, erişim, ham TCP ve HTTP ölçümü, rapor. Herkes tek komut çalıştırır | Devam | Ökkeş | — | — | `uv run ddt-lan ip\|master\|join`, `src/ddt/lan.py`, README "LAN". Localhost'ta 3 düğümle test edildi. IP planı `08`. D-01 ile D-09 bununla ölçülür |
 
 ## F1 — İletişim altyapısı (M0)
 
@@ -28,7 +29,7 @@
 | F1.5 | `GET /info`: CPU modeli, çekirdek, RAM, thread ayarı, OS, Python/torch sürümü, tailnet IP. Ana düğüm tüm worker'lardan toplayıp run loguna yazar | Yapılacak | Selin | F1.1, F1.3 | 2 | |
 | F1.6 | `GET /health` + ana düğümde periyodik health check (aralık S-010) | Yapılacak | Selin | F1.1, F1.3 | 2 | |
 | F1.7 | Dinamik kayıt: worker açılışta ana düğüme `POST /register` yapar; ana düğüm aktif worker listesini tutar | Yapılacak | Selin | F1.5, F1.6 | 2 | K-013 |
-| F1.8 | Ağ ölçüm aracı: düğüm çiftleri arası RTT ve bant genişliği (farklı boyutta tensör gönder-al). Her deneyden önce çalışır, sonucu loga yazar | Yapılacak | Selin | F1.4 | — | Öncelikli: ekip tailnet'e katılınca herkes ana düğüme `iperf3` ile ölçsün, sonuç `08` düğüm tablosuna. S-020 buna bağlı |
+| F1.8 | Ağ ölçüm aracı: düğüm çiftleri arası RTT ve bant genişliği (farklı boyutta tensör gönder-al). Her deneyden önce çalışır, sonucu loga yazar | Yapılacak | Selin | F1.4 | — | Öncelikli: ekip tailnet'e katılınca herkes ana düğüme `iperf3` ile ölçsün, sonuç `08` düğüm tablosuna. LAN ölçümü `ddt-lan` ile yapılıyor (F0.6, iperf3 gerekmez); deney öncesi otomatik ölçüm ve tailnet kısmı kalıyor. S-020 buna bağlı |
 
 ## F2 — Model ve baseline (M0)
 
@@ -84,7 +85,7 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. İlk çiftte embedding çıktısı değil token gider, embedding worker'da (K-054) |
+| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. İlk çiftte embedding çıktısı değil token gider, embedding worker'da (K-056) |
 | F7.2 | Küçük MLP uçtan uca eğitim | Yapılacak | Rabia - Çağatay | F7.1 | — | |
 | F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Yapılacak | Ökkeş - Rabia - Çağatay | F7.2 | — | S-002, S-003 |
 | F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |

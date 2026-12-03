@@ -52,7 +52,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
   - Ana düğüm `dz`'yi herkese gönderir.
   - Düğüm i `dW_B,i`, `dh_i`, `dW_A,i` ve `dx_i`'yi hesaplar.
   - Ana düğüm `dx = Σ dx_i` toplamını yapar.
-- İlk çift (K-054): embedding tablosu worker'larda kopya. Ana düğüm token (uint8) gönderir, worker `dEmb_i` döner, ana düğüm toplar, günceller, `/step` ile tabloyu yollar.
+- İlk çift (K-056): embedding tablosu worker'larda kopya. Ana düğüm token (uint8) gönderir, worker `dEmb_i` döner, ana düğüm toplar, günceller, `/step` ile tabloyu yollar.
 - Linear sayısı tek ise (Büyük, XL: 5) son katman (→90) ana düğümde tek başına hesaplanır.
 - Gizli boyut düğüm sayısına tam bölünmeyebilir: kalan ilk parçalara (256/3 → 86/85/85).
 - Opsiyon `a2a` (S-022, kullanılması kesin değil): toplama ana düğüm yerine düğümler arasında. B çıktısı N dilime bölünür, düğüm k k. dilimin sahibi.
@@ -157,7 +157,9 @@ Her düğüm kendi dosyasına yazar: `logs/<run>/<node>.jsonl`
 
 ## Düğümler
 
-F0.5'te doldurulacak.
+F0.5'te doldurulacak. LAN raporu (`ddt-lan`, F0.6) bu tabloyu doldurur.
+
+LAN IP planı (switch, statik, /24, gateway yok): Ökkeş 10.10.0.1 (ana düğüm), Rabia 10.10.0.2, Çağatay 10.10.0.3, Selin 10.10.0.4. Port 8000 (HTTP), 8001 (ölçüm, ham TCP).
 
 | Kişi | Hostname | Tailnet IP | CPU | Çekirdek | RAM | Ağ | RTT → ana düğüm | Upload / Download (iperf3) |
 |------|----------|------------|-----|----------|-----|----|-----------------|----------------------------|
