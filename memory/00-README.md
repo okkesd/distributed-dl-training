@@ -21,6 +21,6 @@ Projenin tek bilgi kaynağı bu klasördür. Google Sheets bırakıldı (K-020).
 ## Hızlı durum
 
 - Teslim: **2026-12-10**
-- Şu anki faz: **F2 bitti (PR #3 merge, 2026-11-29), sıradaki F3**
+- Şu anki faz: **F3 bitti (2026-12-03), sıradaki F5 (M1 gecikmesi kapanır)**
 - Kurulum: kök `README.md`. B0 ve B1 4 modelde eğitildi, sonuçlar ve lokal ölçümler `09`'da.
 - Ekip: tailnet'e katılınca `iperf3` ölçümü (F1.8, öncelikli).

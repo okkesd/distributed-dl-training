@@ -22,7 +22,7 @@
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
 | F1.1 | FastAPI worker server iskeleti; endpoint listesinin kesinleştirilip `08`'e yazılması | Devam | Rabia - Çağatay | F0.3 | 0 | Taslak liste `08`'de |
-| F1.2 | Tensör serileştirme: `encode(tensor) -> (bytes, headers)`, `decode(bytes, headers) -> tensor`. `application/octet-stream`, ham fp32. Birim test (shape, dtype, değer) | Yapılacak | Rabia | F0.3 | — | Header'lar `08`'de |
+| F1.2 | Tensör serileştirme: `encode(tensor) -> (bytes, headers)`, `decode(bytes, headers) -> tensor`. `application/octet-stream`, ham fp32. Birim test (shape, dtype, değer) | Yapılacak | Rabia | F0.3 | — | Header'lar `08`'de. Taslak `net/serialize.py`'de (Ökkeş, F5 için, 2026-12-03). İçi geliştirilebilir, **imza sabit**: F5 kullanıyor |
 | F1.3 | FastAPI'yi tailnet IP'sine bağlama; iki bilgisayar arası ilk istek-yanıt | Devam | Rabia - Çağatay | F0.5, F1.1 | 1 | |
 | F1.4 | Ortak HTTP client: `httpx` kalıcı bağlantı (keep-alive), timeout parametresi, istek başı süre ölçümü | Yapılacak | Çağatay | F1.2 | — | |
 | F1.5 | `GET /info`: CPU modeli, çekirdek, RAM, thread ayarı, OS, Python/torch sürümü, tailnet IP. Ana düğüm tüm worker'lardan toplayıp run loguna yazar | Yapılacak | Selin | F1.1, F1.3 | 2 | |
@@ -46,17 +46,17 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F3.1 | Y1 bölme: katmanları N stage'e ata (parametre/FLOP dengeli). Hangi model kaç stage'e bölünebilir tablosu | Devam | Ökkeş | F2.1 | 4 | Küçük MLP en fazla 2 stage (K-015). `model/split.py` `plan_y1`, `Y1Stage`. K-047, tablo `09` |
-| F3.2 | Y2 bölme: her Linear'ı N parçaya böl (kolon/satır bölme, `08`). Ana düğüm de bir parça alır | Devam | Ökkeş | F2.1 | 4 | `plan_y2`, `Y2Shard`. K-048. Opsiyon `topology="a2a"` (S-022), düğüm profili (S-026) |
-| F3.3 | Ağsız simülasyon: bölünmüş parçalarla tek süreçte eğitim. B0 ile doğruluk testi | Devam | Ökkeş | F3.1, F3.2, F2.6 | 4 | Ağ hatalarını hesap hatalarından ayırır. `model/sim.py`, `--method y1sim\|y2sim --nodes N`. `tests/test_split.py`: 4 model × N=2-4 gradyan B0 ile toleransta |
+| F3.1 | Y1 bölme: katmanları N stage'e ata (parametre/FLOP dengeli). Hangi model kaç stage'e bölünebilir tablosu | Bitti | Ökkeş | F2.1 | 4 | Küçük MLP en fazla 2 stage (K-015). `model/split.py` `plan_y1`, `Y1Stage`. K-047, tablo `09` |
+| F3.2 | Y2 bölme: her Linear'ı N parçaya böl (kolon/satır bölme, `08`). Ana düğüm de bir parça alır | Bitti | Ökkeş | F2.1 | 4 | `plan_y2`, `Y2Shard`. K-048. Opsiyon `topology="a2a"` (S-022), düğüm profili (S-026) |
+| F3.3 | Ağsız simülasyon: bölünmüş parçalarla tek süreçte eğitim. B0 ile doğruluk testi | Bitti | Ökkeş | F3.1, F3.2, F2.6 | 4 | Ağ hatalarını hesap hatalarından ayırır. `model/sim.py`, `--method y1sim\|y2sim --nodes N`. `tests/test_split.py`: 4 model × N=2-4 gradyan B0 ile toleransta |
 
 ## F4 — Ağırlık dağıtımı (M1)
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Yapılacak | Rabia | F1.1, F3.1, F3.2 | 5 | |
-| F4.2 | `POST /weights`: ana düğüm başlangıç ağırlıklarını (veya checkpoint'i) worker'a yükler | Yapılacak | Rabia | F1.2, F4.1 | 5 | |
-| F4.3 | `GET /weights`: ana düğüm worker'dan güncel parçayı çeker | Yapılacak | Çağatay | F4.2 | 5 | Checkpoint için |
+| F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Yapılacak | Rabia | F1.1, F3.1, F3.2 | 5 | Parçayı `worker/part.py` `load_part` ile kurar. F5 gerçek koşusu bunu bekliyor |
+| F4.2 | `POST /weights`: ana düğüm başlangıç ağırlıklarını (veya checkpoint'i) worker'a yükler | Yapılacak | Rabia | F1.2, F4.1 | 5 | `load_part(..., params, opt_state)` çağırır, tensörler `net/serialize.py` ile. F5/F6 gerçek koşusu bunu bekliyor |
+| F4.3 | `GET /weights`: ana düğüm worker'dan güncel parçayı çeker | Yapılacak | Çağatay | F4.2 | 5 | Checkpoint için. `export_part` kullanır (ağırlık + momentum, F5.5) |
 | F4.4 | Ana düğümde checkpoint: tüm parçaları birleştirip `step` ile diske kaydet; checkpoint'ten yükleme | Yapılacak | Çağatay | F4.3 | 5 | Sıklık S-002, S-015 |
 | F4.5 | Düğüm profili: worker `/setup`'ta kısa matmul benchmark'ı (gflops), ağ hızı F1.8'den (MB/s). Ana düğüm profillerle `plan_y1`/`plan_y2` çağırır, `order`'a göre stage/parça atar | Yapılacak | — | F4.1, F1.8 | — | S-026. Kod tarafı F3'te hazır (opsiyonel parametre) |
 
@@ -64,11 +64,11 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F5.1 | `POST /forward`: girdi al, parçayla hesapla, aktivasyonu `(step, micro)` anahtarıyla sakla, çıktıyı döndür/ilet | Yapılacak | Ökkeş | F3.3, F4.2 | 6 | |
-| F5.2 | `POST /backward`: çıktı gradyanını al, ağırlık gradyanını ve girdi gradyanını hesapla, girdi gradyanını döndür/ilet | Yapılacak | Ökkeş | F5.1 | 6 | |
-| F5.3 | Gradyan biriktirme ve `POST /step` (veya backward sonunda) yerel SGD güncellemesi; saklanan aktivasyonları temizle | Yapılacak | Ökkeş | F5.2 | 6 | |
-| F5.4 | `torch.set_num_threads(4)`, sync `def` endpointler, hesap kilidi; hesap süresini `X-Compute-Ns` header'ında döndür | Yapılacak | Ökkeş | F5.1, F2.3 | 6 | K-028 |
-| F5.5 | Momentum durumunu parçayla birlikte tut; `/weights` GET/POST momentum'u da taşısın | Yapılacak | Ökkeş | F5.3, F4.3 | 6 | K-030 |
+| F5.1 | `POST /forward`: girdi al, parçayla hesapla, aktivasyonu `(step, micro)` anahtarıyla sakla, çıktıyı döndür/ilet | Devam | Ökkeş | F3.3, F4.2 | 6 | `worker/compute.py`, test `tests/test_worker.py` (HTTP, B0 ile toleransta). `X-Mode: eval` ise aktivasyon saklanmaz. Sonraki düğüme iletme F6.1'de. Testler F4 olmadan geçiyor. Gerçek koşu F4.1, F4.2'yi bekliyor |
+| F5.2 | `POST /backward`: çıktı gradyanını al, ağırlık gradyanını ve girdi gradyanını hesapla, girdi gradyanını döndür/ilet | Devam | Ökkeş | F5.1 | 6 | Y1 ilk stage: 204 |
+| F5.3 | Gradyan biriktirme ve `POST /step` (veya backward sonunda) yerel SGD güncellemesi; saklanan aktivasyonları temizle | Devam | Ökkeş | F5.2 | 6 | |
+| F5.4 | `torch.set_num_threads(4)`, sync `def` endpointler, hesap kilidi; hesap süresini `X-Compute-Ns` header'ında döndür | Devam | Ökkeş | F5.1, F2.3 | 6 | K-028. `X-Compute-Ns` var. Thread `cli.py`'de. JSONL log F2.3 gelince |
+| F5.5 | Momentum durumunu parçayla birlikte tut; `/weights` GET/POST momentum'u da taşısın | Devam | Ökkeş | F5.3, F4.3 | 6 | K-030. `worker/part.py`: `load_part(..., opt_state)`, `export_part`. F4.2/F4.3 bunları çağırır |
 
 ## F6 — Y1: katman bazlı dağıtık eğitim (M2)
 
@@ -83,7 +83,7 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | |
+| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim` |
 | F7.2 | Küçük MLP uçtan uca eğitim | Yapılacak | Rabia - Çağatay | F7.1 | — | |
 | F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Yapılacak | Ökkeş - Rabia - Çağatay | F7.2 | — | S-002, S-003 |
 | F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |
@@ -92,9 +92,9 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F8.1 | blosc2 + zstd + byte shuffle ile encode/decode; `X-Compression` header'ı | Yapılacak | Rabia | F1.2 | — | |
-| F8.2 | Ölçüm: gerçek aktivasyon/gradyan tensörlerinde sıkıştırma oranı ve süre. Tailnet'te kazanç var mı | Yapılacak | Rabia | F8.1, F1.8 | — | |
-| F8.3 | Karar: açık/kapalı/eşik boyutu. `06`'ya yaz | Yapılacak | Rabia | F8.2 | — | S-014 |
+| F8.1 | blosc2 + zstd + byte shuffle ile encode/decode; `X-Compression` header'ı | Yapılacak | Ökkeş | F1.2 | — | |
+| F8.2 | Ölçüm: gerçek aktivasyon/gradyan tensörlerinde sıkıştırma oranı ve süre. Tailnet'te kazanç var mı | Yapılacak | Ökkeş | F8.1, F1.8 | — | |
+| F8.3 | Karar: açık/kapalı/eşik boyutu. `06`'ya yaz | Yapılacak | Ökkeş | F8.2 | — | S-014 |
 
 ## F9 — Resilience (M3)
 
