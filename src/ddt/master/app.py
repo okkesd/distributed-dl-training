@@ -1,0 +1,42 @@
+"""Ana düğüm FastAPI uygulaması. Eğitim döngüsü ana thread'de, sunucu arka plan thread'inde.
+
+Endpointler (memory/08-mimari.md):
+- F6.1 (Ökkeş): /result — results.py
+- K-049 (Ökkeş): /alert — alerts.py
+- F1.7 (Selin): /register, /health — registry.py
+"""
+import threading
+import time
+
+import uvicorn
+from fastapi import FastAPI
+
+from ddt.master.alerts import router as alerts_router
+from ddt.master.results import ResultBox
+from ddt.master.results import router as results_router
+
+
+def create_master_app(name: str = "master") -> FastAPI:
+    app = FastAPI(title=f"ddt-master-{name}")
+    app.state.name = name
+    app.state.box = ResultBox()
+    app.include_router(results_router)
+    app.include_router(alerts_router)
+    return app
+
+
+def start_server(app: FastAPI, host: str, port: int, timeout: float = 10.0) -> uvicorn.Server:
+    """uvicorn'u arka plan thread'inde başlatır, hazır olunca döner. Durdurmak: stop_server."""
+    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning",
+                                           workers=1))
+    threading.Thread(target=server.run, daemon=True, name=f"uvicorn-{port}").start()
+    end = time.monotonic() + timeout
+    while not server.started:
+        if time.monotonic() > end:
+            raise RuntimeError(f"sunucu başlamadı: {host}:{port}")
+        time.sleep(0.01)
+    return server
+
+
+def stop_server(server: uvicorn.Server) -> None:
+    server.should_exit = True
