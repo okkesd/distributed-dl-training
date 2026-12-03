@@ -54,9 +54,9 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Yapılacak | Rabia | F1.1, F3.1, F3.2 | 5 | |
-| F4.2 | `POST /weights`: ana düğüm başlangıç ağırlıklarını (veya checkpoint'i) worker'a yükler | Yapılacak | Rabia | F1.2, F4.1 | 5 | |
-| F4.3 | `GET /weights`: ana düğüm worker'dan güncel parçayı çeker | Yapılacak | Çağatay | F4.2 | 5 | Checkpoint için |
+| F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Yapılacak | Rabia | F1.1, F3.1, F3.2 | 5 | Parçayı `worker/part.py` `load_part` ile kurar. F5 gerçek koşusu bunu bekliyor |
+| F4.2 | `POST /weights`: ana düğüm başlangıç ağırlıklarını (veya checkpoint'i) worker'a yükler | Yapılacak | Rabia | F1.2, F4.1 | 5 | `load_part(..., params, opt_state)` çağırır, tensörler `net/serialize.py` ile. F5/F6 gerçek koşusu bunu bekliyor |
+| F4.3 | `GET /weights`: ana düğüm worker'dan güncel parçayı çeker | Yapılacak | Çağatay | F4.2 | 5 | Checkpoint için. `export_part` kullanır (ağırlık + momentum, F5.5) |
 | F4.4 | Ana düğümde checkpoint: tüm parçaları birleştirip `step` ile diske kaydet; checkpoint'ten yükleme | Yapılacak | Çağatay | F4.3 | 5 | Sıklık S-002, S-015 |
 | F4.5 | Düğüm profili: worker `/setup`'ta kısa matmul benchmark'ı (gflops), ağ hızı F1.8'den (MB/s). Ana düğüm profillerle `plan_y1`/`plan_y2` çağırır, `order`'a göre stage/parça atar | Yapılacak | — | F4.1, F1.8 | — | S-026. Kod tarafı F3'te hazır (opsiyonel parametre) |
 
@@ -64,7 +64,7 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F5.1 | `POST /forward`: girdi al, parçayla hesapla, aktivasyonu `(step, micro)` anahtarıyla sakla, çıktıyı döndür/ilet | Devam | Ökkeş | F3.3, F4.2 | 6 | `worker/compute.py`, test `tests/test_worker.py` (HTTP, B0 ile toleransta). `X-Mode: eval` ise aktivasyon saklanmaz. Sonraki düğüme iletme F6.1'de |
+| F5.1 | `POST /forward`: girdi al, parçayla hesapla, aktivasyonu `(step, micro)` anahtarıyla sakla, çıktıyı döndür/ilet | Devam | Ökkeş | F3.3, F4.2 | 6 | `worker/compute.py`, test `tests/test_worker.py` (HTTP, B0 ile toleransta). `X-Mode: eval` ise aktivasyon saklanmaz. Sonraki düğüme iletme F6.1'de. Testler F4 olmadan geçiyor. Gerçek koşu F4.1, F4.2'yi bekliyor |
 | F5.2 | `POST /backward`: çıktı gradyanını al, ağırlık gradyanını ve girdi gradyanını hesapla, girdi gradyanını döndür/ilet | Devam | Ökkeş | F5.1 | 6 | Y1 ilk stage: 204 |
 | F5.3 | Gradyan biriktirme ve `POST /step` (veya backward sonunda) yerel SGD güncellemesi; saklanan aktivasyonları temizle | Devam | Ökkeş | F5.2 | 6 | |
 | F5.4 | `torch.set_num_threads(4)`, sync `def` endpointler, hesap kilidi; hesap süresini `X-Compute-Ns` header'ında döndür | Devam | Ökkeş | F5.1, F2.3 | 6 | K-028. `X-Compute-Ns` var. Thread `cli.py`'de. JSONL log F2.3 gelince |
@@ -83,7 +83,7 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | |
+| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim` |
 | F7.2 | Küçük MLP uçtan uca eğitim | Yapılacak | Rabia - Çağatay | F7.1 | — | |
 | F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Yapılacak | Ökkeş - Rabia - Çağatay | F7.2 | — | S-002, S-003 |
 | F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |
