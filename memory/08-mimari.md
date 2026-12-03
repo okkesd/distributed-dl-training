@@ -90,6 +90,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | `worker/health.py` | `GET /health`, `GET /info` |
 | `worker/weights.py` | `POST /setup`, `POST /weights`, `GET /weights` |
 | `worker/compute.py` | `POST /forward`, `POST /backward`, `POST /step` |
+| `worker/part.py` | Endpoint yok. Parça + hesap kilidi: `load_part`, `export_part` (F4 kullanır) |
 | `master/registry.py` | `POST /register`, `GET /health` |
 | `master/results.py` | `POST /result` |
 
@@ -114,6 +115,7 @@ Body: ham bayt (`tensor.numpy().tobytes()`), little-endian. Metadata header'lard
 | `X-Dtype` | `float32` | |
 | `X-Compression` | `none` / `blosc2-zstd` | F8 |
 | `X-Compute-Ns` | `1834000` | Yanıtta: worker'ın hesap süresi |
+| `X-Mode` | `train` / `eval` | `eval`: aktivasyon saklanmaz (val loss). Varsayılan `train` |
 
 `(X-Run, X-Step, X-Micro, X-Pair)` bir isteğin kimliğidir. Retry'da çift işlemeyi önler (F9.2).
 

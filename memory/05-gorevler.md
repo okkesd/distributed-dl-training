@@ -22,7 +22,7 @@
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
 | F1.1 | FastAPI worker server iskeleti; endpoint listesinin kesinleştirilip `08`'e yazılması | Devam | Rabia - Çağatay | F0.3 | 0 | Taslak liste `08`'de |
-| F1.2 | Tensör serileştirme: `encode(tensor) -> (bytes, headers)`, `decode(bytes, headers) -> tensor`. `application/octet-stream`, ham fp32. Birim test (shape, dtype, değer) | Yapılacak | Rabia | F0.3 | — | Header'lar `08`'de |
+| F1.2 | Tensör serileştirme: `encode(tensor) -> (bytes, headers)`, `decode(bytes, headers) -> tensor`. `application/octet-stream`, ham fp32. Birim test (shape, dtype, değer) | Yapılacak | Rabia | F0.3 | — | Header'lar `08`'de. Taslak `net/serialize.py`'de (Ökkeş, F5 için, 2026-12-03). İçi geliştirilebilir, **imza sabit**: F5 kullanıyor |
 | F1.3 | FastAPI'yi tailnet IP'sine bağlama; iki bilgisayar arası ilk istek-yanıt | Devam | Rabia - Çağatay | F0.5, F1.1 | 1 | |
 | F1.4 | Ortak HTTP client: `httpx` kalıcı bağlantı (keep-alive), timeout parametresi, istek başı süre ölçümü | Yapılacak | Çağatay | F1.2 | — | |
 | F1.5 | `GET /info`: CPU modeli, çekirdek, RAM, thread ayarı, OS, Python/torch sürümü, tailnet IP. Ana düğüm tüm worker'lardan toplayıp run loguna yazar | Yapılacak | Selin | F1.1, F1.3 | 2 | |
@@ -64,11 +64,11 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F5.1 | `POST /forward`: girdi al, parçayla hesapla, aktivasyonu `(step, micro)` anahtarıyla sakla, çıktıyı döndür/ilet | Yapılacak | Ökkeş | F3.3, F4.2 | 6 | |
-| F5.2 | `POST /backward`: çıktı gradyanını al, ağırlık gradyanını ve girdi gradyanını hesapla, girdi gradyanını döndür/ilet | Yapılacak | Ökkeş | F5.1 | 6 | |
-| F5.3 | Gradyan biriktirme ve `POST /step` (veya backward sonunda) yerel SGD güncellemesi; saklanan aktivasyonları temizle | Yapılacak | Ökkeş | F5.2 | 6 | |
-| F5.4 | `torch.set_num_threads(4)`, sync `def` endpointler, hesap kilidi; hesap süresini `X-Compute-Ns` header'ında döndür | Yapılacak | Ökkeş | F5.1, F2.3 | 6 | K-028 |
-| F5.5 | Momentum durumunu parçayla birlikte tut; `/weights` GET/POST momentum'u da taşısın | Yapılacak | Ökkeş | F5.3, F4.3 | 6 | K-030 |
+| F5.1 | `POST /forward`: girdi al, parçayla hesapla, aktivasyonu `(step, micro)` anahtarıyla sakla, çıktıyı döndür/ilet | Devam | Ökkeş | F3.3, F4.2 | 6 | `worker/compute.py`, test `tests/test_worker.py` (HTTP, B0 ile toleransta). `X-Mode: eval` ise aktivasyon saklanmaz. Sonraki düğüme iletme F6.1'de |
+| F5.2 | `POST /backward`: çıktı gradyanını al, ağırlık gradyanını ve girdi gradyanını hesapla, girdi gradyanını döndür/ilet | Devam | Ökkeş | F5.1 | 6 | Y1 ilk stage: 204 |
+| F5.3 | Gradyan biriktirme ve `POST /step` (veya backward sonunda) yerel SGD güncellemesi; saklanan aktivasyonları temizle | Devam | Ökkeş | F5.2 | 6 | |
+| F5.4 | `torch.set_num_threads(4)`, sync `def` endpointler, hesap kilidi; hesap süresini `X-Compute-Ns` header'ında döndür | Devam | Ökkeş | F5.1, F2.3 | 6 | K-028. `X-Compute-Ns` var. Thread `cli.py`'de. JSONL log F2.3 gelince |
+| F5.5 | Momentum durumunu parçayla birlikte tut; `/weights` GET/POST momentum'u da taşısın | Devam | Ökkeş | F5.3, F4.3 | 6 | K-030. `worker/part.py`: `load_part(..., opt_state)`, `export_part`. F4.2/F4.3 bunları çağırır |
 
 ## F6 — Y1: katman bazlı dağıtık eğitim (M2)
 
