@@ -16,6 +16,7 @@
 | F0.3 | Kod iskeleti: paket dizinleri, `--role master\|worker` giriş noktası, `.gitignore` | Bitti | Ökkeş | F0.2 | — | `ddt --role master\|worker`, `/ping` test endpoint'i |
 | F0.4 | Veri hazırlama scripti: TinyStories train ilk ~100MB (son yarım hikaye atılır), valid; vocab üretimi; `.cache/` kodlama. Herkes aynı vocab'ı üretmeli | Bitti | Ökkeş | F0.3 | — | `uv run ddt-data`. 98.5M train, 22.2M valid karakter, vocab 90 |
 | F0.5 | Tailscale hesabının açılması, 4 bilgisayarın tailnet'e katılması, IP/hostname listesinin `08`'e yazılması | Devam | Ökkeş | — | — | K-032. Herkes kendi cihazını ekler |
+| F0.6 | LAN kurulumu ve kontrol: statik IP, sürüm/commit kontrolü, erişim, ham TCP ve HTTP ölçümü, rapor. Herkes tek komut çalıştırır | Devam | Ökkeş | — | — | `uv run ddt-lan ip\|master\|join`, `src/ddt/lan.py`, README "LAN". Localhost'ta 3 düğümle test edildi. IP planı `08`. D-01 ile D-09 bununla ölçülür |
 
 ## F1 — İletişim altyapısı (M0)
 
@@ -28,7 +29,7 @@
 | F1.5 | `GET /info`: CPU modeli, çekirdek, RAM, thread ayarı, OS, Python/torch sürümü, tailnet IP. Ana düğüm tüm worker'lardan toplayıp run loguna yazar | Yapılacak | Selin | F1.1, F1.3 | 2 | |
 | F1.6 | `GET /health` + ana düğümde periyodik health check (aralık S-010) | Yapılacak | Selin | F1.1, F1.3 | 2 | |
 | F1.7 | Dinamik kayıt: worker açılışta ana düğüme `POST /register` yapar; ana düğüm aktif worker listesini tutar | Yapılacak | Selin | F1.5, F1.6 | 2 | K-013 |
-| F1.8 | Ağ ölçüm aracı: düğüm çiftleri arası RTT ve bant genişliği (farklı boyutta tensör gönder-al). Her deneyden önce çalışır, sonucu loga yazar | Yapılacak | Selin | F1.4 | — | Öncelikli: ekip tailnet'e katılınca herkes ana düğüme `iperf3` ile ölçsün, sonuç `08` düğüm tablosuna. S-020 buna bağlı |
+| F1.8 | Ağ ölçüm aracı: düğüm çiftleri arası RTT ve bant genişliği (farklı boyutta tensör gönder-al). Her deneyden önce çalışır, sonucu loga yazar | Yapılacak | Selin | F1.4 | — | Öncelikli: ekip tailnet'e katılınca herkes ana düğüme `iperf3` ile ölçsün, sonuç `08` düğüm tablosuna. LAN ölçümü `ddt-lan` ile yapılıyor (F0.6, iperf3 gerekmez); deney öncesi otomatik ölçüm ve tailnet kısmı kalıyor. S-020 buna bağlı |
 
 ## F2 — Model ve baseline (M0)
 
@@ -74,17 +75,17 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F6.1 | Zincir yönlendirme: her stage çıktısını sonraki stage'e, gradyanı önceki stage'e gönderir. İlk stage ana düğümde, son stage çıktıyı ana düğüme gönderir | Devam | Ökkeş | F5.3 | — | K-049, K-050. Worker: `worker/pipeline.py` (kuyruk, hesap ve gönderme thread'i), komşular `load_part`'ta. Ana düğüm: `master/results.py`, `master/alerts.py`, `master/y1.py`. Localhost'ta çalışıyor (`LocalCluster`, `--workers local`). İki makine F4.1/F4.2'yi bekliyor |
+| F6.1 | Zincir yönlendirme: her stage çıktısını sonraki stage'e, gradyanı önceki stage'e gönderir. İlk stage ana düğümde, son stage çıktıyı ana düğüme gönderir | Devam | Ökkeş | F5.3 | — | K-054: yerel güncelleme, /step yok. K-049, K-050. Worker: `worker/pipeline.py` (kuyruk, hesap ve gönderme thread'i), komşular `load_part`'ta. Ana düğüm: `master/results.py`, `master/alerts.py`, `master/y1.py`. Localhost'ta çalışıyor (`LocalCluster`, `--workers local`). İki makine F4.1/F4.2'yi bekliyor |
 | F6.2 | Naive mod (1 micro-batch) ile Küçük MLP uçtan uca eğitim | Devam | Ökkeş | F6.1 | — | Localhost: `uv run ddt-train --method y1 --nodes 2 --micro 1`, 50 adım val B0 ile aynı (`tests/test_y1.py`). Kalan: iki makine |
 | F6.3 | Micro-batch pipeline (GPipe: tüm micro-batch'ler forward, sonra hepsi backward, gradyan biriktir, adım sonunda güncelle) | Devam | Ökkeş | F6.2 | — | K-051: GPipe yerine durmayan akış (logits gelince hemen backward). Localhost: micro=4 B0 ile aynı. Yapay gecikmeli testte W1 ve W2 forward'ları örtüşüyor. Kalan: iki makine |
 | F6.4 | Doğruluk testi: Y1 vs B0 (Küçük, Orta, Büyük, XL) | Devam | Ökkeş | F6.3 | 7 | Localhost: Küçük, Orta, Büyük, XL × 2-4 düğüm B0 ile toleransta. Kalan: iki makine |
-| F6.5 | Y1 yük raporu: 202'deki `X-Queue`, `/step` yanıtındaki hesap/bekleme süresi ve en büyük kuyruk loglanır (`summary.json`, F2.3 gelince JSONL) | Devam | Ökkeş | F6.1 | — | K-050. `runs/<run>/load.jsonl`, `summary.json` → `load` (stage başı hesap/bekleme ms, en büyük kuyruk). JSONL F2.3 gelince |
+| F6.5 | Y1 yük raporu: 202'deki `X-Queue`, `/step` yanıtındaki hesap/bekleme süresi ve en büyük kuyruk loglanır (`summary.json`, F2.3 gelince JSONL) | Devam | Ökkeş | F6.1 | — | K-050, K-054. Worker `GET /stats`. `runs/<run>/load.jsonl`, `summary.json` → `load` (stage başı hesap/bekleme ms, en büyük kuyruk). JSONL F2.3 gelince |
 
 ## F7 — Y2: katman içi dağıtık eğitim (M2)
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. Embedding çıktısı `encode(h, EMB_COMPRESSION)` ile gönderilir (K-052) |
+| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. İlk çiftte embedding çıktısı değil token gider, embedding worker'da (K-056) |
 | F7.2 | Küçük MLP uçtan uca eğitim | Yapılacak | Rabia - Çağatay | F7.1 | — | |
 | F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Yapılacak | Ökkeş - Rabia - Çağatay | F7.2 | — | S-002, S-003 |
 | F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |
@@ -140,3 +141,4 @@
 | F12.6 | Data parallelism | Yapılacak | — | F10.3 | — | |
 | F12.7 | GPU testi | Yapılacak | — | F10.3 | — | |
 | F12.8 | Model şekli karşılaştırması: aynı parametre (~46M) ile derin-dar (2048 ×11), XL (3584 ×4), sığ-geniş (5796 ×2), tek katman (21504 ×1). B1, Y1, Y2 süre ve val loss. Hangisi tek makinede, hangisi dağıtıkta iyi | Yapılacak | Ökkeş | F10.3 | — | S-024. En sonda, opsiyonel |
+| F12.9 | Asenkron pipeline (PipeDream tarzı): ana düğüm son gradyanı beklemeden sonraki adımı başlatır, stage'ler bir adım eski ağırlıkla hesaplayabilir. Y1 ile süre ve val loss karşılaştırması | Yapılacak | — | F6.4, F10.3 | — | Opsiyonel. B0 ile birebir aynı olmaz (K-012), ana deneyler senkron kalır (K-053 gerekçesi) |

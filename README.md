@@ -65,6 +65,24 @@ uv run ddt-data                         # HuggingFace'ten ilk ~100MB (Range ile)
 uv run ddt-data --src-dir <klasör>      # veya yerel TinyStories dosyalarından
 ```
 
+## LAN (switch) kurulumu ve kontrol
+
+Switch'te router yok, yani DHCP yok: herkes kablolu arayüzüne elle IP verir. İnternet Wi-Fi'dan devam eder.
+
+| Kişi | LAN IP |
+|------|--------|
+| Ökkeş (ana düğüm) | 10.10.0.1 |
+| Rabia | 10.10.0.2 |
+| Çağatay | 10.10.0.3 |
+| Selin | 10.10.0.4 |
+
+1. Kabloyu switch'e tak. `git pull`, `uv sync`.
+2. IP ver: `uv run ddt-lan ip --ip 10.10.0.X --apply` (Linux, NetworkManager). macOS/Windows'ta `--apply` olmadan çalıştır, yazdığı komutları uygula (Windows'ta firewall kuralı dahil).
+3. Ana düğüm: `uv run ddt-lan master --expect 3`
+4. Diğerleri: `uv run ddt-lan join --master 10.10.0.1`
+
+Herkes katılınca testler otomatik koşar (~2 dk): sürüm/commit kontrolü, port 8000 erişimi ve RTT, ham TCP (tek yön, çift yön, yıldız), HTTP sabit yük ve verim. Rapor ana düğümde `runs/lan/<zaman>/report.md`, özeti herkesin ekranına düşer. Port 8000-8001 açık olmalı.
+
 ## Kod yapısı
 
 ```

@@ -51,7 +51,10 @@ def close_part(app: FastAPI) -> None:
 
 
 def export_part(app: FastAPI) -> tuple[Params, Params]:
-    """(ağırlıklar, momentum durumu). Kopya döner."""
+    """(ağırlıklar, momentum durumu). Kopya döner. Y1'de önce kuyruk ve yerel güncelleme
+    bitmeli (K-054): son gradyan gönderildikten hemen sonra güncelleme hâlâ sürüyor olabilir."""
+    if app.state.pipe is not None and not app.state.pipe.wait_idle(30.0):
+        raise RuntimeError("kuyruk boşalmadı, ağırlık okunamıyor")
     with app.state.lock:
         part = app.state.part
         return ({k: v.clone() for k, v in part.p.items()},
