@@ -18,6 +18,28 @@ Bağlam 64 karakter, embedding 32 → girdi 2048. Gizli katmanlarda tanh, her ka
 - Config: `src/ddt/model/config.py` (`MODELS`). Özet: `uv run python -m ddt.model.config`.
 - Eski kod (referans): `~/okkes/school/dagitik/model_train.py`. Bu projede sıfırdan yazılıyor.
 
+### Bölme planı (F3, K-047, K-048)
+
+Hesap payı (FLOP ∝ girdi×çıktı). Y1'de stage 0 ana düğüm. `uv run python -m ddt.model.split`
+
+| Model | N | Y1 stage'ler (M \| W1 \| W2 \| W3) | Y1 darboğaz | Y2 parça (A çıktısı) |
+|-------|---|-------------------------------------|-------------|----------------------|
+| Küçük | 2 | L1 96% \| L2 4% | 96% | 128/128 |
+| Küçük | 3, 4 | — | — | 86/85/85, 64×4 |
+| Orta | 2 | L1 49% \| L2-L4 51% | 51% | 512×2 |
+| Orta | 3 | L1 49% \| L2 24% \| L3-L4 27% | 49% | 342/341/341 |
+| Orta | 4 | L1 49% \| L2 24% \| L3 24% \| L4 2% | 49% | 256×4 |
+| Büyük | 2 | L1-L2 49% \| L3-L5 51% | 51% | 1024×2 |
+| Büyük | 3 | L1 25% \| L2-L3 49% \| L4-L5 26% | 49% | 683/683/682 |
+| Büyük | 4 | L1 25% \| L2 25% \| L3 25% \| L4-L5 26% | 26% | 512×4 |
+| XL | 2 | L1-L2 44% \| L3-L5 56% | 56% | 1792×2 |
+| XL | 3 | L1-L2 44% \| L3 28% \| L4-L5 29% | 44% | 1195/1195/1194 |
+| XL | 4 | L1 16% \| L2 28% \| L3 28% \| L4-L5 29% | 29% | 896×4 |
+
+- Y2 çiftleri: (L1, L2), (L3, L4). Büyük ve XL'de L5 ana düğümde tek başına.
+- Orta Y1 N=4, N=3'e göre kazanç getirmez (L1 tek başına %49). Matristen çıkmaz, raporda bulgu.
+- Y1 stage sınırında adım başı aktarım (ileri, geri ayrı): Küçük 256 KB, Orta 1 MB, Büyük 2 MB, XL 3.7 MB. Son stage → M logits 92 KB.
+
 ### Transformer ailesi — opsiyonel (F12)
 
 8k byte-level BPE, bağlı embedding, 12 head (3 worker'a eşit bölünür).
@@ -154,6 +176,22 @@ Adım başı aktarım:
 - Batch boyutu oranı değiştirmez (hesap ve iletişim ikisi de batch ile doğrusal).
 - Y2'de iletişim/hesap oranı ∝ düğüm sayısı / gizli boyut. Geniş model + hızlı ağ Y2 lehine.
 - Y2 ancak ~1 Gbps LAN'da monolitle başa baş. Crossover'ı göstermek için LAN testi gerekebilir (S-020).
+
+## LAN tahmini (2026-12-02, ölçülmedi — iperf3 ve F6/F7 ile doğrulanacak)
+
+Analitik model: B1 ölçümü + F3 planı. Faz süresi = en yavaş düğümün gönder/al süresi + faz başı 2 ms (HTTP/serileştirme tahmini). Link: 1G = 117 MB/s, 2.5G = 294 MB/s. CPU'lar ana düğüm kadar hızlı varsayıldı. Sayı = monolite göre hız (>1 kazanç).
+
+| Kurulum | Büyük Y1 | Büyük Y2 star / a2a | XL Y1 | XL Y2 star / a2a |
+|---------|----------|---------------------|-------|------------------|
+| N=2, M 2.5G + W 2.5G | 1.32 | 0.76 / 0.82 | 1.37 | 1.09 / 1.19 |
+| N=2, M 2.5G + W 1G | 1.10 | 0.44 / 0.51 | 1.30 | 0.69 / 0.82 |
+| N=3, M 2.5G + 1G + (1G veya 2.5G) | 0.95 | 0.47 / 0.52 | 1.32 | 0.78 / 0.88 |
+| N=3, hepsi 2.5G | 1.19 | 0.56 / 0.79 | 1.48 | 0.91 / 1.28 |
+
+- Orta ve Küçük hiçbir kurulumda geçmez.
+- Bir düğüm 1G ise her fazı o belirler. 3. bilgisayar 2.5G olsa da 1G düğüm varken N=3 sonucu değişmez.
+- Y2'de her worker x'in tamamını alır; parçayı küçültmek 1G darboğazını çözmez.
+- Y2'de crossover için düğümlerin hepsi 2.5G olmalı; a2a bu durumda yıldızdan belirgin iyi.
 
 ## Deney matrisi
 

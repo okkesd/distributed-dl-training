@@ -5,6 +5,7 @@ Yöntemler arasında değişen tek şey backend'dir. Veri, batch sırası, lr, d
 
 Kullanım:
     uv run ddt-train --method b0 --model kucuk --steps 5000 --lr 0.03
+    uv run ddt-train --method y2sim --nodes 3 --model orta   # ağsız simülasyon (F3.3)
 Çıktı: runs/<name>/{history.csv, summary.json, final.pt, sample.txt}
 """
 import argparse
@@ -37,13 +38,21 @@ class TrainConfig:
     eval_every: int = 500
     eval_windows: int = 20 * 256
     threads: int = 4
+    nodes: int = 2  # y1sim/y2sim: düğüm sayısı (ana düğüm dahil, K-026)
+    micro: int = 4  # y1sim: micro-batch sayısı (K-030)
+    topology: str = "star"  # y2sim: star | a2a (S-022)
     data_dir: str = "data"
     out_dir: str = "runs"
     name: str | None = None
 
     @property
     def run_name(self) -> str:
-        return self.name or f"{self.method}-{self.model}-s{self.steps}-lr{self.lr:g}"
+        if self.name:
+            return self.name
+        nodes = f"-n{self.nodes}" if self.method.endswith("sim") else ""
+        if self.method == "y2sim" and self.topology != "star":
+            nodes += f"-{self.topology}"
+        return f"{self.method}{nodes}-{self.model}-s{self.steps}-lr{self.lr:g}"
 
 
 def lr_at(tc: TrainConfig, step: int) -> float:
@@ -60,6 +69,11 @@ def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params):
         from ddt.model.manual import B1Backend
 
         return B1Backend(mcfg, params, tc.momentum)
+    if tc.method in ("y1sim", "y2sim"):
+        from ddt.model.sim import SimBackend
+
+        return SimBackend(tc.method, mcfg, params, tc.momentum, tc.nodes, tc.micro,
+                          tc.topology)
     raise ValueError(f"bilinmeyen yöntem: {tc.method} (Y1: F6, Y2: F7)")
 
 
@@ -158,7 +172,7 @@ def run(tc: TrainConfig) -> dict:
 def main() -> None:
     d = TrainConfig()
     p = argparse.ArgumentParser(prog="ddt-train", description="Monolit/dağıtık eğitim")
-    p.add_argument("--method", default=d.method, choices=["b0", "b1", "y1", "y2"])
+    p.add_argument("--method", default=d.method, choices=["b0", "b1", "y1sim", "y2sim", "y1", "y2"])
     p.add_argument("--model", default=d.model, choices=list(MODELS))
     p.add_argument("--steps", type=int, default=d.steps)
     p.add_argument("--batch", type=int, default=d.batch)
@@ -168,6 +182,9 @@ def main() -> None:
     p.add_argument("--eval-every", type=int, default=d.eval_every)
     p.add_argument("--eval-windows", type=int, default=d.eval_windows)
     p.add_argument("--threads", type=int, default=d.threads)
+    p.add_argument("--nodes", type=int, default=d.nodes)
+    p.add_argument("--micro", type=int, default=d.micro)
+    p.add_argument("--topology", default=d.topology, choices=["star", "a2a"])
     p.add_argument("--data-dir", default=d.data_dir)
     p.add_argument("--out-dir", default=d.out_dir)
     p.add_argument("--name", default=None)

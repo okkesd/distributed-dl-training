@@ -41,7 +41,7 @@ M ──x───────┼──▶ W2 ──┼──▶ M (topla)
             └──▶ M ───┘      (ana düğüm de bir parça hesaplar)
 ```
 
-Öneri (S-009): ardışık iki Linear bir çift olarak bölünür.
+K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/split.py`.
 
 - **A katmanı, kolon bölme:** düğüm i, `W_A[:, parça_i]` ağırlığını tutar. `h_i = tanh(x · W_A,i + b_A,i)`. tanh eleman bazlı olduğu için yerelde uygulanır.
 - **B katmanı, satır bölme:** düğüm i, `W_B[parça_i, :]` ağırlığını tutar. `z_i = h_i · W_B,i`. Ana düğüm `z = Σ z_i + b_B` toplamını yapar.
@@ -50,8 +50,13 @@ M ──x───────┼──▶ W2 ──┼──▶ M (topla)
   - Ana düğüm `dz`'yi herkese gönderir.
   - Düğüm i `dW_B,i`, `dh_i`, `dW_A,i` ve `dx_i`'yi hesaplar.
   - Ana düğüm `dx = Σ dx_i` toplamını yapar.
-- Linear sayısı tek ise (Büyük: 5) son katman (→90) ana düğümde hesaplanır veya kolon bölünür.
-- Gizli boyut düğüm sayısına tam bölünmeyebilir (256/3). Eşit olmayan bölme desteklenmeli.
+- Linear sayısı tek ise (Büyük, XL: 5) son katman (→90) ana düğümde tek başına hesaplanır.
+- Gizli boyut düğüm sayısına tam bölünmeyebilir: kalan ilk parçalara (256/3 → 86/85/85).
+- Opsiyon `a2a` (S-022, kullanılması kesin değil): toplama ana düğüm yerine düğümler arasında. B çıktısı N dilime bölünür, düğüm k k. dilimin sahibi.
+  - Reduce-scatter: her düğüm `z_i`'nin k. dilimini düğüm k'ya gönderir. Düğüm k: `Σ z_i[k] + b_B[k]`, tanh. `b_B[k]` düğüm k'da durur.
+  - All-gather: her düğüm kendi dilimini diğerlerine gönderir. Son çiftte dilimler sadece ana düğüme gider.
+  - Backward simetrik: kısmi `dx_i`'ler reduce-scatter, sahip tanh türevini ve `db_B[k]`'yı hesaplar, `dz` all-gather.
+  - Düğüm tarafı: `Y2Shard.reduce_own`, `reduce_own_backward`. Akış: `model/sim.py` `Y2Sim`.
 
 ## Endpointler (taslak)
 

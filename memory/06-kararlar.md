@@ -29,6 +29,8 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
 - **K-027** · 2026-11-28 · Ökkeş — Y1'de stage'ler arası iletim şekli (asenkron zincir / ana düğüm sırayla çağırır) F6.1'i yapan kişi tarafından seçilir. Seçim buraya yazılır.
 - **K-028** · 2026-11-28 · Ekip — Paralellik: tek worker process, matris çarpımı torch intra-op thread'leriyle (`set_num_threads(4)`). Multiprocess yok, torch hesap sırasında GIL'i bırakır. Hesap endpointleri `def` (async değil). uvicorn tek process. Worker'da hesap kilidi: aynı anda tek hesap, iletişim kilitsiz. Gerekçe: aşırı thread kullanımını ve event loop kilitlenmesini önler.
 - **K-046** · 2026-11-28 · Ökkeş — Doğruluk toleransı fp32 `rtol=1e-4, atol=1e-5` (S-005 önerisi). B0-B1 testi bununla geçti. Y1/Y2 aynı toleransı kullanır.
+- **K-047** · 2026-12-02 · Ökkeş — Y1 bölme (F3.1, `model/split.py` `plan_y1`): art arda Linear grupları, tüm bölmeler denenir. Darboğaz (en ağır stage, FLOP ∝ girdi×çıktı) en az olanın %5 yakınındakiler arasından ana düğüm stage'i en hafif olan seçilir. Gerekçe: ana düğüm ayrıca veri, embedding, loss ve koordinasyon yapar. Plan tablosu `09`. **Geçici**: gerçek ölçümden sonra (F6) maliyet modeline iletişim ve ana düğüm yükü eklenebilir.
+- **K-048** · 2026-12-02 · Ökkeş — Y2 bölme (F3.2, `plan_y2`): S-009 önerisi uygulandı. Ardışık Linear çiftleri, A kolon / B satır bölme, ana düğüm parça 0'ı alır. Eşit olmayan bölmede kalan ilk parçalara (256/3 → 86/85/85). Linear sayısı tekse son Linear (→90, hesabın ~%1'i) ana düğümde tek başına hesaplanır, iletişim yok. **Geçici**: F7'de yıldız/ring (S-022) kararıyla gözden geçirilir.
 
 ## Ölçüm ve deney
 
