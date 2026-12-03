@@ -93,8 +93,8 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F8.1 | blosc2 + zstd + byte shuffle ile encode/decode; `X-Compression` header'ı | Yapılacak | Ökkeş | F1.2 | — | |
-| F8.2 | Ölçüm: gerçek aktivasyon/gradyan tensörlerinde sıkıştırma oranı ve süre. Tailnet'te kazanç var mı | Yapılacak | Ökkeş | F8.1, F1.8 | — | |
+| F8.1 | blosc2 + zstd + byte shuffle ile encode/decode; `X-Compression` header'ı | Devam | Ökkeş | F1.2 | — | `net/compress.py` (zstd/lz4, shuffle/bitshuffle, kayıpsız). `encode(t, compression)`, `X-Compression`. Varsayılan kapalı (`serialize.COMPRESSION`). Test: B0 ile aynı |
+| F8.2 | Ölçüm: gerçek aktivasyon/gradyan tensörlerinde sıkıştırma oranı ve süre. Tailnet'te kazanç var mı | Devam | Ökkeş | F8.1, F1.8 | — | Ağsız kısım bitti: `ddt-bench compress`, sonuç `09`. Oran ~1.18, embedding çıktısı 12.9. Kalan: gerçek link hızı (F1.8) ile kazanç |
 | F8.3 | Karar: açık/kapalı/eşik boyutu. `06`'ya yaz | Yapılacak | Ökkeş | F8.2 | — | S-014 |
 
 ## F9 — Resilience (M3)

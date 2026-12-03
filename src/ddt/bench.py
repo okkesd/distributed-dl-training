@@ -3,10 +3,13 @@
 layer: tek Linear + tanh, 1 forward + 1 backward pass, N tekrar.
        --splits ile çıktı boyutu H/s olan dilim ölçülür = Y2'de bir düğümün hesap payı.
 model: tam model train_step (B0 veya B1), veri yüklemesi yok, N tekrar.
+compress: F8.2. Eğitilmiş modelin (runs/*-<model>-s5000-*/final.pt, yoksa init) gerçek veriyle
+          aktivasyon/gradyan tensörleri; sıkıştırma oranı, sıkıştırma/açma süresi.
 
 Kullanım:
     uv run ddt-bench layer --sizes 1024,4096 --splits 1,4 --threads 4 --reps 1000 --out runs/bench/x.jsonl
     uv run ddt-bench model --models kucuk,xl --methods b0,b1 --threads 4 --reps 1000 --out runs/bench/x.jsonl
+    uv run ddt-bench compress --models kucuk,orta,buyuk,xl --reps 20 --out runs/bench/compress.jsonl
 Her ölçüm JSONL'a bir satır: süre istatistikleri (ms) + makine bilgisi.
 """
 import argparse
@@ -91,13 +94,83 @@ def bench_model(name: str, method: str, B: int, reps: int, warmup: int) -> dict:
             "gflops": flops / (s["mean"] / 1e3) / 1e9, "ms": s}
 
 
+def trained_params(name: str):
+    """5000 adım eğitilmiş ağırlıklar (gerçekçi aktivasyon için); yoksa init."""
+    found = sorted(Path("runs").glob(f"*-{name}-s5000-*/final.pt"))
+    if found:
+        return torch.load(found[0]), str(found[0])
+    return init_params(MODELS[name], 42), "init"
+
+
+def boundary_tensors(name: str, B: int, data_dir: str = "data", split: int = 3) -> dict:
+    """Ağda giden tensör türleri, gerçek veriyle (valid). Y1 micro sınırı ve Y2 için temsilî.
+    akt: tanh çıktısı (Y1 ileri, Y2 yayın x) · emb: embedding çıktısı (Y2 ilk çift x)
+    grad: katman girdisinin gradyanı (Y1 geri, Y2 kısmi dx_i) · dz: tanh öncesi gradyan (Y2 yayın)
+    kismi_z: Y2 B katmanı kısmi toplamı h_i·W_B,i (1/split) · logits."""
+    from ddt import data
+    from ddt.model.split import tanh_after
+
+    cfg = MODELS[name]
+    p, src = trained_params(name)
+    _, _, valid = data.load(data_dir)
+    x, y = data.get_batch(valid, cfg.block_size, B, torch.Generator().manual_seed(0))
+    h = ops.embedding_forward(p["emb"], x)
+    hs, out = [h], {"emb": h}
+    n = cfg.n_linear
+    for k in range(n):
+        z = ops.linear_forward(h, p[f"W{k}"], p[f"b{k}"])
+        h = ops.tanh_forward(z) if tanh_after(cfg, k) else z
+        hs.append(h)
+    out["akt"] = hs[1]
+    out["logits"] = hs[-1]
+    if n >= 2:  # Y2 çift (L0, L1): parça 0'ın kısmi toplamı
+        w = p["W0"].shape[1] // split
+        out["kismi_z"] = hs[1][:, :w] @ p["W1"][:w, :]
+    _, d = ops.cross_entropy_backward(hs[-1], y)
+    for k in reversed(range(1, n)):
+        dh, _, _ = ops.linear_backward(hs[k], p[f"W{k}"], d)
+        d = ops.tanh_backward(hs[k], dh)
+        if k == 1:
+            out["grad"], out["dz"] = dh, d
+    out["_src"] = src
+    return out
+
+
+def bench_compress(name: str, B: int, reps: int, nthreads: list[int]) -> list[dict]:
+    from ddt.net import compress as C
+
+    ts = boundary_tensors(name, B)
+    src = ts.pop("_src")
+    rows = []
+    for kind, t in ts.items():
+        raw = t.contiguous().numpy()
+        mb = raw.nbytes / 1e6
+        for method in C.METHODS:
+            for nt in nthreads:
+                comp = C.compress(raw, method, nthreads=nt)
+                assert bytes(C.decompress(comp, nthreads=nt)) == raw.tobytes()
+                c = stats(time_reps(lambda: C.compress(raw, method, nthreads=nt), reps, 2))
+                d = stats(time_reps(lambda: C.decompress(comp, nthreads=nt), reps, 2))
+                cd = (c["p50"] + d["p50"]) / 1e3  # sn
+                saved = mb - len(comp) / 1e6
+                rows.append({"kind": "compress", "model": name, "tensor": kind, "batch": B,
+                             "shape": list(t.shape), "mb": mb, "ratio": mb * 1e6 / len(comp),
+                             "method": method, "nthreads": nt, "comp_ms": c["p50"],
+                             "decomp_ms": d["p50"], "comp_mb_s": mb / (c["p50"] / 1e3),
+                             # bu hızdan yavaş linkte sıkıştırma kazandırır (MB/s)
+                             "breakeven_mb_s": saved / cd if saved > 0 else 0.0,
+                             "params": src})
+    return rows
+
+
 def ints(s: str) -> list[int]:
     return [int(v) for v in s.split(",")]
 
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="ddt-bench", description="Lokal m ölçümü (K-045)")
-    p.add_argument("kind", choices=["layer", "model"])
+    p.add_argument("kind", choices=["layer", "model", "compress"])
+    p.add_argument("--nthreads", default="1,4", help="compress: blosc2 thread sayıları")
     p.add_argument("--sizes", default="256,512,1024,2048,3584,4096,6144,8192")
     p.add_argument("--splits", default="1,2,3,4")
     p.add_argument("--models", default=",".join(MODELS))
@@ -114,6 +187,15 @@ def main() -> None:
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     m = meta(a.threads, a.tag)
+    if a.kind == "compress":
+        for n in a.models.split(","):
+            for r in bench_compress(n, a.batch, a.reps, ints(a.nthreads)):
+                with open(out, "a") as f:
+                    f.write(json.dumps({**r, **m}, ensure_ascii=False) + "\n")
+                print(f"{n:<6} {r['tensor']:<8} {r['mb']:6.2f} MB {r['method']:<16} t={r['nthreads']} "
+                      f"oran={r['ratio']:5.2f}  sık={r['comp_ms']:7.2f} ms  aç={r['decomp_ms']:6.2f} ms  "
+                      f"eşik={r['breakeven_mb_s']:6.1f} MB/s", flush=True)
+        return
     if a.kind == "layer":
         jobs = [lambda H=H, s=s: bench_layer(a.batch, H, s, a.reps, a.warmup)
                 for H in ints(a.sizes) for s in ints(a.splits)]

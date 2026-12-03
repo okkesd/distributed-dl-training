@@ -1,0 +1,67 @@
+# 10 — Doğrulanacaklar
+
+Şimdiye kadar varsayılan, hesaplanan veya tek makinede simüle edilen şeyler. Bilgisayarlar bir araya gelince test edilir.
+
+- Doğrulanınca: "Sonuç" sütununa ölçülen değer ve tarih yazılır, ilgili `09`/`06`/`07` satırı güncellenir.
+- Yeni varsayım çıkınca sıradaki `D-xx` numarasıyla eklenir.
+- Kaynak: varsayımın yazıldığı yer.
+
+## Önce: kurulum (bunlar tutmazsa diğer testler anlamsız)
+
+| No | Varsayım | Kaynak | Nasıl test edilir | Sonuç |
+|----|----------|--------|-------------------|-------|
+| D-01 | Worker'lar birbirine doğrudan erişebilir (firewall, tailnet ACL). Y1 zinciri buna dayanır | K-049 | Her worker'dan diğerine `curl http://<ip>:8000/ping` | |
+| D-02 | Tüm makineler little-endian (x86, Apple Silicon) | `net/serialize.py` | `/info` veya `python -c "import sys; print(sys.byteorder)"` | |
+| D-03 | Herkes aynı Python/torch sürümü (`uv.lock`) | K-018 | `/info` | |
+| D-04 | Ağ kartları: Ökkeş 2.5G (RTL8125), biri 1G, üçüncüsü bilinmiyor | S-007 | `ethtool <arayüz>` / sistem bilgisi | |
+
+## Ağ
+
+| No | Varsayım | Kaynak | Nasıl test edilir | Sonuç |
+|----|----------|--------|-------------------|-------|
+| D-05 | Etkin bant genişliği 1G = 117 MB/s, 2.5G = 294 MB/s | `09` LAN tahmini | `iperf3` her düğüm çifti, iki yön (F1.8) | |
+| D-06 | Tailnet RTT: Rabia 126 ms (Wi-Fi, tek ölçüm) | `08` düğüm tablosu | `ping`, `iperf3`; kablolu ve Wi-Fi ayrı | |
+| D-07 | 2.5G port full-duplex: aynı anda gönderme + alma tam hız | `09` crossover tablosu | `iperf3 --bidir` | |
+| D-08 | Faz başı ~2 ms HTTP + serileştirme yükü | `09` LAN tahmini | Log: `send` − `X-Compute-Ns` − (de)serileştirme | |
+| D-09 | HTTP sabit yük ~0.4 ms/istek + ~0.7 ms/MB kopya; ham TCP bunu ~%90 azaltır (XL Y2'de ~%8-12 adım kazancı) | localhost ölçümü, 2026-12-03 | Aynı benchmark LAN'da iki makine arası | |
+
+## Hesap / CPU
+
+| No | Varsayım | Kaynak | Nasıl test edilir | Sonuç |
+|----|----------|--------|-------------------|-------|
+| D-10 | Diğer CPU'lar ana düğüm kadar hızlı | `09` LAN tahmini | Her makinede `ddt-bench model` ve `layer`; gflops → F4.5 profil | |
+| D-11 | 4 thread her makinede en iyi veya yakın (i5'te 8+ thread E-çekirdek yüzünden yavaş) | K-031, `09` gece ölçümü | Her makinede `ddt-bench layer --threads 2,4,8` | |
+| D-12 | B1 adım süreleri (Küçük 2.5, Orta 20, Büyük 90, XL 254 ms) sadece Ökkeş'in makinesinde | `09` | Her makinede B1 300 adım (CPU farkı raporu, K-003) | |
+| D-13 | Micro-batch 64, 256'ya göre örnek başı 1.36-1.64× pahalı | S-027 | Dağıtık Y1 `load.jsonl` stage `compute_ms` | |
+| D-14 | Y1 stage dengesi FLOP oranıyla tutuyor (K-047 tablosu) | `09` bölme planı | Y1 koşusunda stage başı `compute_ms` | |
+| D-15 | Batch 512 %4-7 hızlı (tek makine) | S-027 | Gece ölçümü + dağıtık Y1/Y2 | |
+
+## Y1 (F6, sadece localhost'ta test edildi)
+
+| No | Varsayım | Kaynak | Nasıl test edilir | Sonuç |
+|----|----------|--------|-------------------|-------|
+| D-16 | Pipeline örtüşüyor; durmayan akışta (K-051) backward forward bitmeden başlıyor | `tests/test_y1.py` (yapay gecikme) | 2-4 makine, `load.jsonl` `idle_ms` | |
+| D-17 | 4 stage, 4 micro'da balon payı ~%43 (GPipe teorisi). K-051 ile daha az olmalı | `09` | Stage `idle_ms` / adım süresi | |
+| D-18 | Kuyruk adım başı en fazla 2×micro (8), XL'de ~30 MB | K-050 | `max_queue` | |
+| D-19 | 4 model × 2-4 düğüm sonucu B0 ile toleransta (localhost) | F6.4 | Aynı test gerçek makinelerde | |
+| D-20 | Zaman aşımı 30 sn, 1 yeniden deneme yeterli (tailnet dahil) | K-051, S-010 | Worker kill, ağ kesme, yavaş link | |
+| D-21 | Localhost testlerinde tüm düğümler aynı süreçte, thread'leri paylaşıyor; süreler anlamsız | F6 | Ayrı makinelerde aynı koşu | |
+| D-22 | Y1 tahminleri: XL 2.5G N=3 ~1.3-1.5× monolitten hızlı | `09` LAN tahmini | Y1 XL koşusu | |
+
+## Y2 (F7 yok, sadece simülasyon ve TestClient)
+
+| No | Varsayım | Kaynak | Nasıl test edilir | Sonuç |
+|----|----------|--------|-------------------|-------|
+| D-23 | XL Y2 yıldız: ana düğüm adım başı ~39 MB gönder + ~39 MB al | `09` | Log: aktarılan bayt | |
+| D-24 | Y2 yıldız 2.5G'de ~0.25-0.4 sn/adım, a2a ~0.14 | `09`, S-022 | F7 koşusu | |
+| D-25 | Y2 crossover ancak tüm düğümler 2.5G ise; 1G düğüm varken N=3 değişmez | `09` LAN tahmini | Karışık 1G/2.5G kurulumlarda Y2 | |
+| D-26 | Crossover eşiği 2.5G'de H≈3500-8000 | `09`, F10.6 | Dağıtık n ölçümü | |
+| D-27 | XL-geniş (aynı parametre, az katman) iletişimi düşürür | S-024 | F12.8 | |
+
+## Sıkıştırma (F8)
+
+| No | Varsayım | Kaynak | Nasıl test edilir | Sonuç |
+|----|----------|--------|-------------------|-------|
+| D-28 | Oran ~1.18, embedding çıktısı 12.9 (tek makine, eğitilmiş ağırlıklar) | `09` F8.2 | Koşu sırasında aktarılan bayt | |
+| D-29 | Eşik ~120 MB/s (1 thread): tailnet'te ~%15 kazanç, 1G başa baş, 2.5G kayıp | `09` F8.2 | Sıkıştırma açık/kapalı Y1 ve Y2, her link | |
+| D-30 | 4 sıkıştırma thread'i hesapla yarışmaz | `09` F8.2 | Açık/kapalı koşuda `compute_ms` | |
