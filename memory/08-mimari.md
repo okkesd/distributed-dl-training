@@ -32,7 +32,8 @@ backward:  M[emb + L1..La] ◀── W1 ◀── W2 ◀──dlogits── M[lo
 - Çıktı doğrudan sonraki stage'e gider. Ana düğüm aradan çekilir.
 - Micro-batch pipeline: batch m parçaya bölünür. Stage'ler farklı micro-batch'leri aynı anda işler. Ana düğüm durmaz: logits gelince hemen backward gönderir, arada yeni micro verir (K-051). Gradyanlar birikir, adım sonunda güncellenir.
 - İletim asenkron zincir (K-049). `/forward`, `/backward` mesajı kuyruğa koyup `202` döner. 202 gelmezse gönderen ana düğüme `POST /alert` yapar.
-- Worker: kuyruk `2×micro`, hesap thread'i, gönderme thread'i (K-050). Yük raporu: `X-Queue`, `/step` yanıtı.
+- Worker: kuyruk `2×micro`, hesap thread'i, gönderme thread'i (K-050). Yük raporu: `X-Queue`, `GET /stats`.
+- Worker son backward'dan sonra kendi ağırlığını günceller, `/step` yok (K-054). Ağırlık sadece checkpoint'te çekilir.
 
 ## Y2 — Katman içi bölme (yıldız)
 
@@ -73,7 +74,8 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | GET | `/weights` | — | octet-stream (parça) | F4.3 |
 | POST | `/forward` | octet-stream (girdi) | octet-stream (çıktı) veya `202` | F5.1 |
 | POST | `/backward` | octet-stream (çıktı gradyanı) | octet-stream (girdi gradyanı) veya `202` | F5.2 |
-| POST | `/step` | JSON: step, lr | `{ok}` | F5.3 |
+| POST | `/step` | JSON: step, lr | `{ok}` | F5.3. Y1'de kullanılmaz (K-054) |
+| GET | `/stats` | — | Y1 adım başı yük raporu | K-050, K-054 |
 | GET | `/ping` | — | `{node, role}` | F0.3 (geçici) |
 
 ### Ana düğüm
@@ -92,7 +94,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | `worker/ping.py` | `GET /ping` (geçici) |
 | `worker/health.py` | `GET /health`, `GET /info` |
 | `worker/weights.py` | `POST /setup`, `POST /weights`, `GET /weights` |
-| `worker/compute.py` | `POST /forward`, `POST /backward`, `POST /step` |
+| `worker/compute.py` | `POST /forward`, `POST /backward`, `POST /step`, `GET /stats` |
 | `worker/part.py` | Endpoint yok. Parça + hesap kilidi: `load_part`, `export_part` (F4 kullanır) |
 | `master/registry.py` | `POST /register`, `GET /health` |
 | `master/results.py` | `POST /result` |
@@ -120,6 +122,7 @@ Body: ham bayt (`tensor.numpy().tobytes()`), little-endian. Metadata header'lard
 | `X-Compression` | `none` / `blosc2-zstd` | F8. Varsayılan sadece embedding çıktısı sıkıştırılır (K-052) |
 | `X-Compute-Ns` | `1834000` | Yanıtta: worker'ın hesap süresi |
 | `X-Queue` | `3` | Y1 202 yanıtında: kuyruktaki mesaj sayısı (K-050) |
+| `X-Lr`, `X-Micros` | `0.03`, `4` | Y1 forward/backward: worker yerel güncelleme (K-054) |
 | `X-Mode` | `train` / `eval` | `eval`: aktivasyon saklanmaz (val loss). Varsayılan `train` |
 
 `(X-Run, X-Step, X-Micro, X-Pair)` bir isteğin kimliğidir. Retry'da çift işlemeyi önler (F9.2).

@@ -183,10 +183,11 @@ def run(tc: TrainConfig) -> dict:
         "ms_per_step": step_ns / 1e6 / tc.steps,
         "torch": torch.__version__,
     }
-    if getattr(backend, "stats", None):  # Y1 yük raporu (F6.5)
+    stats = getattr(backend, "stats", None)  # Y1 yük raporu (F6.5)
+    if stats:
         with open(out / "load.jsonl", "w") as f:
-            f.writelines(json.dumps(r) + "\n" for r in backend.stats)
-        summary["load"] = load_summary(backend.stats)
+            f.writelines(json.dumps(r) + "\n" for r in stats)
+        summary["load"] = load_summary(stats)
     (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     if hasattr(backend, "close"):
         backend.close()

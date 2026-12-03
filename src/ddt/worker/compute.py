@@ -56,7 +56,7 @@ def _enqueue(request: Request, kind: str, t) -> Response | None:
     pipe = request.app.state.pipe
     if pipe is None:
         return None
-    meta = {k: request.headers[k] for k in ("X-Step", "X-Micro", "X-Mode") if k in request.headers}
+    meta = {k: request.headers[k] for k in ("X-Step", "X-Micro", "X-Mode", "X-Lr", "X-Micros") if k in request.headers}
     try:
         n = pipe.submit(kind, t, meta)
     except queue.Full:
@@ -101,6 +101,13 @@ def backward(request: Request, body: bytes = Depends(raw_body)) -> Response:
         return part.backward(int(h["X-Pair"]), d, key)
 
     return _reply(*_run(request, fn))
+
+
+@router.get("/stats")
+def stats(request: Request) -> list[dict]:
+    """Y1 adım başı yük raporu (K-050, K-054); okunan kayıtlar silinir."""
+    pipe = request.app.state.pipe
+    return pipe.take_history() if pipe is not None else []
 
 
 class StepIn(BaseModel):

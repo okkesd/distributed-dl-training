@@ -35,6 +35,7 @@ Backward'da düğüm, gelen gradyanı alır ve bir önceki gradyanı üretip gö
 3. Data parallelism
 4. GPU üzerinde test
 5. Model şekli: az-geniş vs çok-dar katman, aynı parametre (F12.8)
+6. Asenkron pipeline, PipeDream tarzı (F12.9). Sonuç B0'dan ayrılır
 
 ## Kapsam dışı
 

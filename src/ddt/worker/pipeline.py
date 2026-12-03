@@ -7,7 +7,14 @@ yeniden dener, olmazsa ana düğüme `/alert` yapar.
 
 Kuyruk 2×micro ile sınırlı: adım bariyeri yüzünden düğüm adım başı en fazla m forward +
 m backward görür. Dolarsa bu hatadır (K-050).
+
+Yerel güncelleme (K-054): adımın son backward'ı (`X-Micros` tane) hesaplanınca gradyan önce
+gönderme kuyruğuna konur, sonra aynı hesap thread'inde SGD (`X-Lr`). /step turu yok. Sonraki
+adımın forward'ı ancak ana düğüm tüm gradyanları aldıktan sonra gelir ve aynı thread'de
+güncellemeden sonra işlenir: sonuç B0 ile aynı kalır. Yük raporu adım başı `history`'de,
+ana düğüm GET /stats ile çeker.
 """
+from collections import defaultdict
 import queue
 import threading
 import time
@@ -32,6 +39,8 @@ class Pipeline:
         self.outq: queue.Queue = queue.Queue()
         self._stat_lock = threading.Lock()
         self._reset_stats()
+        self.history: list[dict] = []  # adım başı yük raporu (K-050, K-054)
+        self._bwd_done: dict[int, int] = defaultdict(int)
         self.client = httpx.Client(timeout=SEND_TIMEOUT_S)
         self._stop = threading.Event()
         self._threads = [threading.Thread(target=f, daemon=True, name=f"{name}-{f.__name__}")
@@ -73,10 +82,33 @@ class Pipeline:
                     self.computes.append((kind, meta.get("X-Micro"), c0, c1))
                 if out is not None:
                     self.outq.put((kind, out, meta))
+                if kind == "bwd" and key is not None:
+                    self._after_backward(key[0], meta)
             except Exception as e:  # noqa: BLE001 — her hata ana düğüme bildirilir
                 self.alert(f"hesap hatası ({kind}): {e!r}", meta)
             finally:
                 self.inq.task_done()
+
+    def _after_backward(self, step: int, meta: dict) -> None:
+        """Adımın son backward'ıysa yerel SGD güncellemesi ve adım raporu (K-054)."""
+        self._bwd_done[step] += 1
+        if self._bwd_done[step] < int(meta["X-Micros"]):
+            return
+        del self._bwd_done[step]
+        with self.lock:
+            u0 = time.perf_counter_ns()
+            self.part.step(float(meta["X-Lr"]))
+            u1 = time.perf_counter_ns()
+        with self._stat_lock:
+            self.history.append({"step": step, "compute_ns": self.compute_ns, "idle_ns": self.idle_ns,
+                                 "max_queue": self.max_queue, "update_ns": u1 - u0})
+            self.last_computes = self.computes
+            self._reset_stats()
+
+    def take_history(self) -> list[dict]:
+        with self._stat_lock:
+            h, self.history = self.history, []
+        return h
 
     # --- gönderme ------------------------------------------------------------
 
@@ -89,7 +121,7 @@ class Pipeline:
             try:
                 url = self.next_url if kind == "fwd" else self.prev_url
                 body, h = encode(out)
-                h.update({k: v for k, v in meta.items() if k in ("X-Step", "X-Micro", "X-Mode")})
+                h.update({k: v for k, v in meta.items() if k in ("X-Step", "X-Micro", "X-Mode", "X-Lr", "X-Micros")})
                 h["X-Kind"] = kind
                 h["X-Node"] = self.name
                 err = None

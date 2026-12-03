@@ -6,7 +6,8 @@ Stage 0 (embedding + ilk Linear'lar) ana düğümde. Akış (bir adım):
 3. Ana düğüm durmaz (K-051): her logits gelince loss, dlogits hemen son stage'e /backward;
    arada sıradaki micro'yu zincire verir. Zincir gradyanı geri iletir.
 4. Stage 1'in gradyanları /result'a gelir → stage 0 backward.
-5. Tüm gradyanlar geldiyse herkes bitirmiştir (bariyer): /step hepsine paralel, yük raporu toplanır.
+5. Tüm gradyanlar geldiyse adım biter. Worker'lar kendi güncellemesini son backward'dan sonra
+   yapar (K-054), /step turu yok. Yük raporu GET /stats ile çekilir.
 
 train.py arayüzü (K-042): train_step, eval_loss, logits, params.
 Parça yükleme (`setup`) ve çekme (`fetch`) F4'ün işi; gelene kadar `local_cluster` aynı süreçte
@@ -14,7 +15,6 @@ worker açar ve `load_part`/`export_part`'ı doğrudan çağırır.
 """
 import socket
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 import torch
@@ -54,17 +54,18 @@ class Y1Backend:
             prv = f"{self.addr[s - 1]}/backward" if s > 1 else f"{master_url}/result"
             setup(s, self.addr[s], parts[s], nxt, prv, f"{master_url}/alert")
         self.client = httpx.Client(timeout=timeout)
-        self.pool = ThreadPoolExecutor(max(1, n - 1))
         self.step_no = 0
         self.eval_no = 0
-        self.stats: list[dict] = []  # adım başı yük raporu (K-050, F6.5)
+        self._reports: dict[int, dict] = {}  # adım başı yük raporu (K-050, F6.5)
+        self._master_q: dict[int, int] = {}
         self.on_close: Callable[[], None] | None = None
 
     # --- iletişim ------------------------------------------------------------
 
-    def _send(self, url: str, t: torch.Tensor, mode: str, step: int, micro: int) -> int:
+    def _send(self, url: str, t: torch.Tensor, mode: str, step: int, micro: int,
+              extra: dict | None = None) -> int:
         body, h = encode(t)
-        h.update({"X-Mode": mode, "X-Step": str(step), "X-Micro": str(micro)})
+        h.update({"X-Mode": mode, "X-Step": str(step), "X-Micro": str(micro), **(extra or {})})
         try:
             r = self.client.post(url, content=body, headers=h)
         except httpx.HTTPError as e:
@@ -86,12 +87,13 @@ class Y1Backend:
         xs, ys = x.chunk(self.micro), y.chunk(self.micro)
         M = len(xs)
         pending = {result_key(k, "train", step, m) for k in ("fwd", "bwd") for m in range(M)}
+        extra = {"X-Lr": repr(lr), "X-Micros": str(M)}  # worker yerel güncelleme (K-054)
         loss, q, sent, done = 0.0, 0, 0, 0
         while done < M:
             got = self.box.take_any(pending, 0 if sent < M else self.timeout)
             if got is None:  # sonuç yok: sıradaki girdiyi ver
                 h = self.stage0.forward(xs[sent], (step, sent))
-                q = max(q, self._send(f"{first}/forward", h, "train", step, sent))
+                q = max(q, self._send(f"{first}/forward", h, "train", step, sent, extra))
                 sent += 1
                 continue
             key, t = got
@@ -101,23 +103,29 @@ class Y1Backend:
                 lm, d = ops.cross_entropy_backward(t, ys[m])
                 w = ys[m].shape[0] / B
                 loss += lm.item() * w
-                q = max(q, self._send(f"{last}/backward", d.mul_(w), "train", step, m))
+                q = max(q, self._send(f"{last}/backward", d.mul_(w), "train", step, m, extra))
             else:
                 self.stage0.backward(t, (step, m))
                 done += 1
-        # bariyer: stage 0'a tüm gradyanlar geldiyse zincirdeki herkes backward'ı bitirdi
-        futs = [self.pool.submit(self.client.post, f"{a}/step", json={"step": step, "lr": lr})
-                for a in self.addr[1:]]
+        # Worker'lar kendi güncellemesini son backward'dan sonra yaptı (K-054); /step turu yok.
+        # Sonraki adımın forward'ı worker'da güncellemeden sonra işlenir (aynı hesap thread'i).
         self.stage0.step(lr)
-        rep = {"step": step, "master_queue_seen": q, "nodes": []}
-        for s, f in enumerate(futs, start=1):
-            r = f.result()
-            if r.status_code != 200:
-                raise Aborted(f"/step başarısız: {self.addr[s]}: {r.status_code} {r.text[:200]}")
-            rep["nodes"].append({"stage": s, "addr": self.addr[s], **r.json()})
-        self.stats.append(rep)
+        self._master_q[step] = q
         self.step_no += 1
         return loss
+
+    @property
+    def stats(self) -> list[dict]:
+        """Adım başı yük raporu (K-050, F6.5): worker'lardan GET /stats ile çekilir."""
+        for s in range(1, self.plan.n):
+            r = self.client.get(f"{self.addr[s]}/stats")
+            r.raise_for_status()
+            for h in r.json():
+                rep = self._reports.setdefault(h["step"], {"step": h["step"], "nodes": []})
+                rep["nodes"].append({"stage": s, "addr": self.addr[s], **h})
+        for st, rep in self._reports.items():
+            rep["master_queue_seen"] = self._master_q.get(st, 0)
+        return [self._reports[k] for k in sorted(self._reports)]
 
     # --- değerlendirme ---------------------------------------------------------
 
@@ -137,7 +145,6 @@ class Y1Backend:
         return merge_y1(parts)
 
     def close(self) -> None:
-        self.pool.shutdown(wait=False)
         self.client.close()
         if self.on_close:
             self.on_close()
