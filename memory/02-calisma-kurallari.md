@@ -52,6 +52,7 @@
    | `worker/compute.py` | `/forward`, `/backward`, `/step` | Ökkeş |
    | `master/registry.py` | `/register`, `/health` | Selin |
    | `master/results.py` | `/result` | Ökkeş |
+   | `master/alerts.py` | `/alert` | Ökkeş |
    Yeni endpoint grubu gerekiyorsa yeni dosya açılır, tabloya eklenir.
 
 ## Claude ile çalışma

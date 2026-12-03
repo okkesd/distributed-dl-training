@@ -31,7 +31,8 @@ backward:  M[emb + L1..La] ◀── W1 ◀── W2 ◀──dlogits── M[lo
 - Her stage sonraki ve önceki stage'in adresini bilir (`/setup` ile verilir).
 - Çıktı doğrudan sonraki stage'e gider. Ana düğüm aradan çekilir.
 - Micro-batch pipeline (GPipe): batch m parçaya bölünür. Stage'ler farklı micro-batch'leri aynı anda işler. Önce tüm forward'lar, sonra tüm backward'lar yapılır. Gradyanlar birikir, adım sonunda güncellenir.
-- Stage'ler arası iletim şekli F6.1'de seçilir (K-027).
+- İletim asenkron zincir (K-049). `/forward`, `/backward` mesajı kuyruğa koyup `202` döner. 202 gelmezse gönderen ana düğüme `POST /alert` yapar.
+- Worker: kuyruk `2×micro`, hesap thread'i, gönderme thread'i (K-050). Yük raporu: `X-Queue`, `/step` yanıtı.
 
 ## Y2 — Katman içi bölme (yıldız)
 
@@ -81,6 +82,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | POST | `/register` | Worker kaydı (adres, `/info` özeti) — F1.7 |
 | GET | `/health` | Worker'lar ana düğümü izler — F9.5 |
 | POST | `/result` | Y1'de son stage çıktısı ve ilk stage gradyanı buraya gelir — F6.1 |
+| POST | `/alert` | Worker hata bildirir (202 gelmedi, kuyruk dolu, hesap hatası). Ana düğüm eğitimi durdurur — K-049 |
 
 ### Router dosya yapısı (K-037)
 
@@ -93,6 +95,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | `worker/part.py` | Endpoint yok. Parça + hesap kilidi: `load_part`, `export_part` (F4 kullanır) |
 | `master/registry.py` | `POST /register`, `GET /health` |
 | `master/results.py` | `POST /result` |
+| `master/alerts.py` | `POST /alert` |
 
 Endpointler ayrı APIRouter dosyalarında tanımlanır ve uygulama
 dosyalarına include_router ile bağlanır.
@@ -115,6 +118,7 @@ Body: ham bayt (`tensor.numpy().tobytes()`), little-endian. Metadata header'lard
 | `X-Dtype` | `float32` | |
 | `X-Compression` | `none` / `blosc2-zstd` | F8 |
 | `X-Compute-Ns` | `1834000` | Yanıtta: worker'ın hesap süresi |
+| `X-Queue` | `3` | Y1 202 yanıtında: kuyruktaki mesaj sayısı (K-050) |
 | `X-Mode` | `train` / `eval` | `eval`: aktivasyon saklanmaz (val loss). Varsayılan `train` |
 
 `(X-Run, X-Step, X-Micro, X-Pair)` bir isteğin kimliğidir. Retry'da çift işlemeyi önler (F9.2).
