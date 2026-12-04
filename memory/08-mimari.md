@@ -69,9 +69,9 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 |-------|-----|-------|-------|-------|
 | GET | `/health` | — | `{status, step}` | F1.6 |
 | GET | `/info` | — | sistem bilgisi JSON | F1.5 |
-| POST | `/setup` | JSON: rol, yöntem, stage/parça, komşu adresleri, thread | `{ok}` | F4.1 |
-| POST | `/weights` | octet-stream (parça) | `{ok}` | F4.2 |
-| GET | `/weights` | — | octet-stream (parça) | F4.3 |
+| POST | `/setup` | JSON: run, method, model, index, plan, momentum, micro, next_url, prev_url, alert_url, threads (K-057, K-058). Sadece kaydeder | `{ok}` | F4.1 |
+| POST | `/weights` | octet-stream, paketli ağırlık + momentum (K-059). `load_part`'ı çağırır; `/setup` yoksa `409` | `{ok}` | F4.2 |
+| GET | `/weights` | — | octet-stream, paketli ağırlık + momentum (K-059) | F4.3 |
 | POST | `/forward` | octet-stream (girdi) | octet-stream (çıktı) veya `202` | F5.1 |
 | POST | `/backward` | octet-stream (çıktı gradyanı) | octet-stream (girdi gradyanı) veya `202` | F5.2 |
 | POST | `/step` | JSON: step, lr | `{ok}` | F5.3. Y1'de kullanılmaz (K-054) |
