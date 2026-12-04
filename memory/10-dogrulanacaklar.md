@@ -32,9 +32,9 @@
 | D-10 | Diğer CPU'lar ana düğüm kadar hızlı | `09` LAN tahmini | Her makinede `ddt-bench model` ve `layer`; gflops → F4.5 profil | |
 | D-11 | 4 thread her makinede en iyi veya yakın (i5'te 8+ thread E-çekirdek yüzünden yavaş) | K-031, `09` gece ölçümü | Her makinede `ddt-bench layer --threads 2,4,8` | |
 | D-12 | B1 adım süreleri (Küçük 2.5, Orta 20, Büyük 90, XL 254 ms) sadece Ökkeş'in makinesinde | `09` | Her makinede B1 300 adım (CPU farkı raporu, K-003) | |
-| D-13 | Micro-batch 64, 256'ya göre örnek başı 1.36-1.64× pahalı | S-027 | Dağıtık Y1 `load.jsonl` stage `compute_ms` | |
+| D-13 | Micro-batch 64, 256'ya göre örnek başı 1.36-1.64× pahalı | S-027 | Dağıtık Y1 `load.jsonl` stage `compute_ms` | y1sim (2026-12-04): 4×64, 4×128'e göre örnek başı 1.43-1.64× pahalı. Dağıtık kalan |
 | D-14 | Y1 stage dengesi FLOP oranıyla tutuyor (K-047 tablosu) | `09` bölme planı | Y1 koşusunda stage başı `compute_ms` | |
-| D-15 | Batch 512 %4-7 hızlı (tek makine) | S-027 | Gece ölçümü + dağıtık Y1/Y2 | |
+| D-15 | Batch 512 %4-7 hızlı (tek makine) | S-027 | Gece ölçümü + dağıtık Y1/Y2 | Gece (2026-12-04): kısmen. Küçük/Orta/Büyük %0-3, XL ~%11. Dağıtık kalan |
 
 ## Y1 (F6, sadece localhost'ta test edildi)
 

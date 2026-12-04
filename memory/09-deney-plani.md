@@ -156,6 +156,37 @@ Katman çifti (H×H kolon + H×H satır, batch 256, 4 thread), ölçülen m ve t
 
 → Tahmini crossover (yıldız): 2.5G'de H≈3500 (en iyi durum) ile H≈8000 (sıralı gönderim) arası. 1G'de H=8192'de bile başa baş. İnternette (tailnet WAN) yok. Ring all-reduce (S-022) eşiği aşağı çeker. Gerçek n, F7 + LAN ile ölçülecek.
 
+## Gece ölçümü b512 (2026-12-04 01:00-03:33, boş makine, `runs/night/20261204-0100-b512`)
+
+Script `scripts/night_b512.sh`, commit 02155b7. Batch 512, 4 thread.
+
+lr taraması (B1, 5000 adım, val): Küçük 0.03 1.397 · 0.06 1.351 · 0.1 1.352. Orta 0.03 1.299 · 0.06 1.165 · 0.1 1.142. Seçilen 0.1 (taramanın üst ucu, daha büyüğü denenmedi).
+
+Tam eğitim (5000 adım, lr 0.1), b256 (lr 0.03) ile:
+
+| Model | B0 val | B1 val | B1 ms/adım b512 | B1 ms/adım b256 | Örnek başı kazanç |
+|-------|--------|--------|----------------|----------------|-------------------|
+| Küçük | 1.3524 | 1.3524 | 5.0 | 2.5 | yok |
+| Orta | 1.1424 | 1.1424 | 39.7 | 20.3 | ~%2 |
+| Büyük | 1.1309 | 1.1335 | 174 | 90 | ~%3 |
+| XL | 1.1597 | 1.1519 | 451 | 254 | ~%11 |
+
+Pass ölçümü (`ddt-bench model --batch 512`, 500 tekrar, ms): Küçük 6.2-6.4, Orta 39, Büyük 160-168, XL 441-442. XL'de 256'nın iki katından ~%10-12 hızlı.
+
+Y1 tek makine (y1sim, 3 düğüm, micro 4, 300 adım, lr 0.1), ms/adım:
+
+| Model | 4×64 (b256) | 4×128 (b512) | Örnek başı | y1sim/B1 (b512) |
+|-------|-------------|--------------|-----------|-----------------|
+| Orta | 35.3 | 49.5 | 0.70× | 1.25 |
+| Büyük | 155.5 | 205.4 | 0.66× | 1.18 |
+| XL | 468.5 | 570.4 | 0.61× | 1.27 |
+
+Sonuçlar:
+- Hız kazancı küçük modellerde yok denecek kadar az, XL'de ~%11. Asıl kazanç Y1'de: micro-batch 128, 64'ten örnek başı %30-39 ucuz; y1sim'in B1'e göre fazlası ~%35'ten %18-27'ye iner.
+- Val loss b512'de çok daha iyi (Orta 1.37 → 1.14) ama karşılaştırma adil değil: aynı adımda 2× veri ve lr 0.03 → 0.1.
+- b512'de Büyük ve XL'de B0 ile B1 val'i küçük farkla ayrıştı (b256'da aynıydı).
+- **y1sim XL b256 lr 0.1'de patladı** (val 96.97, train 353). b256'nın lr'si 0.03, bu koşu geçersiz; ama lr 0.1 Y1 XL'de sınırda olabilir.
+
 ## XL dağıtık süre tahmini (2026-11-28, ölçülmedi — F1.8 ile doğrulanacak)
 
 Varsayım: XL, batch 256, fp32, 4 düğüm (3 worker + ana düğüm), monolit ~0.5 sn/adım. **Güncel: boş makinede monolit ~0.24 sn/adım, tablo buna göre iyimser.** 2.5G LAN'da Y2 yıldız ~0.25-0.4 (başa baş/kötü), ring all-reduce ile ~0.14 (S-022).
