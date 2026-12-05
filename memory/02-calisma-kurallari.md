@@ -50,7 +50,7 @@
    | `worker/health.py` | `/health`, `/info` | Selin |
    | `worker/weights.py` | `/setup`, `/weights` | Rabia - Çağatay |
    | `worker/compute.py` | `/forward`, `/backward`, `/step` | Ökkeş |
-   | `master/registry.py` | `/register`, `/health` | Selin |
+   | `master/registry.py` | `/register`, `/health`, `/workers` | Selin |
    | `master/results.py` | `/result` | Ökkeş |
    | `master/alerts.py` | `/alert` | Ökkeş |
    Yeni endpoint grubu gerekiyorsa yeni dosya açılır, tabloya eklenir.
