@@ -53,6 +53,7 @@
    | `master/registry.py` | `/register`, `/health`, `/workers` | Selin |
    | `master/results.py` | `/result` | Ökkeş |
    | `master/alerts.py` | `/alert` | Ökkeş |
+   | `net/endpoints.py` | `/net/ping`, `/net/sink`, `/net/measure` (worker ve ana düğüm) | Selin |
    Yeni endpoint grubu gerekiyorsa yeni dosya açılır, tabloya eklenir.
 
 ## Claude ile çalışma

@@ -77,6 +77,9 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | POST | `/step` | JSON: step, lr | `{ok}` | F5.3. Y1'de kullanılmaz (K-054) |
 | GET | `/stats` | — | Y1 adım başı yük raporu | K-050, K-054 |
 | GET | `/ping` | — | `{node, role}` | F0.3 (geçici) |
+| GET | `/net/ping` | — | `{ok}` (RTT) | F1.8 |
+| POST | `/net/sink` | octet-stream | `{bytes}` (decode yok) | F1.8 |
+| POST | `/net/measure` | JSON: target, sizes, reps | bu düğümden target'a RTT, boyut başı ms, `latency_ms`, `mb_s` | F1.8 |
 
 ### Ana düğüm
 
@@ -100,6 +103,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | `master/registry.py` | `POST /register`, `GET /health`, `GET /workers` |
 | `master/results.py` | `POST /result` |
 | `master/alerts.py` | `POST /alert` |
+| `net/endpoints.py` | `GET /net/ping`, `POST /net/sink`, `POST /net/measure` (worker ve ana düğüm uygulamasına eklenir) |
 
 Endpointler ayrı APIRouter dosyalarında tanımlanır ve uygulama
 dosyalarına include_router ile bağlanır.
