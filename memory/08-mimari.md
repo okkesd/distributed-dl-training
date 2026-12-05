@@ -132,7 +132,7 @@ Body: ham bayt (`tensor.numpy().tobytes()`), little-endian. Metadata header'lard
 Her düğüm kendi dosyasına yazar: `logs/<run>/<node>.jsonl`
 
 ```json
-{"run":"y1-orta-3n-r1","node":"rabia","role":"worker","step":1250,"micro":3,"event":"fwd_compute","dur_ns":1834000,"bytes":0,"peer":null}
+{"run":"y1-orta-3n-r1","node":"rabia","role":"worker","step":1250,"micro":3,"event":"fwd_compute","dur_ns":1834000,"bytes":0,"peer":null,"t_ns":52318000}
 ```
 
 | event | Anlamı |
@@ -141,10 +141,16 @@ Her düğüm kendi dosyasına yazar: `logs/<run>/<node>.jsonl`
 | `serialize`, `deserialize`, `compress`, `decompress` | Dönüşüm |
 | `send` | İstek gönderildi → yanıt alındı (toplam) |
 | `wait` | Girdi beklenen boş süre (pipeline boşluğu) |
-| `loss`, `checkpoint` | Ana düğüm olayları |
+| `loss`, `val_loss`, `checkpoint` | Ana düğüm olayları. Değer ek alan `value`'da |
+| `info`, `net` | Run başı: worker `/info` (F1.5), ağ ölçümü (F1.8) |
 | `health_fail`, `timeout`, `retry`, `reassign`, `join`, `master_lost` | Resilience |
 
 İletişim süresi ≈ `send` − karşı tarafın `X-Compute-Ns` değeri − (de)serileştirme süresi.
+
+- Kod: `ddt/obs.py` (F2.3). `Logger(run, node, role)`, `log.event(...)`, `with log.timer(event, ...)`. Log yoksa `obs.NULL`. Okuma: `read_jsonl`, `read_run`.
+- `t_ns`: logger açılışından beri süre. Sadece aynı düğümde sıralama için, makineler arası karşılaştırılmaz (K-011).
+- Ek alanlar serbest, şema alanlarını ezemez. Bilinmeyen olay hata verir: yeni olay `obs.EVENTS`'e ve bu tabloya eklenir.
+- Thread-safe, satır tamponlu (çökmede yazılanlar kalır, yarım son satır okumada atlanır).
 
 ## Hata yönetimi (özet, F9)
 
