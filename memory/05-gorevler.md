@@ -117,14 +117,14 @@
 | F10.2 | Doğruluk deneyleri: tüm model × yöntem kombinasyonları | Yapılacak | Ekip | F6.4, F7.4 | 7 | Koordinasyon: Ökkeş |
 | F10.3 | Süre deneyleri: Küçük, Orta, Büyük, XL × B1, Y1, Y2 × düğüm sayısı (`09` matrisi) | Yapılacak | Ekip | F10.1, F10.2 | 7, 8 | Koordinasyon: Ökkeş |
 | F10.4 | Tekrarlar (vakit kalırsa 3) | Yapılacak | Ekip | F10.3 | 8 | K-016. Koordinasyon: Ökkeş |
-| F10.5 | Analiz: logları birleştir; adım süresi, hesap/iletişim/serileştirme/bekleme dağılımı, aktarılan bayt | Devam | Selin | F2.3 | 7 | `uv run ddt-analyze runs/<deney>` (`src/ddt/analysis.py`) → `analysis/{runs,summary,breakdown}.csv`, `report.md`. Tekrar ortalaması ± std, B1'e göre hız, B0'a göre val farkı, Y1 yük raporu. Süre dağılımı, aktarılan bayt, adım p50/p95 JSONL loglardan (`<koşu>/logs/` veya `logs/<koşu>/`); log yoksa boş kalır. train.py adım başı süre yazmıyor: p50/p95 sadece logdan |
+| F10.5 | Analiz: logları birleştir; adım süresi, hesap/iletişim/serileştirme/bekleme dağılımı, aktarılan bayt | İncelemede | Selin | F2.3 | 7 | PR #16. `uv run ddt-analyze runs/<deney>` (`src/ddt/analysis.py`) → `analysis/{runs,summary,breakdown}.csv`, `report.md`. Tekrar ortalaması ± std, B1'e göre hız, B0'a göre val farkı, Y1 yük raporu. Süre dağılımı, aktarılan bayt, adım p50/p95 JSONL loglardan (`<koşu>/logs/` veya `logs/<koşu>/`); log yoksa boş kalır. train.py adım başı süre yazmıyor: p50/p95 sadece logdan |
 | F10.6 | Crossover mikro benchmark (K-045): matris boyutu taraması, her boyutta 1 forward+backward pass, 1000 tekrar ortalaması. m4 (lokal 4 thread), m16 (lokal 16 thread, ideal), n (4 düğüm × 4 thread, Y1 ve Y2). n > m olduğu boyutu bul | Devam | Ökkeş | F5, F7.2 | — | Lokal m: `uv run ddt-bench layer\|model` (`src/ddt/bench.py`). Gece ölçümü yapıldı (2026-11-29), lokal m tamam, sonuç `09`. Kalan: dağıtık n. Sonuç F11.3'e |
 
 ## F11 — Rapor (M5)
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F11.1 | Grafikler: yöntem başına toplam süre, süre dağılımı (stacked), model boyutu vs süre, loss eğrileri | Devam | Selin | F10.5 | 7 | `src/ddt/plots.py`, `ddt-analyze` üretir: `time_by_model`, `breakdown`, `size_vs_time`, `loss_curves`, `nodes_effect` (PNG). Yöntem rengi/işaretçisi sabit, palet renk körlüğü kontrolünden geçti. matplotlib eklendi |
+| F11.1 | Grafikler: yöntem başına toplam süre, süre dağılımı (stacked), model boyutu vs süre, loss eğrileri | İncelemede | Selin | F10.5 | 7 | PR #16. `src/ddt/plots.py`, `ddt-analyze` üretir: `time_by_model`, `breakdown`, `size_vs_time`, `loss_curves`, `nodes_effect` (PNG). Yöntem rengi/işaretçisi sabit, palet renk körlüğü kontrolünden geçti. matplotlib eklendi |
 | F11.2 | Rapor: yöntem, mimari, deney düzeni, sonuçlar, darboğazlar, sınırlamalar (CPU farkları, ağ) | Yapılacak | Herkes | F11.1 | 7 | |
 | F11.3 | Crossover analizi: ağ maliyeti hangi model boyutunda hesabın altına iniyor | Yapılacak | Ökkeş | F10.3, F10.6 | 8 | Hedef 4 |
 | F11.4 | Sunum | Yapılacak | Herkes | F11.2 | — | K-033. Detaylar sona doğru |
