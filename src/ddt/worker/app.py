@@ -10,6 +10,7 @@ K-028: hesap endpointleri `def` (async değil) yazılır, hesap kilidi kullanıl
 """
 from fastapi import FastAPI
 
+from ddt.net.endpoints import router as net_router
 from ddt.worker.compute import router as compute_router
 from ddt.worker.health import router as health_router
 from ddt.worker.health import start_register
@@ -27,6 +28,7 @@ def create_app(name: str, master: str | None = None, url: str | None = None) -> 
 
     app.include_router(ping_router)
     app.include_router(health_router)
+    app.include_router(net_router)
     app.include_router(compute_router)
 
     if master and url:
