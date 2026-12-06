@@ -67,8 +67,8 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 
 | Metot | Yol | Girdi | Çıktı | Görev |
 |-------|-----|-------|-------|-------|
-| GET | `/health` | — | `{status, step}` | F1.6 |
-| GET | `/info` | — | sistem bilgisi JSON | F1.5 |
+| GET | `/health` | — | `{status, node, role, step, part, busy, queue}`. `step`: `app.state.last_step` (hesap kodu yazarsa) | F1.6 |
+| GET | `/info` | — | sistem bilgisi JSON: `ddt-lan` alanları (cpu, cores, ram_gib, os, python, torch, git, ip, nic) + threads, interop_threads, tailnet_ip, hostname | F1.5 |
 | POST | `/setup` | JSON: run, method, model, index, plan, momentum, micro, next_url, prev_url, alert_url, threads (K-057, K-058). Sadece kaydeder | `{ok}` | F4.1 |
 | POST | `/weights` | octet-stream, paketli ağırlık + momentum (K-059). `load_part`'ı çağırır; `/setup` yoksa `409` | `{ok}` | F4.2 |
 | GET | `/weights` | — | octet-stream, paketli ağırlık + momentum (K-059) | F4.3 |
@@ -82,8 +82,9 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 
 | Metot | Yol | Görev |
 |-------|-----|-------|
-| POST | `/register` | Worker kaydı (adres, `/info` özeti) — F1.7 |
-| GET | `/health` | Worker'lar ana düğümü izler — F9.5 |
+| POST | `/register` | Worker kaydı `{name, url, info}`. Aynı isim tekrar gelirse güncellenir (yeniden katılma) — F1.7 |
+| GET | `/health` | `{status, node, role, step, workers}`. Worker'lar ana düğümü izler — F9.5 |
+| GET | `/workers` | Kayıtlı worker'lar, canlı mı, son health — F1.7 (hata ayıklama) |
 | POST | `/result` | Y1'de son stage çıktısı ve ilk stage gradyanı buraya gelir — F6.1 |
 | POST | `/alert` | Worker hata bildirir (202 gelmedi, kuyruk dolu, hesap hatası). Ana düğüm eğitimi durdurur — K-049 |
 
@@ -96,7 +97,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | `worker/weights.py` | `POST /setup`, `POST /weights`, `GET /weights` |
 | `worker/compute.py` | `POST /forward`, `POST /backward`, `POST /step`, `GET /stats` |
 | `worker/part.py` | Endpoint yok. Parça + hesap kilidi: `load_part`, `export_part` (F4 kullanır) |
-| `master/registry.py` | `POST /register`, `GET /health` |
+| `master/registry.py` | `POST /register`, `GET /health`, `GET /workers` |
 | `master/results.py` | `POST /result` |
 | `master/alerts.py` | `POST /alert` |
 
