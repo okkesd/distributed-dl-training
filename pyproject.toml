@@ -19,6 +19,7 @@ ddt-data = "ddt.data:main"
 ddt-train = "ddt.train:main"
 ddt-bench = "ddt.bench:main"
 ddt-lan = "ddt.lan:main"
+ddt-exp = "ddt.experiments:main"
 
 [build-system]
 requires = ["hatchling"]

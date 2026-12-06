@@ -1,0 +1,31 @@
+# 09 "Deney matrisi": 26 koşu (B1 4 + Y1 10 + Y2 12), tekrar hariç.
+# uv run ddt-exp experiments/matrix.toml --dry-run
+name = "matrix"
+steps = 1000       # K-038, S-020: kesinleşince güncellenir
+repeats = 1        # K-016: vakit kalırsa 3
+workers = "local"  # y1: F4 gelince worker adresleri
+
+[[grid]]
+method = ["b1"]
+model = ["kucuk", "orta", "buyuk", "xl"]
+
+[[grid]]
+method = ["y1"]
+model = ["kucuk"]
+nodes = [2]
+
+[[grid]]
+method = ["y1"]
+model = ["orta", "buyuk", "xl"]
+nodes = [2, 3, 4]
+
+[[grid]]
+method = ["y2"]
+model = ["kucuk", "orta", "buyuk", "xl"]
+nodes = [2, 3, 4]
+
+# Run başı ölçümler: düğümler açıkken yorumu kaldır (ilki ana düğüm, 08 LAN IP planı)
+# [pre]
+# nodes = { okkes = "http://10.10.0.1:8000", rabia = "http://10.10.0.2:8000", cagatay = "http://10.10.0.3:8000", selin = "http://10.10.0.4:8000" }
+# info = true
+# net = "once"
