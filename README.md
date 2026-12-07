@@ -90,6 +90,15 @@ uv run ddt-analyze runs/matrix     # → runs/matrix/analysis/{runs,summary,brea
 ```
 
 Süre dağılımı JSONL loglardan gelir (`logs/<koşu>/*.jsonl`, `--logs` ile değişir); log yoksa o kısım boş kalır.
+## Deneyler (F10.1)
+
+```bash
+uv run ddt-exp experiments/matrix.toml --dry-run   # koşu listesi (09 matrisi, 26 koşu)
+uv run ddt-exp experiments/matrix.toml             # çalıştır → runs/matrix/<koşu>/
+uv run ddt-exp experiments/matrix.toml --only 'y1-orta' --steps 200
+```
+
+Biten koşular atlanır (`--force` ile tekrar). Durum: `runs/<deney>/manifest.jsonl`. Config formatı `src/ddt/experiments.py` başında.
 
 ## Kod yapısı
 
