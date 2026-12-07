@@ -47,13 +47,16 @@ uv run pytest -q
 ### 4. Worker'ı çalıştır
 
 ```bash
-uv run ddt --role worker --host <tailnet-ip> --port 8000
+uv run ddt --role worker --host <tailnet-ip> --port 8000 --master http://<ana-düğüm-ip>:8000
 ```
+
+`--master` verilirse worker açılışta ana düğüme kaydolur (`POST /register`); ana düğüm henüz açık değilse 2 sn'de bir tekrar dener. Ana düğümün worker'a ulaşacağı adres `--advertise` ile değiştirilebilir.
 
 Başka bir bilgisayardan test:
 
 ```bash
-curl http://<tailnet-ip>:8000/ping
+curl http://<tailnet-ip>:8000/health
+curl http://<tailnet-ip>:8000/info
 ```
 
 Windows'ta güvenlik duvarı izin sorarsa, Python için izin ver (en az özel ağlar).
