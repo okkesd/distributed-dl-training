@@ -83,6 +83,13 @@ Switch'te router yok, yani DHCP yok: herkes kablolu arayüzüne elle IP verir. �
 
 Herkes katılınca testler otomatik koşar (~2 dk): sürüm/commit kontrolü, port 8000 erişimi ve RTT, ham TCP (tek yön, çift yön, yıldız), HTTP sabit yük ve verim. Rapor ana düğümde `runs/lan/<zaman>/report.md`, özeti herkesin ekranına düşer. Port 8000-8001 açık olmalı.
 
+## Analiz ve grafikler (F10.5, F11.1)
+
+```bash
+uv run ddt-analyze runs/matrix     # → runs/matrix/analysis/{runs,summary,breakdown}.csv, report.md, *.png
+```
+
+Süre dağılımı JSONL loglardan gelir (`logs/<koşu>/*.jsonl`, `--logs` ile değişir); log yoksa o kısım boş kalır.
 ## Deneyler (F10.1)
 
 ```bash
