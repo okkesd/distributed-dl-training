@@ -83,6 +83,16 @@ Switch'te router yok, yani DHCP yok: herkes kablolu arayüzüne elle IP verir. �
 
 Herkes katılınca testler otomatik koşar (~2 dk): sürüm/commit kontrolü, port 8000 erişimi ve RTT, ham TCP (tek yön, çift yön, yıldız), HTTP sabit yük ve verim. Rapor ana düğümde `runs/lan/<zaman>/report.md`, özeti herkesin ekranına düşer. Port 8000-8001 açık olmalı.
 
+## Deneyler (F10.1)
+
+```bash
+uv run ddt-exp experiments/matrix.toml --dry-run   # koşu listesi (09 matrisi, 26 koşu)
+uv run ddt-exp experiments/matrix.toml             # çalıştır → runs/matrix/<koşu>/
+uv run ddt-exp experiments/matrix.toml --only 'y1-orta' --steps 200
+```
+
+Biten koşular atlanır (`--force` ile tekrar). Durum: `runs/<deney>/manifest.jsonl`. Config formatı `src/ddt/experiments.py` başında.
+
 ## Kod yapısı
 
 ```
