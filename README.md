@@ -86,6 +86,17 @@ Switch'te router yok, yani DHCP yok: herkes kablolu arayüzüne elle IP verir. �
 
 Herkes katılınca testler otomatik koşar (~2 dk): sürüm/commit kontrolü, port 8000 erişimi ve RTT, ham TCP (tek yön, çift yön, yıldız), HTTP sabit yük ve verim. Rapor ana düğümde `runs/lan/<zaman>/report.md`, özeti herkesin ekranına düşer. Port 8000-8001 açık olmalı.
 
+## Ağ ölçümü (F1.8)
+
+Her düğümde worker açıkken, herhangi bir makineden (ilk düğüm ana düğüm):
+
+```bash
+uv run ddt-net --nodes okkes=http://10.10.0.1:8000 rabia=http://10.10.0.2:8000 \
+               cagatay=http://10.10.0.3:8000 selin=http://10.10.0.4:8000 --out runs/net/lan.json
+```
+
+Tüm sıralı çiftler sırayla ölçülür (`--pairs star`: sadece ana düğüm ↔ worker). Çıktı: RTT, sabit gecikme, MB/s tablosu. `--full` 16 MB'ı ekler, `--run <ad>` sonucu `logs/<ad>/net.jsonl`'e yazar.
+
 ## Kod yapısı
 
 ```
