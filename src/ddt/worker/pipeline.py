@@ -20,6 +20,7 @@ import threading
 import time
 
 import httpx
+from ddt.net.client import HTTPClient
 import torch
 
 from ddt.net.serialize import encode
@@ -41,7 +42,7 @@ class Pipeline:
         self._reset_stats()
         self.history: list[dict] = []  # adım başı yük raporu (K-050, K-054)
         self._bwd_done: dict[int, int] = defaultdict(int)
-        self.client = httpx.Client(timeout=SEND_TIMEOUT_S)
+        self.client = HTTPClient(timeout=SEND_TIMEOUT_S)
         self._stop = threading.Event()
         self._threads = [threading.Thread(target=f, daemon=True, name=f"{name}-{f.__name__}")
                          for f in (self._compute_loop, self._send_loop)]

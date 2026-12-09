@@ -17,6 +17,7 @@ import socket
 from collections.abc import Callable
 
 import httpx
+from ddt.net.client import HTTPClient
 import torch
 
 from ddt.master.results import Aborted, ResultBox, result_key
@@ -53,7 +54,7 @@ class Y1Backend:
             nxt = f"{self.addr[s + 1]}/forward" if s < n - 1 else f"{master_url}/result"
             prv = f"{self.addr[s - 1]}/backward" if s > 1 else f"{master_url}/result"
             setup(s, self.addr[s], parts[s], nxt, prv, f"{master_url}/alert")
-        self.client = httpx.Client(timeout=timeout)
+        self.client = HTTPClient(timeout=timeout)
         self.step_no = 0
         self.eval_no = 0
         self._reports: dict[int, dict] = {}  # adım başı yük raporu (K-050, F6.5)
