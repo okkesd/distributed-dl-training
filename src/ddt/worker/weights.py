@@ -57,6 +57,7 @@ def _expected_shapes(cfg, plan, index):
             shapes[f"b{k}"] = (o,)
 
     else:
+        shapes["emb"] = (cfg.vocab_size, cfg.n_embd)
         for j, (a, b) in enumerate(plan.pairs):
             start, end = plan.bounds[j][index]
             width = end - start
@@ -183,10 +184,13 @@ def weights(request: Request, body: bytes = Depends(raw_body)) -> dict:
 
     try:
         params, opt_state = decode_params(body, request.headers)
-        _check_params(params, shapes)
+        if req.method == "y2" and "emb" not in params:
+            _check_params(params, {k: v for k, v in shapes.items() if k != "emb"})
+        else:
+            _check_params(params, shapes)
 
         for name, tensor in opt_state.items():
-            if name not in shapes:
+            if name not in shapes or (req.method == "y2" and name == "emb"):
                 raise ValueError(f"bilinmeyen momentum: {name}")
 
             if tuple(tensor.shape) != shapes[name]:
@@ -216,3 +220,28 @@ def weights(request: Request, body: bytes = Depends(raw_body)) -> dict:
     )
 
     return {"ok": True}
+
+
+@router.get("/weights")
+def get_weights(request: Request):
+    from fastapi.responses import Response
+    from ddt.net.serialize import encode_params
+    from ddt.worker.part import export_part
+
+    app = request.app
+
+    if app.state.part is None:
+        raise HTTPException(409, "model parçası yüklenmedi")
+
+    try:
+        params, opt_state = export_part(app)
+        body, headers = encode_params(params, opt_state)
+
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+    return Response(
+        content=body,
+        headers=headers,
+        media_type="application/octet-stream",
+    )
