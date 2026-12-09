@@ -85,10 +85,10 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. İlk çiftte embedding çıktısı değil token gider, embedding worker'da (K-056) |
-| F7.2 | Küçük MLP uçtan uca eğitim | Yapılacak | Rabia - Çağatay | F7.1 | — | |
+| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Devam | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. İlk çiftte embedding çıktısı değil token gider, embedding worker'da (K-056) |
+| F7.2 | Küçük MLP uçtan uca eğitim | Devam | Rabia - Çağatay | F7.1 | — | |
 | F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Yapılacak | Ökkeş - Rabia - Çağatay | F7.2 | — | S-002, S-003 |
-| F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |
+| F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Devam | Rabia - Çağatay | F7.2 | 7 | |
 
 ## F8 — Sıkıştırma (M2)
 
