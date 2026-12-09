@@ -50,7 +50,7 @@ class TrainConfig:
     def run_name(self) -> str:
         if self.name:
             return self.name
-        nodes = f"-n{self.nodes}" if self.method.endswith("sim") or self.method == "y1" else ""
+        nodes = f"-n{self.nodes}" if self.method.endswith("sim") or self.method in ("y1", "y2") else ""
         if self.method == "y2sim" and self.topology != "star":
             nodes += f"-{self.topology}"
         return f"{self.method}{nodes}-{self.model}-s{self.steps}-lr{self.lr:g}"
@@ -82,7 +82,49 @@ def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params):
 
         cluster = LocalCluster(tc.nodes)
         return cluster.backend(mcfg, params, tc.momentum, tc.micro)
-    raise ValueError(f"bilinmeyen yöntem: {tc.method} (Y2: F7)")
+    if tc.method == "y2":
+        from ddt.master.y2 import Y2Backend
+
+        if tc.topology != "star":
+            raise ValueError(
+                "Y2 ağ backend'i şimdilik yalnızca yıldız topolojisini destekler"
+            )
+
+        if tc.workers == "local":
+            from ddt.master.y1 import LocalCluster
+
+            cluster = LocalCluster(tc.nodes)
+
+            return Y2Backend(
+                mcfg,
+                params,
+                tc.momentum,
+                cluster.workers,
+                tc.run_name,
+                tc.threads,
+                cluster.fetch,
+                cluster.close,
+            )
+
+        workers = [
+            w.strip()
+            for w in tc.workers.split(",")
+            if w.strip()
+        ]
+
+        if len(workers) != tc.nodes - 1:
+            raise ValueError("worker sayısı nodes - 1 olmalı")
+
+        return Y2Backend(
+            mcfg,
+            params,
+            tc.momentum,
+            workers,
+            tc.run_name,
+            tc.threads,
+        )
+
+    raise ValueError(f"bilinmeyen yöntem: {tc.method}")
 
 
 def load_summary(stats: list[dict]) -> dict:

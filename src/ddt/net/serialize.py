@@ -12,9 +12,9 @@ import sys
 
 import torch
 
-_DTYPES = {"float32": torch.float32, "int64": torch.int64}
+_DTYPES = {"float32": torch.float32, "int64": torch.int64, "uint8": torch.uint8}
 _NAMES = {v: k for k, v in _DTYPES.items()}
-_SIZES = {"float32": 4, "int64": 8}
+_SIZES = {"float32": 4, "int64": 8, "uint8": 1}
 
 assert sys.byteorder == "little"
 
