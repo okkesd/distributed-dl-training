@@ -79,7 +79,8 @@ uv run ddt-train --method y2 --nodes 2 --workers http://10.10.0.2:8000 \
 ```
 
 `--checkpoint-every` verilen aralıkta ve son adımda koşu dizinine
-`checkpoint.pt` kaydeder. Devam etmek için aynı eğitim ayarlarıyla komutu
+`checkpoint.pt` kaydeder. Aralık koşu bazında seçilir. Ekip varsayılanı
+S-015'te açık. Devam etmek için aynı eğitim ayarlarıyla komutu
 yeniden çalıştır ve `--resume runs/<koşu>/checkpoint.pt` ekle. `--steps`,
 öğrenme oranı takvimi için ilk koşudaki toplam adım sayısı olarak kalır.
 Devam koşusunun raporlarını ayrı tutmak için `--name` kullanabilirsin.

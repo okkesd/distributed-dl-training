@@ -55,7 +55,7 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Devam | Rabia | F1.1, F3.1, F3.2 | 5 | Parçayı `worker/part.py` `load_part` ile kurar. F5 gerçek koşusu bunu bekliyor. Sözleşme K-057, K-058 |
+| F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Devam | Rabia | F1.1, F3.1, F3.2 | 5 | Ayarı kaydeder. Parçayı `POST /weights` kurar. Sözleşme K-057, K-058 |
 | F4.2 | `POST /weights`: ana düğüm başlangıç ağırlıklarını (veya checkpoint'i) worker'a yükler | Devam | Rabia | F1.2, F4.1 | 5 | `load_part(..., params, opt_state)` çağırır, tensörler `net/serialize.py` ile. F5/F6 gerçek koşusu bunu bekliyor. Format K-059 (`encode_params`/`decode_params`) |
 | F4.3 | `GET /weights`: ana düğüm worker'dan güncel parçayı çeker | Devam | Çağatay | F4.2 | 5 | Checkpoint için. `export_part` kullanır (ağırlık + momentum, F5.5). Format K-059 |
 | F4.4 | Ana düğümde checkpoint: tüm parçaları birleştirip `step` ile diske kaydet; checkpoint'ten yükleme | Devam | Çağatay | F4.3 | 5 | Sıklık S-002, S-015 |
