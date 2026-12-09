@@ -22,9 +22,9 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F1.1 | FastAPI worker server iskeleti; endpoint listesinin kesinleştirilip `08`'e yazılması | Devam | Rabia - Çağatay | F0.3 | 0 | Taslak liste `08`'de |
+| F1.1 | FastAPI worker server iskeleti; endpoint listesinin kesinleştirilip `08`'e yazılması | Bitti | Rabia - Çağatay | F0.3 | 0 | Worker iskeleti PR #4, endpoint ve router yapısı PR #5 ile main'e alındı. |
 | F1.2 | Tensör serileştirme: `encode(tensor) -> (bytes, headers)`, `decode(bytes, headers) -> tensor`. `application/octet-stream`, ham fp32. Birim test (shape, dtype, değer) | Devam | Rabia | F0.3 | — | Header'lar `08`'de. Taslak `net/serialize.py`'de (Ökkeş, F5 için, 2026-12-03). İçi geliştirilebilir, **imza sabit**: F5 kullanıyor |
-| F1.3 | FastAPI'yi tailnet IP'sine bağlama; iki bilgisayar arası ilk istek-yanıt | Devam | Rabia - Çağatay | F0.5, F1.1 | 1 | |
+| F1.3 | FastAPI'yi tailnet IP'sine bağlama; iki bilgisayar arası ilk istek-yanıt | Bitti | Rabia - Çağatay | F0.5, F1.1 | 1 | İki fiziksel cihazla tailnet bağlantısı doğrulandı (7515f14, PR #4). |
 | F1.4 | Ortak HTTP client: `httpx` kalıcı bağlantı (keep-alive), timeout parametresi, istek başı süre ölçümü | Devam | Çağatay | F1.2 | — | |
 | F1.5 | `GET /info`: CPU modeli, çekirdek, RAM, thread ayarı, OS, Python/torch sürümü, tailnet IP. Ana düğüm tüm worker'lardan toplayıp run loguna yazar | Yapılacak | Selin | F1.1, F1.3 | 2 | |
 | F1.6 | `GET /health` + ana düğümde periyodik health check (aralık S-010) | Yapılacak | Selin | F1.1, F1.3 | 2 | |
