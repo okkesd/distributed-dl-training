@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from ddt.model.config import MODELS
 from ddt.model.split import Y1Plan, Y2Plan
 from ddt.net.serialize import decode_params
+from ddt.net.worker_setup import setup_digest
 from ddt.worker.compute import raw_body
 from ddt.worker.part import load_part
 
@@ -181,6 +182,11 @@ def weights(request: Request, body: bytes = Depends(raw_body)) -> dict:
         raise HTTPException(409, "önce /setup çağrılmalı")
 
     req, cfg, plan, shapes = saved
+    expected = request.headers.get("If-Match")
+    if expected is not None:
+        current = setup_digest(req.model_dump(exclude_unset=True))
+        if expected != f'"{current}"':
+            raise HTTPException(412, "worker kurulumu eşleşmiyor")
 
     try:
         params, opt_state = decode_params(body, request.headers)

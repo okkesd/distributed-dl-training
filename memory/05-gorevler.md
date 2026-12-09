@@ -58,7 +58,7 @@
 | F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Devam | Rabia | F1.1, F3.1, F3.2 | 5 | Ayarı kaydeder. Parçayı `POST /weights` kurar. Sözleşme K-057, K-058 |
 | F4.2 | `POST /weights`: ana düğüm başlangıç ağırlıklarını (veya checkpoint'i) worker'a yükler | Devam | Rabia | F1.2, F4.1 | 5 | `load_part(..., params, opt_state)` çağırır, tensörler `net/serialize.py` ile. F5/F6 gerçek koşusu bunu bekliyor. Format K-059 (`encode_params`/`decode_params`) |
 | F4.3 | `GET /weights`: ana düğüm worker'dan güncel parçayı çeker | Devam | Çağatay | F4.2 | 5 | Checkpoint için. `export_part` kullanır (ağırlık + momentum, F5.5). Format K-059 |
-| F4.4 | Ana düğümde checkpoint: tüm parçaları birleştirip `step` ile diske kaydet; checkpoint'ten yükleme | Devam | Çağatay | F4.3 | 5 | Sıklık S-002, S-015 |
+| F4.4 | Ana düğümde checkpoint: tüm parçaları birleştirip `step` ile diske kaydet; checkpoint'ten yükleme | Devam | Çağatay | F4.3 | 5 | Y1/Y2 devamı ve aynı kurulumun yeniden kullanımı test edildi (K-057). Koşu aralığı `--checkpoint-every` ile seçilir. Ekip varsayılanı S-015. |
 | F4.5 | Düğüm profili: worker `/setup`'ta kısa matmul benchmark'ı (gflops), ağ hızı F1.8'den (MB/s). Ana düğüm profillerle `plan_y1`/`plan_y2` çağırır, `order`'a göre stage/parça atar | Yapılacak | — | F4.1, F1.8 | — | S-026. Kod tarafı F3'te hazır (opsiyonel parametre) |
 
 ## F5 — Worker hesap altyapısı (M1)
@@ -103,7 +103,7 @@
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
 | F9.1 | Timeout ve retry politikası: yanıt gelmezse kaç kez, ne kadar beklenir | Yapılacak | Çağatay | F6.2, F7.2 | 9 | S-010 |
-| F9.2 | İdempotency: her istekte `X-Step`, `X-Micro`, `X-Run`. Aynı istek iki kez gelirse tekrar hesaplanmaz/uygulanmaz | Yapılacak | Çağatay | F9.1 | 9 | Retry'da çift güncellemeyi önler |
+| F9.2 | İdempotency: her istekte `X-Step`, `X-Micro`, `X-Run`. Aynı istek iki kez gelirse tekrar hesaplanmaz/uygulanmaz | Devam | Çağatay | F9.1 | 9 | Worker aynı kimlikli hesap isteklerinde yanıtı yeniden kullanır. Eşzamanlı tekrar, eski adım ve Y1/Y2 B0 sonuçları test edildi. Retry politikası F9.1. |
 | F9.3 | Worker kopması: ana düğüm fark eder (health/timeout), eğitimi durdurur, parçayı başka worker'a son checkpoint'ten yükler (reassign), o step'ten devam eder | Yapılacak | Selin | F9.1, F4.4, F1.7 | 9 | |
 | F9.4 | Join: yeni worker `/register` ile katılır, yedek listesine alınır. Bir worker koparsa onun yerine geçer | Yapılacak | Selin | F9.3 | 9 | K-034. Yeniden bölme yok |
 | F9.5 | Ana düğüm çökmesi: worker'lar ana düğümü kaybedince işi durdurur ve bekler. Ana düğüm açılınca checkpoint'ten devam eder | Yapılacak | Selin | F4.4 | 9 | K-014 |

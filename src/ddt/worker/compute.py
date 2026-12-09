@@ -60,7 +60,7 @@ def _enqueue(request: Request, kind: str, t) -> Response | None:
     pipe = request.app.state.pipe
     if pipe is None:
         return None
-    meta = {k: request.headers[k] for k in ("X-Step", "X-Micro", "X-Mode", "X-Lr", "X-Micros") if k in request.headers}
+    meta = {k: request.headers[k] for k in ("X-Run", "X-Step", "X-Micro", "X-Mode", "X-Lr", "X-Micros") if k in request.headers}
     try:
         n = pipe.submit(kind, t, meta)
     except queue.Full:
@@ -79,6 +79,10 @@ def _reply(out, ns: int) -> Response:
 
 @router.post("/forward")
 def forward(request: Request, body: bytes = Depends(raw_body)) -> Response:
+    return request.app.state.replay.call(request, lambda: _forward(request, body))
+
+
+def _forward(request: Request, body: bytes) -> Response:
     h = request.headers
     x, key = decode(body, h), _key(h)
     if (r := _enqueue(request, "fwd", x)) is not None:
@@ -105,6 +109,10 @@ def forward(request: Request, body: bytes = Depends(raw_body)) -> Response:
 
 @router.post("/backward")
 def backward(request: Request, body: bytes = Depends(raw_body)) -> Response:
+    return request.app.state.replay.call(request, lambda: _backward(request, body))
+
+
+def _backward(request: Request, body: bytes) -> Response:
     h = request.headers
     d, key = decode(body, h), _key(h)
     if (r := _enqueue(request, "bwd", d)) is not None:
@@ -142,6 +150,17 @@ class StepIn(BaseModel):
 
 @router.post("/step")
 def step(request: Request, req: StepIn) -> dict:
+    if "X-Step" in request.headers:
+        try:
+            step_id = int(request.headers["X-Step"])
+        except ValueError as exc:
+            raise HTTPException(422, "geçersiz istek adımı") from exc
+        if step_id != req.step:
+            raise HTTPException(422, "başlık ile gövde adımı eşleşmiyor")
+    return request.app.state.replay.call(request, lambda: _step(request, req))
+
+
+def _step(request: Request, req: StepIn) -> dict:
     pipe = request.app.state.pipe
     if pipe is not None and not pipe.wait_idle(5.0):
         raise HTTPException(409, "kuyrukta iş varken /step")

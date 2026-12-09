@@ -26,7 +26,8 @@ from ddt.model import ops
 from ddt.model.config import MLPConfig
 from ddt.model.params import Params
 from ddt.model.split import NodeProfile, Y1Plan, Y1Stage, merge_y1, plan_y1, split_y1
-from ddt.net.serialize import decode_params, encode, encode_params
+from ddt.net.serialize import decode_params, encode
+from ddt.net.worker_setup import load_worker_weights
 
 # S-010 kararına kadar geçici
 RESULT_TIMEOUT_S = 30.0
@@ -40,7 +41,8 @@ class Y1Backend:
     def __init__(self, cfg: MLPConfig, params: Params, momentum: float, workers: list[str],
                  master_url: str, box: ResultBox, setup: SetupFn, fetch: FetchFn | None = None,
                  micro: int = 4, profiles: list[NodeProfile] | None = None,
-                 timeout: float = RESULT_TIMEOUT_S):
+                 timeout: float = RESULT_TIMEOUT_S, run: str = "y1"):
+        self.run = run
         self.name = "y1"
         self.cfg, self.micro, self.box, self.timeout, self.fetch = cfg, micro, box, timeout, fetch
         self.plan: Y1Plan = plan_y1(cfg, len(workers) + 1, profiles)
@@ -68,17 +70,18 @@ class Y1Backend:
         plan = plan_y1(cfg, len(workers) + 1)
         with HTTPClient(timeout=RESULT_TIMEOUT_S) as client:
             def setup(index, url, part, nxt, prv, alert):
-                client.post(url + "/setup", json={
+                settings = {
                     "run": run, "method": "y1", "model": cfg.name,
                     "index": index, "plan": asdict(plan), "momentum": momentum,
                     "micro": micro, "threads": threads, "next_url": nxt,
                     "prev_url": prv, "alert_url": alert,
-                }).raise_for_status()
+                }
                 state = checkpoint["part_momentum"][index] if checkpoint else None
-                body, headers = encode_params(part, state)
-                client.post(url + "/weights", content=body, headers=headers).raise_for_status()
+                load_worker_weights(client, url, settings, part, state,
+                                    resume=checkpoint is not None)
 
-            backend = cls(cfg, params, momentum, workers, master_url, box, setup, micro=micro)
+            backend = cls(cfg, params, momentum, workers, master_url, box, setup,
+                          micro=micro, run=run)
 
         if checkpoint:
             backend.stage0.opt.load_state(checkpoint["part_momentum"][0])
@@ -90,7 +93,8 @@ class Y1Backend:
     def _send(self, url: str, t: torch.Tensor, mode: str, step: int, micro: int,
               extra: dict | None = None) -> int:
         body, h = encode(t)
-        h.update({"X-Mode": mode, "X-Step": str(step), "X-Micro": str(micro), **(extra or {})})
+        h.update({"X-Run": self.run, "X-Mode": mode, "X-Step": str(step),
+                  "X-Micro": str(micro), **(extra or {})})
         try:
             r = self.client.post(url, content=body, headers=h)
         except httpx.HTTPError as e:

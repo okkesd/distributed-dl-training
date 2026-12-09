@@ -122,7 +122,7 @@ class Pipeline:
             try:
                 url = self.next_url if kind == "fwd" else self.prev_url
                 body, h = encode(out)
-                h.update({k: v for k, v in meta.items() if k in ("X-Step", "X-Micro", "X-Mode", "X-Lr", "X-Micros")})
+                h.update({k: v for k, v in meta.items() if k in ("X-Run", "X-Step", "X-Micro", "X-Mode", "X-Lr", "X-Micros")})
                 h["X-Kind"] = kind
                 h["X-Node"] = self.name
                 err = None

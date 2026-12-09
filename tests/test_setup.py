@@ -187,3 +187,42 @@ def test_forward_after_http_setup(method):
     torch.testing.assert_close(
         decode(r.content, r.headers), expected
     )
+
+
+@pytest.mark.parametrize("method", ["y1", "y2"])
+@pytest.mark.parametrize("same_setup", [True, False])
+def test_checkpoint_reuses_matching_setup(method, same_setup, monkeypatch):
+    from ddt.net.worker_setup import load_worker_weights
+
+    app = create_app("test-worker")
+    client = TestClient(app)
+    req, params = make_setup(method)
+    assert client.post("/setup", json=req).status_code == 200
+    before = app.state.setup
+
+    settings = req if same_setup else {**req, "run": "resumed"}
+    momentum = {key: torch.ones_like(value) for key, value in params.items()}
+    calls = []
+    post = client.post
+
+    def record(url, **kwargs):
+        response = post(url, **kwargs)
+        calls.append((url, response.status_code))
+        if response.status_code == 412:
+            assert app.state.setup is before
+            assert app.state.part is None
+        return response
+
+    monkeypatch.setattr(client, "post", record)
+    load_worker_weights(client, "", settings, params, momentum, resume=True)
+
+    if same_setup:
+        assert calls == [("/weights", 200)]
+        assert app.state.setup is before
+    else:
+        assert calls == [("/weights", 412), ("/setup", 200), ("/weights", 200)]
+        assert app.state.setup[0].run == settings["run"]
+
+    loaded_params, loaded_momentum = export_part(app)
+    torch.testing.assert_close(loaded_params, params, rtol=0, atol=0)
+    torch.testing.assert_close(loaded_momentum, momentum, rtol=0, atol=0)

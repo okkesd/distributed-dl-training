@@ -105,6 +105,8 @@ dosyalarına include_router ile bağlanır.
 
 Geçici /ping endpointi F1.6 kapsamında /health ile değiştirilir.
 Hesap endpointleri K-028 gereği senkron çalışır.
+
+Checkpoint dönüşünde ana düğüm `POST /weights` isteğinde `If-Match` ile beklenen kurulum özetini gönderir (K-057). Worker kurulumu eşleşirse ağırlıkları yükler. Kurulum yoksa `409`, farklıysa `412` döner ve ana düğüm önce `/setup` gönderir. Bu akış ana düğüm ve worker'lar aynı sürümdeyken kullanılır.
 Y1 stage'ler arası iletim şekli F6.1 kapsamında kesinleştirilir.
 
 ## Veri formatı
@@ -125,7 +127,7 @@ Body: ham bayt (`tensor.numpy().tobytes()`), little-endian. Metadata header'lard
 | `X-Lr`, `X-Micros` | `0.03`, `4` | Y1 forward/backward: worker yerel güncelleme (K-054) |
 | `X-Mode` | `train` / `eval` | `eval`: aktivasyon saklanmaz (val loss). Varsayılan `train` |
 
-`(X-Run, X-Step, X-Micro, X-Pair)` bir isteğin kimliğidir. Retry'da çift işlemeyi önler (F9.2).
+Worker, hesap isteklerini uç nokta, `X-Run`, `X-Mode`, `X-Step`, `X-Micro` ve varsa `X-Pair` ile ayırt eder (F9.2). Aynı kimlikle eşzamanlı gelen istekler ilk yanıtı bekler. Başarılı yanıtlar o koşu ve mod için son adım ve bir önceki adım boyunca tekrar kullanılabilir. Daha eski istekler `409` döner. Yeni ağırlık yüklemesi bu önbelleği sıfırlar. Y2, değerlendirme çağrılarına eğitimden ayrı bir sayaç verir.
 
 ## Log şeması (JSONL)
 

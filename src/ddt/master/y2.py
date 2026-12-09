@@ -9,7 +9,8 @@ import torch
 
 from ddt.model import ops
 from ddt.model.split import Y2Shard, plan_y2, split_y2, merge_y2, tanh_after
-from ddt.net.serialize import encode, decode, encode_params, decode_params
+from ddt.net.serialize import encode, decode, decode_params
+from ddt.net.worker_setup import load_worker_weights
 
 
 class Y2Backend:
@@ -26,6 +27,7 @@ class Y2Backend:
         self.fetch = fetch
         self.on_close = on_close
         self.step_id = 0
+        self.eval_id = 0
         if checkpoint:
             self.opt.load_state(checkpoint["master_momentum"])
             self.local.opt.load_state(checkpoint["part_momentum"][0])
@@ -36,7 +38,7 @@ class Y2Backend:
 
         try:
             for i, (url, shard) in enumerate(zip(self.workers, shards[1:]), 1):
-                self.client.post(url + "/setup", json={
+                settings = {
                     "run": run,
                     "method": "y2",
                     "model": cfg.name,
@@ -44,16 +46,10 @@ class Y2Backend:
                     "plan": asdict(self.plan),
                     "momentum": momentum,
                     "threads": threads,
-                }).raise_for_status()
-
+                }
                 state = checkpoint["part_momentum"][i] if checkpoint else None
-                body, headers = encode_params({**shard, "emb": self.p["emb"]}, state)
-
-                self.client.post(
-                    url + "/weights",
-                    content=body,
-                    headers=headers,
-                ).raise_for_status()
+                load_worker_weights(self.client, url, settings, {**shard, "emb": self.p["emb"]},
+                                    state, resume=checkpoint is not None)
 
         except Exception:
             self.close()
@@ -68,12 +64,12 @@ class Y2Backend:
         r.raise_for_status()
         return decode(r.content, r.headers)
 
-    def _parallel(self, path, j, tensor, local_fn, train):
+    def _parallel(self, path, j, tensor, local_fn, train, request_step):
         body, headers = encode(tensor, "none")
 
         headers.update({
             "X-Pair": str(j),
-            "X-Step": str(self.step_id),
+            "X-Step": str(request_step),
             "X-Micro": "0",
             "X-Run": self.run,
             "X-Mode": "train" if train else "eval",
@@ -92,8 +88,8 @@ class Y2Backend:
             [own] + [job.result() for job in jobs]
         ).sum(0)
 
-    def _forward(self, x, train):
-        key = self.step_id if train else None
+    def _forward(self, x, train, request_step):
+        key = request_step if train else None
         h = ops.embedding_forward(self.p["emb"], x)
         hs = [h]
 
@@ -107,6 +103,7 @@ class Y2Backend:
                 wire,
                 lambda: self.local.forward(j, inp, key),
                 train,
+                request_step,
             )
 
             z = z + self.p[f"b{b}"]
@@ -138,7 +135,7 @@ class Y2Backend:
 
     @torch.no_grad()
     def train_step(self, x, y, lr):
-        logits, hs = self._forward(x, True)
+        logits, hs = self._forward(x, True, self.step_id)
         loss, d = ops.cross_entropy_backward(logits, y)
 
         g = {}
@@ -186,6 +183,7 @@ class Y2Backend:
                 dz,
                 local_backward,
                 True,
+                self.step_id,
             )
 
         g["emb"] = d
@@ -206,6 +204,12 @@ class Y2Backend:
                 self.client.post,
                 url + "/step",
                 json=payload,
+                headers={
+                    "X-Run": self.run,
+                    "X-Step": str(self.step_id),
+                    "X-Micro": "0",
+                    "X-Mode": "train",
+                },
             )
             for url in self.workers
         ]
@@ -219,7 +223,9 @@ class Y2Backend:
 
     @torch.no_grad()
     def logits(self, x):
-        return self._forward(x, False)[0]
+        request_step = self.eval_id
+        self.eval_id += 1
+        return self._forward(x, False, request_step)[0]
 
     @torch.no_grad()
     def eval_loss(self, x, y):
