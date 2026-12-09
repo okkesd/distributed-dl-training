@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from ddt.worker.compute import router as compute_router
 from ddt.worker.part import init_state
 from ddt.worker.ping import router as ping_router
-from ddt.worker.setup import router as setup_router
+from ddt.worker.weights import router as weights_router
 
 
 def create_app(name: str, master: str | None = None) -> FastAPI:
@@ -25,6 +25,6 @@ def create_app(name: str, master: str | None = None) -> FastAPI:
 
     app.include_router(ping_router)
     app.include_router(compute_router)
-    app.include_router(setup_router)
+    app.include_router(weights_router)
 
     return app

@@ -23,7 +23,7 @@
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
 | F1.1 | FastAPI worker server iskeleti; endpoint listesinin kesinleştirilip `08`'e yazılması | Devam | Rabia - Çağatay | F0.3 | 0 | Taslak liste `08`'de |
-| F1.2 | Tensör serileştirme: `encode(tensor) -> (bytes, headers)`, `decode(bytes, headers) -> tensor`. `application/octet-stream`, ham fp32. Birim test (shape, dtype, değer) | Yapılacak | Rabia | F0.3 | — | Header'lar `08`'de. Taslak `net/serialize.py`'de (Ökkeş, F5 için, 2026-12-03). İçi geliştirilebilir, **imza sabit**: F5 kullanıyor |
+| F1.2 | Tensör serileştirme: `encode(tensor) -> (bytes, headers)`, `decode(bytes, headers) -> tensor`. `application/octet-stream`, ham fp32. Birim test (shape, dtype, değer) | Devam | Rabia | F0.3 | — | Header'lar `08`'de. Taslak `net/serialize.py`'de (Ökkeş, F5 için, 2026-12-03). İçi geliştirilebilir, **imza sabit**: F5 kullanıyor |
 | F1.3 | FastAPI'yi tailnet IP'sine bağlama; iki bilgisayar arası ilk istek-yanıt | Devam | Rabia - Çağatay | F0.5, F1.1 | 1 | |
 | F1.4 | Ortak HTTP client: `httpx` kalıcı bağlantı (keep-alive), timeout parametresi, istek başı süre ölçümü | Yapılacak | Çağatay | F1.2 | — | |
 | F1.5 | `GET /info`: CPU modeli, çekirdek, RAM, thread ayarı, OS, Python/torch sürümü, tailnet IP. Ana düğüm tüm worker'lardan toplayıp run loguna yazar | Yapılacak | Selin | F1.1, F1.3 | 2 | |
@@ -55,8 +55,8 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Yapılacak | Rabia | F1.1, F3.1, F3.2 | 5 | Parçayı `worker/part.py` `load_part` ile kurar. F5 gerçek koşusu bunu bekliyor. Sözleşme K-057, K-058 |
-| F4.2 | `POST /weights`: ana düğüm başlangıç ağırlıklarını (veya checkpoint'i) worker'a yükler | Yapılacak | Rabia | F1.2, F4.1 | 5 | `load_part(..., params, opt_state)` çağırır, tensörler `net/serialize.py` ile. F5/F6 gerçek koşusu bunu bekliyor. Format K-059 (`encode_params`/`decode_params`) |
+| F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Devam | Rabia | F1.1, F3.1, F3.2 | 5 | Parçayı `worker/part.py` `load_part` ile kurar. F5 gerçek koşusu bunu bekliyor. Sözleşme K-057, K-058 |
+| F4.2 | `POST /weights`: ana düğüm başlangıç ağırlıklarını (veya checkpoint'i) worker'a yükler | Devam | Rabia | F1.2, F4.1 | 5 | `load_part(..., params, opt_state)` çağırır, tensörler `net/serialize.py` ile. F5/F6 gerçek koşusu bunu bekliyor. Format K-059 (`encode_params`/`decode_params`) |
 | F4.3 | `GET /weights`: ana düğüm worker'dan güncel parçayı çeker | Yapılacak | Çağatay | F4.2 | 5 | Checkpoint için. `export_part` kullanır (ağırlık + momentum, F5.5). Format K-059 |
 | F4.4 | Ana düğümde checkpoint: tüm parçaları birleştirip `step` ile diske kaydet; checkpoint'ten yükleme | Yapılacak | Çağatay | F4.3 | 5 | Sıklık S-002, S-015 |
 | F4.5 | Düğüm profili: worker `/setup`'ta kısa matmul benchmark'ı (gflops), ağ hızı F1.8'den (MB/s). Ana düğüm profillerle `plan_y1`/`plan_y2` çağırır, `order`'a göre stage/parça atar | Yapılacak | — | F4.1, F1.8 | — | S-026. Kod tarafı F3'te hazır (opsiyonel parametre) |
