@@ -8,6 +8,7 @@ dependencies = [
     "blosc2>=4.17.0",
     "fastapi>=0.165.0",
     "httpx>=0.29.0",
+    "matplotlib>=3.11.2",
     "numpy>=2.4.6",
     "torch>=2.15.0",
     "uvicorn[standard]>=0.54.0",
@@ -20,6 +21,8 @@ ddt-train = "ddt.train:main"
 ddt-bench = "ddt.bench:main"
 ddt-lan = "ddt.lan:main"
 ddt-net = "ddt.net.measure:main"
+ddt-analyze = "ddt.analysis:main"
+ddt-exp = "ddt.experiments:main"
 
 [build-system]
 requires = ["hatchling"]

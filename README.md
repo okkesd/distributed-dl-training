@@ -97,6 +97,24 @@ uv run ddt-net --nodes okkes=http://10.10.0.1:8000 rabia=http://10.10.0.2:8000 \
 
 Tüm sıralı çiftler sırayla ölçülür (`--pairs star`: sadece ana düğüm ↔ worker). Çıktı: RTT, sabit gecikme, MB/s tablosu. `--full` 16 MB'ı ekler, `--run <ad>` sonucu `logs/<ad>/net.jsonl`'e yazar.
 
+## Analiz ve grafikler (F10.5, F11.1)
+
+```bash
+uv run ddt-analyze runs/matrix     # → runs/matrix/analysis/{runs,summary,breakdown}.csv, report.md, *.png
+```
+
+Süre dağılımı JSONL loglardan gelir (`logs/<koşu>/*.jsonl`, `--logs` ile değişir); log yoksa o kısım boş kalır.
+
+## Deneyler (F10.1)
+
+```bash
+uv run ddt-exp experiments/matrix.toml --dry-run   # koşu listesi (09 matrisi, 26 koşu)
+uv run ddt-exp experiments/matrix.toml             # çalıştır → runs/matrix/<koşu>/
+uv run ddt-exp experiments/matrix.toml --only 'y1-orta' --steps 200
+```
+
+Biten koşular atlanır (`--force` ile tekrar). Durum: `runs/<deney>/manifest.jsonl`. Config formatı `src/ddt/experiments.py` başında.
+
 ## Kod yapısı
 
 ```
