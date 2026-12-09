@@ -12,6 +12,7 @@ Aralık, timeout ve deneme sayısı S-010 kesinleşene kadar parametre; varsayı
 """
 import threading
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -152,7 +153,9 @@ def register(request: Request, req: RegisterIn) -> dict:
 @router.get("/health")
 async def master_health(request: Request) -> dict:
     st = request.app.state
-    return {"status": "ok", "node": st.name, "role": "master",
+    if getattr(st, "boot", None) is None:  # her açılışta yeni: worker restart'ı anlar (F9.5)
+        st.boot = uuid.uuid4().hex[:12]
+    return {"status": "ok", "node": st.name, "role": "master", "boot": st.boot,
             "step": getattr(st, "last_step", None), "workers": len(st.registry.alive())}
 
 
