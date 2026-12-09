@@ -87,7 +87,7 @@
 |----|-------|-------|------|---------|------|-----|
 | F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Devam | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. İlk çiftte embedding çıktısı değil token gider, embedding worker'da (K-056) |
 | F7.2 | Küçük MLP uçtan uca eğitim | Devam | Rabia - Çağatay | F7.1 | — | |
-| F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Yapılacak | Ökkeş - Rabia - Çağatay | F7.2 | — | S-002, S-003 |
+| F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Devam | Ökkeş - Rabia - Çağatay | F7.2 | — | Yıldız akışında localhost checkpoint maliyeti ölçüldü (09). S-002 ve S-003 ekip kararı bekliyor. |
 | F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Devam | Rabia - Çağatay | F7.2 | 7 | |
 
 ## F8 — Sıkıştırma (M2)
@@ -102,12 +102,12 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F9.1 | Timeout ve retry politikası: yanıt gelmezse kaç kez, ne kadar beklenir | Yapılacak | Çağatay | F6.2, F7.2 | 9 | S-010 |
+| F9.1 | Timeout ve retry politikası: yanıt gelmezse kaç kez, ne kadar beklenir | Devam | Çağatay | F6.2, F7.2 | 9 | K-060 Y1/Y2 eğitim isteklerinde uygulandı. Bağlantı hatasında tek retry, aktarım hatası ve HTTP yanıtında retry yapılmaması test edildi. Tailnet doğrulaması D-20. |
 | F9.2 | İdempotency: her istekte `X-Step`, `X-Micro`, `X-Run`. Aynı istek iki kez gelirse tekrar hesaplanmaz/uygulanmaz | Devam | Çağatay | F9.1 | 9 | Worker aynı kimlikli hesap isteklerinde yanıtı yeniden kullanır. Eşzamanlı tekrar, eski adım ve Y1/Y2 B0 sonuçları test edildi. Retry politikası F9.1. |
 | F9.3 | Worker kopması: ana düğüm fark eder (health/timeout), eğitimi durdurur, parçayı başka worker'a son checkpoint'ten yükler (reassign), o step'ten devam eder | Yapılacak | Selin | F9.1, F4.4, F1.7 | 9 | |
 | F9.4 | Join: yeni worker `/register` ile katılır, yedek listesine alınır. Bir worker koparsa onun yerine geçer | Yapılacak | Selin | F9.3 | 9 | K-034. Yeniden bölme yok |
 | F9.5 | Ana düğüm çökmesi: worker'lar ana düğümü kaybedince işi durdurur ve bekler. Ana düğüm açılınca checkpoint'ten devam eder | Yapılacak | Selin | F4.4 | 9 | K-014 |
-| F9.6 | Kesinti simülasyonu: worker kill, ağ gecikmesi/paket kaybı, ana düğüm restart. Her senaryoda son model B0 ile toleransta aynı olmalı | Yapılacak | Selin - Çağatay | F9.3, F9.4, F9.5 | 9 | |
+| F9.6 | Kesinti simülasyonu: worker kill, ağ gecikmesi/paket kaybı, ana düğüm restart. Her senaryoda son model B0 ile toleransta aynı olmalı | Devam | Selin - Çağatay | F9.3, F9.4, F9.5 | 9 | Y1/Y2 worker veya ana düğüm süreci kaybı, simüle bağlantı hatası ve localhost TCP yanıt kopması sonrası elle checkpoint kurtarma B0 ile doğrulandı. Tailnet ve F9.3–F9.5 otomatik kurtarma açık. |
 
 ## F10 — Deneyler (M4)
 

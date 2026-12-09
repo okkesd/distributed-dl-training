@@ -158,7 +158,7 @@ Her düğüm kendi dosyasına yazar: `logs/<run>/<node>.jsonl`
 
 | Durum | Tespit | Davranış |
 |-------|--------|----------|
-| Worker yanıt vermiyor | Timeout / health fail | Retry (S-010). Sonra eğitim durur, parça yedek worker'a son checkpoint'ten yüklenir, o step'ten devam edilir. |
+| Worker yanıt vermiyor | Timeout / health fail | K-060 uyarınca yalnızca bağlantı kurulamadıysa 1 retry. Son hata eğitimi durdurur. Otomatik checkpoint kurtarma F9.3–F9.5 kapsamında. |
 | Yeni worker katılıyor | `/register` | Yedek listesine alınır. Bir worker koparsa yerine geçer, yeniden bölme yok (K-034) |
 | Ana düğüm çöktü | Worker'lar ana düğümün `/health`'ine ulaşamıyor | Worker'lar durur, bekler. Ana düğüm checkpoint'ten devam eder, `/setup` + `/weights` ile durumu yeniden yükler. |
 | Aynı istek iki kez geldi | İstek kimliği | Önbellekteki yanıt döner, tekrar hesaplanmaz/güncellenmez |

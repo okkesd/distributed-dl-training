@@ -29,7 +29,7 @@ from ddt.model.split import NodeProfile, Y1Plan, Y1Stage, merge_y1, plan_y1, spl
 from ddt.net.serialize import decode_params, encode
 from ddt.net.worker_setup import load_worker_weights
 
-# S-010 kararına kadar geçici
+# K-060: kabul edilmiş Y1 işinin sonucunu bekleme süresi.
 RESULT_TIMEOUT_S = 30.0
 
 # setup(stage, adres, parça, next_url, prev_url, alert_url) ; fetch(stage, adres) -> parça
@@ -57,7 +57,7 @@ class Y1Backend:
             nxt = f"{self.addr[s + 1]}/forward" if s < n - 1 else f"{master_url}/result"
             prv = f"{self.addr[s - 1]}/backward" if s > 1 else f"{master_url}/result"
             setup(s, self.addr[s], parts[s], nxt, prv, f"{master_url}/alert")
-        self.client = HTTPClient(timeout=timeout)
+        self.client = HTTPClient()
         self.step_no = 0
         self.eval_no = 0
         self._reports: dict[int, dict] = {}  # adım başı yük raporu (K-050, F6.5)
@@ -68,7 +68,7 @@ class Y1Backend:
     def over_http(cls, cfg, params, momentum, workers, master_url, box,
                   run, micro, threads, checkpoint=None):
         plan = plan_y1(cfg, len(workers) + 1)
-        with HTTPClient(timeout=RESULT_TIMEOUT_S) as client:
+        with HTTPClient() as client:
             def setup(index, url, part, nxt, prv, alert):
                 settings = {
                     "run": run, "method": "y1", "model": cfg.name,
@@ -96,7 +96,7 @@ class Y1Backend:
         h.update({"X-Run": self.run, "X-Mode": mode, "X-Step": str(step),
                   "X-Micro": str(micro), **(extra or {})})
         try:
-            r = self.client.post(url, content=body, headers=h)
+            r = self.client.post_training(url, content=body, headers=h)
         except httpx.HTTPError as e:
             raise Aborted(f"gönderilemedi: {url}: {e!r}") from e
         if r.status_code != 202:

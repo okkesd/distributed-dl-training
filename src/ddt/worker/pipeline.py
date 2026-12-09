@@ -25,11 +25,6 @@ import torch
 
 from ddt.net.serialize import encode
 
-# S-010 kararına kadar geçici değerler
-SEND_TIMEOUT_S = 30.0
-SEND_RETRIES = 1
-
-
 class Pipeline:
     def __init__(self, name: str, part, lock: threading.Lock, next_url: str, prev_url: str,
                  alert_url: str | None, maxsize: int):
@@ -42,7 +37,7 @@ class Pipeline:
         self._reset_stats()
         self.history: list[dict] = []  # adım başı yük raporu (K-050, K-054)
         self._bwd_done: dict[int, int] = defaultdict(int)
-        self.client = HTTPClient(timeout=SEND_TIMEOUT_S)
+        self.client = HTTPClient()
         self._stop = threading.Event()
         self._threads = [threading.Thread(target=f, daemon=True, name=f"{name}-{f.__name__}")
                          for f in (self._compute_loop, self._send_loop)]
@@ -125,18 +120,16 @@ class Pipeline:
                 h.update({k: v for k, v in meta.items() if k in ("X-Run", "X-Step", "X-Micro", "X-Mode", "X-Lr", "X-Micros")})
                 h["X-Kind"] = kind
                 h["X-Node"] = self.name
-                err = None
-                for _ in range(SEND_RETRIES + 1):
-                    try:
-                        r = self.client.post(url, content=body, headers=h)
-                        if r.status_code == 202:
-                            err = None
-                            break
-                        err = f"{r.status_code} {r.text[:200]}"
-                    except httpx.HTTPError as e:
-                        err = repr(e)
-                if err is not None:
-                    self.alert(f"202 gelmedi: {url}: {err}", meta)
+                try:
+                    response = self.client.post_training(url, content=body, headers=h)
+                except httpx.HTTPError as exc:
+                    self.alert(f"202 gelmedi: {url}: {exc!r}", meta)
+                else:
+                    if response.status_code != 202:
+                        self.alert(
+                            f"202 gelmedi: {url}: {response.status_code} {response.text[:200]}",
+                            meta,
+                        )
             finally:
                 self.outq.task_done()
 

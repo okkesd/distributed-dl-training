@@ -33,7 +33,7 @@ class Y2Backend:
             self.local.opt.load_state(checkpoint["part_momentum"][0])
             self.step_id = checkpoint["step"]
         self.run = run
-        self.client = HTTPClient(timeout=30.0)
+        self.client = HTTPClient()
         self.pool = ThreadPoolExecutor(max_workers=max(1, len(workers)))
 
         try:
@@ -56,7 +56,7 @@ class Y2Backend:
             raise
 
     def _remote(self, url, path, body, headers):
-        r = self.client.post(
+        r = self.client.post_training(
             url + path,
             content=body,
             headers=headers,
@@ -201,7 +201,7 @@ class Y2Backend:
 
         jobs = [
             self.pool.submit(
-                self.client.post,
+                self.client.post_training,
                 url + "/step",
                 json=payload,
                 headers={

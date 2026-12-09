@@ -5,6 +5,8 @@ from dataclasses import dataclass
 
 import httpx
 
+HTTP_TIMEOUT_S = 30.0  # K-060: HTTP fazı başına.
+
 
 @dataclass(frozen=True)
 class RequestTiming:
@@ -16,10 +18,17 @@ class RequestTiming:
 
 
 class HTTPClient(httpx.Client):
-    def __init__(self, *, timeout=30.0, **kwargs):
+    def __init__(self, *, timeout=HTTP_TIMEOUT_S, **kwargs):
         super().__init__(timeout=timeout, **kwargs)
         self._timings = []
         self._timing_lock = threading.Lock()
+
+    def post_training(self, url, *, headers, content=None, json=None):
+        """K-060: bağlantı kurulamadıysa aynı eğitim mesajını bir kez daha gönder."""
+        try:
+            return self.post(url, headers=headers, content=content, json=json)
+        except (httpx.ConnectError, httpx.ConnectTimeout):
+            return self.post(url, headers=headers, content=content, json=json)
 
     def send(self, request, **kwargs):
         start = time.perf_counter_ns()
