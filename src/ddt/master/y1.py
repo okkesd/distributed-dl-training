@@ -14,6 +14,7 @@ Parça yükleme (`setup`) ve çekme (`fetch`) F4'ün işi; gelene kadar `local_c
 worker açar ve `load_part`/`export_part`'ı doğrudan çağırır.
 """
 import socket
+from dataclasses import asdict
 from collections.abc import Callable
 
 import httpx
@@ -25,7 +26,7 @@ from ddt.model import ops
 from ddt.model.config import MLPConfig
 from ddt.model.params import Params
 from ddt.model.split import NodeProfile, Y1Plan, Y1Stage, merge_y1, plan_y1, split_y1
-from ddt.net.serialize import encode
+from ddt.net.serialize import decode_params, encode, encode_params
 
 # S-010 kararına kadar geçici
 RESULT_TIMEOUT_S = 30.0
@@ -60,6 +61,29 @@ class Y1Backend:
         self._reports: dict[int, dict] = {}  # adım başı yük raporu (K-050, F6.5)
         self._master_q: dict[int, int] = {}
         self.on_close: Callable[[], None] | None = None
+
+    @classmethod
+    def over_http(cls, cfg, params, momentum, workers, master_url, box,
+                  run, micro, threads, checkpoint=None):
+        plan = plan_y1(cfg, len(workers) + 1)
+        with HTTPClient(timeout=RESULT_TIMEOUT_S) as client:
+            def setup(index, url, part, nxt, prv, alert):
+                client.post(url + "/setup", json={
+                    "run": run, "method": "y1", "model": cfg.name,
+                    "index": index, "plan": asdict(plan), "momentum": momentum,
+                    "micro": micro, "threads": threads, "next_url": nxt,
+                    "prev_url": prv, "alert_url": alert,
+                }).raise_for_status()
+                state = checkpoint["part_momentum"][index] if checkpoint else None
+                body, headers = encode_params(part, state)
+                client.post(url + "/weights", content=body, headers=headers).raise_for_status()
+
+            backend = cls(cfg, params, momentum, workers, master_url, box, setup, micro=micro)
+
+        if checkpoint:
+            backend.stage0.opt.load_state(checkpoint["part_momentum"][0])
+            backend.step_no = checkpoint["step"]
+        return backend
 
     # --- iletişim ------------------------------------------------------------
 
@@ -140,9 +164,15 @@ class Y1Backend:
         return ops.cross_entropy(self.logits(x), y).item()
 
     def params(self) -> Params:
-        if self.fetch is None:
-            raise NotImplementedError("worker ağırlıklarını çekmek F4.3'te (GET /weights)")
-        parts = [self.stage0.p] + [self.fetch(s, self.addr[s]) for s in range(1, self.plan.n)]
+        parts = [self.stage0.p]
+        for s, url in enumerate(self.addr[1:], 1):
+            if self.fetch is not None:
+                parts.append(self.fetch(s, url))
+            else:
+                response = self.client.get(url + "/weights")
+                response.raise_for_status()
+                params, _ = decode_params(response.content, response.headers)
+                parts.append(params)
         return merge_y1(parts)
 
     def close(self) -> None:

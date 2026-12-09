@@ -65,6 +65,25 @@ uv run ddt-data                         # HuggingFace'ten ilk ~100MB (Range ile)
 uv run ddt-data --src-dir <klasör>      # veya yerel TinyStories dosyalarından
 ```
 
+## Dağıtık eğitim ve checkpoint
+
+`--workers local` ile worker'lar localhost üzerinde açılır. Uzak worker'lar
+için `--workers` ile virgülle ayrılmış adresleri ver. Zincir Y1'de worker'ların
+ana düğüme sonuç gönderebilmesi için `--master-url` erişilebilir bir adres olmalı.
+
+```bash
+uv run ddt-train --method y1 --nodes 2 --workers http://10.10.0.2:8000 \
+  --master-url http://10.10.0.1:8001 --checkpoint-every 100
+uv run ddt-train --method y2 --nodes 2 --workers http://10.10.0.2:8000 \
+  --checkpoint-every 100
+```
+
+`--checkpoint-every` verilen aralıkta ve son adımda koşu dizinine
+`checkpoint.pt` kaydeder. Devam etmek için aynı eğitim ayarlarıyla komutu
+yeniden çalıştır ve `--resume runs/<koşu>/checkpoint.pt` ekle. `--steps`,
+öğrenme oranı takvimi için ilk koşudaki toplam adım sayısı olarak kalır.
+Devam koşusunun raporlarını ayrı tutmak için `--name` kullanabilirsin.
+
 ## LAN (switch) kurulumu ve kontrol
 
 Switch'te router yok, yani DHCP yok: herkes kablolu arayüzüne elle IP verir. İnternet Wi-Fi'dan devam eder.

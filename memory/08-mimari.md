@@ -74,7 +74,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | GET | `/weights` | — | octet-stream, paketli ağırlık + momentum (K-059) | F4.3 |
 | POST | `/forward` | octet-stream (girdi) | octet-stream (çıktı) veya `202` | F5.1 |
 | POST | `/backward` | octet-stream (çıktı gradyanı) | octet-stream (girdi gradyanı) veya `202` | F5.2 |
-| POST | `/step` | JSON: step, lr | `{ok}` | F5.3. Y1'de kullanılmaz (K-054) |
+| POST | `/step` | JSON: step, lr, isteğe bağlı `embedding` (base64 fp32) | `{ok}` | F5.3. Y1'de kullanılmaz (K-054) |
 | GET | `/stats` | — | Y1 adım başı yük raporu | K-050, K-054 |
 | GET | `/ping` | — | `{node, role}` | F0.3 (geçici) |
 

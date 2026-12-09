@@ -16,7 +16,7 @@ class Y2Backend:
     name = "y2"
 
     def __init__(self, cfg, params, momentum, workers, run="y2", threads=4,
-                 fetch=None, on_close=None):
+                 fetch=None, on_close=None, checkpoint=None):
         self.cfg = cfg
         self.plan = plan_y2(cfg, len(workers) + 1)
         self.p, shards = split_y2(self.plan, params)
@@ -26,6 +26,10 @@ class Y2Backend:
         self.fetch = fetch
         self.on_close = on_close
         self.step_id = 0
+        if checkpoint:
+            self.opt.load_state(checkpoint["master_momentum"])
+            self.local.opt.load_state(checkpoint["part_momentum"][0])
+            self.step_id = checkpoint["step"]
         self.run = run
         self.client = HTTPClient(timeout=30.0)
         self.pool = ThreadPoolExecutor(max_workers=max(1, len(workers)))
@@ -42,10 +46,8 @@ class Y2Backend:
                     "threads": threads,
                 }).raise_for_status()
 
-                body, headers = encode_params({
-                    **shard,
-                    "emb": self.p["emb"],
-                })
+                state = checkpoint["part_momentum"][i] if checkpoint else None
+                body, headers = encode_params({**shard, "emb": self.p["emb"]}, state)
 
                 self.client.post(
                     url + "/weights",
