@@ -12,6 +12,9 @@ import uvicorn
 from fastapi import FastAPI
 
 from ddt.master.alerts import router as alerts_router
+from ddt.net.endpoints import router as net_router
+from ddt.master.registry import Registry
+from ddt.master.registry import router as registry_router
 from ddt.master.results import ResultBox
 from ddt.master.results import router as results_router
 
@@ -20,8 +23,11 @@ def create_master_app(name: str = "master") -> FastAPI:
     app = FastAPI(title=f"ddt-master-{name}")
     app.state.name = name
     app.state.box = ResultBox()
+    app.state.registry = Registry()
     app.include_router(results_router)
     app.include_router(alerts_router)
+    app.include_router(registry_router)
+    app.include_router(net_router)
     return app
 
 
