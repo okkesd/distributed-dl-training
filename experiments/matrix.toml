@@ -8,7 +8,7 @@ repeats = 1        # K-016: vakit kalırsa 3
 master_url = "http://10.10.0.1:8001"  # Y1: worker'lar sonucu buraya gönderir
 
 [[grid]]
-method = ["b1"]
+method = ["b0", "b1"]  # B0: doğruluk referansı (K-012)
 model = ["kucuk", "orta", "buyuk", "xl"]
 
 # 1) Küçük, Orta: N=2 (1G), sonra N=3, N=4 (100M düğümler dahil)

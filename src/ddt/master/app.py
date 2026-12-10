@@ -35,7 +35,9 @@ def start_server(app: FastAPI, host: str, port: int, timeout: float = 10.0) -> u
     """uvicorn'u arka plan thread'inde başlatır, hazır olunca döner. Durdurmak: stop_server."""
     server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning",
                                            workers=1))
-    threading.Thread(target=server.run, daemon=True, name=f"uvicorn-{port}").start()
+    thread = threading.Thread(target=server.run, daemon=True, name=f"uvicorn-{port}")
+    thread.start()
+    server.ddt_thread = thread  # stop_server portun bırakılmasını bekler
     end = time.monotonic() + timeout
     while not server.started:
         if time.monotonic() > end:
@@ -44,5 +46,9 @@ def start_server(app: FastAPI, host: str, port: int, timeout: float = 10.0) -> u
     return server
 
 
-def stop_server(server: uvicorn.Server) -> None:
+def stop_server(server: uvicorn.Server, timeout: float = 10.0) -> None:
+    """Kapanmayı bekler: arka arkaya koşularda aynı port hemen tekrar açılabilsin."""
     server.should_exit = True
+    thread = getattr(server, "ddt_thread", None)
+    if thread is not None and thread is not threading.current_thread():
+        thread.join(timeout)

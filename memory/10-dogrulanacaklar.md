@@ -32,21 +32,21 @@
 | D-10 | Diğer CPU'lar ana düğüm kadar hızlı | `09` LAN tahmini | Her makinede `ddt-bench model` ve `layer`; gflops → F4.5 profil | 2026-12-07, `scripts/quick_bench.sh` (100 tekrar): Çağatay (i7-13620H) t=4'te katman bazında eşit (p50 oranı 0.98), model pass %9-14 hızlı. Rabia, Selin kalan |
 | D-11 | 4 thread her makinede en iyi veya yakın (i5'te 8+ thread E-çekirdek yüzünden yavaş) | K-031, `09` gece ölçümü | Her makinede `ddt-bench layer --threads 2,4,8` | 2026-12-07: Ökkeş, Çağatay ✓ t=4 en iyi. Çağatay'da t=8 daha kötü (katman toplamı 2.0×, model pass %30-50 yavaş). Rabia, Selin kalan |
 | D-12 | B1 adım süreleri (Küçük 2.5, Orta 20, Büyük 90, XL 254 ms) sadece Ökkeş'in makinesinde | `09` | Her makinede B1 300 adım (CPU farkı raporu, K-003) | 2026-12-07, B1 300 adım lr 0.03, ms/adım Ökkeş / Çağatay: Küçük 2.77 / 3.01, Orta 20.75 / 19.99, Büyük 86.83 / 103.06, XL 238.91 / 253.09. Val iki makinede 4 hanede aynı. Çağatay'da Büyük +%19 (laptop ısınma/güç olabilir, tekrar) |
-| D-13 | Micro-batch 64, 256'ya göre örnek başı 1.36-1.64× pahalı | S-027 | Dağıtık Y1 `load.jsonl` stage `compute_ms` | y1sim (2026-12-04): 4×64, 4×128'e göre örnek başı 1.43-1.64× pahalı. Dağıtık kalan |
-| D-14 | Y1 stage dengesi FLOP oranıyla tutuyor (K-047 tablosu) | `09` bölme planı | Y1 koşusunda stage başı `compute_ms` | |
+| D-13 | Micro-batch 64, 256'ya göre örnek başı 1.36-1.64× pahalı | S-027 | Dağıtık Y1 `load.jsonl` stage `compute_ms` | y1sim (2026-12-04): 4×64, 4×128'e göre örnek başı 1.43-1.64× pahalı. Dağıtık kalan · 2026-12-10 LAN: ✓. Y1 XL N=2 Çağatay stage (işin %56'sı) micro 4 (64) 205 ms, micro 2 (128) 130 ms = B1'deki payı |
+| D-14 | Y1 stage dengesi FLOP oranıyla tutuyor (K-047 tablosu) | `09` bölme planı | Y1 koşusunda stage başı `compute_ms` | 2026-12-10 LAN: kısmen ✓. Micro 2'de worker stage hesabı FLOP payıyla tutuyor (XL 130 ms ≈ 0.56 × 231). Ana düğüm stage'i loglanmıyor |
 | D-15 | Batch 512 %4-7 hızlı (tek makine) | S-027 | Gece ölçümü + dağıtık Y1/Y2 | Gece (2026-12-04): kısmen. Küçük/Orta/Büyük %0-3, XL ~%11. Dağıtık kalan |
 
 ## Y1 (F6, sadece localhost'ta test edildi)
 
 | No | Varsayım | Kaynak | Nasıl test edilir | Sonuç |
 |----|----------|--------|-------------------|-------|
-| D-16 | Pipeline örtüşüyor; durmayan akışta (K-051) backward forward bitmeden başlıyor | `tests/test_y1.py` (yapay gecikme) | 2-4 makine, `load.jsonl` `idle_ms` | |
+| D-16 | Pipeline örtüşüyor; durmayan akışta (K-051) backward forward bitmeden başlıyor | `tests/test_y1.py` (yapay gecikme) | 2-4 makine, `load.jsonl` `idle_ms` | 2026-12-10 LAN: N=2 1G'de stage boşta 42-53 ms/adım (micro 4), micro 2'de XL 93 ms. 100M'de boşta hesabın 25-40 katı |
 | D-17 | 4 stage, 4 micro'da balon payı ~%43 (GPipe teorisi). K-051 ile daha az olmalı | `09` | Stage `idle_ms` / adım süresi | |
-| D-18 | Kuyruk adım başı en fazla 2×micro (8), XL'de ~30 MB | K-050 | `max_queue` | |
-| D-19 | 4 model × 2-4 düğüm sonucu B0 ile toleransta (localhost) | F6.4 | Aynı test gerçek makinelerde | |
+| D-18 | Kuyruk adım başı en fazla 2×micro (8), XL'de ~30 MB | K-050 | `max_queue` | 2026-12-10 LAN: ✓ en büyük kuyruk 3 (N=2), 2 (N=3-4) |
+| D-19 | 4 model × 2-4 düğüm sonucu B0 ile toleransta (localhost) | F6.4 | Aynı test gerçek makinelerde | 2026-12-10 LAN: ✓ 4 model × N=2-4 (Büyük/XL N=2), 1000 ve 5000 adım, val B0 ile 5 hane aynı |
 | D-20 | Faz başına 30 sn HTTP zaman aşımı ve bağlantı kurulamıyorsa 1 yeniden deneme yeterli (tailnet dahil) | K-060 | Worker kill, ağ kesme, yavaş link ve yanıt kaybı | |
-| D-21 | Localhost testlerinde tüm düğümler aynı süreçte, thread'leri paylaşıyor; süreler anlamsız | F6 | Ayrı makinelerde aynı koşu | |
-| D-22 | Y1 tahminleri: XL 2.5G N=3 ~1.3-1.5× monolitten hızlı | `09` LAN tahmini | Y1 XL koşusu | |
+| D-21 | Localhost testlerinde tüm düğümler aynı süreçte, thread'leri paylaşıyor; süreler anlamsız | F6 | Ayrı makinelerde aynı koşu | 2026-12-10 LAN: ayrı makinelerde ölçüldü, `09` LAN deneyi |
+| D-22 | Y1 tahminleri: XL 2.5G N=3 ~1.3-1.5× monolitten hızlı | `09` LAN tahmini | Y1 XL koşusu | 2026-12-10 LAN: ✗ 2.5G çift yok. 1G N=2'de XL Y1 B1'den 1.23× yavaş (micro 2: 1.09×), tahmin 1.30× hızlı. Sebep micro-batch maliyeti ve balon, ağ değil |
 | D-31 | Yerel güncelleme (K-054) `/step` turunu kaldırır: LAN'da ~0.2 ms + güncelleme, tailnet'te ~126 ms/adım kazanç | K-054 | Y1 adım süresi, `update_ns` | |
 
 ## Y2 (F7 yok, sadece simülasyon ve TestClient)
@@ -55,7 +55,7 @@
 |----|----------|--------|-------------------|-------|
 | D-23 | XL Y2 yıldız: ana düğüm adım başı ~39 MB gönder + ~39 MB al | `09` | Log: aktarılan bayt | |
 | D-24 | Y2 yıldız 2.5G'de ~0.25-0.4 sn/adım, a2a ~0.14 | `09`, S-022 | F7 koşusu | |
-| D-25 | Y2 crossover ancak tüm düğümler 2.5G ise; 1G düğüm varken N=3 değişmez | `09` LAN tahmini | Karışık 1G/2.5G kurulumlarda Y2 | |
+| D-25 | Y2 crossover ancak tüm düğümler 2.5G ise; 1G düğüm varken N=3 değişmez | `09` LAN tahmini | Karışık 1G/2.5G kurulumlarda Y2 | 2026-12-10 LAN: ✓ 100M düğüm her fazı belirliyor. Orta N=3 ve N=4 aynı (Y1 300/305, Y2 408/410 ms), N=2 1G'de 47/62 |
 | D-26 | Crossover eşiği 2.5G'de H≈3500-8000 | `09`, F10.6 | Dağıtık n ölçümü | |
 | D-27 | XL-geniş (aynı parametre, az katman) iletişimi düşürür | S-024 | F12.8 | |
 

@@ -273,6 +273,42 @@ tam ağırlıkların her adımda çekilmesini gerektirmeyen başlangıç öneris
 destekliyor (S-002, S-015). Pipeline karşılaştırması ve tailnet ölçümü bu
 deneyin kapsamında değildi.
 
+## LAN deneyi (2026-12-10, 4 makine, K-061)
+
+Ağ (`runs/lan/20261210-115706`): Ökkeş ↔ Çağatay 1G (115-118 MB/s). Fedora ve Mac USB adaptör 100M (11.7 MB/s). 2.5G çift yok. Matris `experiments/matrix.toml`. Batch 256, lr 0.03, 4 thread, micro 4.
+
+1000 adım (`runs/matrix`, 22 koşu, analiz `runs/matrix/analysis/`), ms/adım (B1'e göre kaç kat yavaş):
+
+| Model | B0 | B1 | Y1 N=2 | Y2 N=2 | Y1 N=3 / N=4 | Y2 N=3 / N=4 |
+|-------|----|----|--------|--------|--------------|--------------|
+| Küçük | 3.4 | 2.7 | 19.2 (7.0×) | 8.0 (2.9×) | — | 29.0 / 30.6 (11×) |
+| Orta | 21.1 | 20.0 | 47.2 (2.4×) | 61.6 (3.1×) | 300 / 305 (15×) | 408 / 410 (20×) |
+| Büyük | 81.9 | 81.3 | 108.5 (1.33×) | 164 (2.0×) | — | — |
+| XL | 234.5 | 230.6 | 284.8 (1.23×) | 327.9 (1.42×) | — | — |
+
+- Val loss tüm koşularda B0 ile 5 hane aynı (Küçük 1.9309, Orta 1.9827, Büyük 2.0158, XL 2.0117).
+- Micro 2 (`runs/micro`, 1000 adım): Y1 XL 252 ms (1.09×), Büyük 104 ms (1.28×). Worker hesabı XL 205 → 130 ms (micro maliyeti kalkar), boşta 52 → 93 ms (balon büyür).
+- Y1 yük (micro 4): N=2 stage boşta 42-53 ms. N=3-4 (100M) hesap 7-24 ms, boşta 300-900 ms.
+
+5000 adım (`runs/full5k`, 16 koşu: B0, B1, Y1/Y2 N=2), ms/adım ve val:
+
+| Model | B0 | B1 | Y1 N=2 | Y2 N=2 | Val (hepsi) |
+|-------|----|----|--------|--------|-------------|
+| Küçük | 3.0 | 2.5 | 19.1 | 8.4 | 1.4788 |
+| Orta | 20.9 | 21.5 | 48.7 | 59.9 | 1.3677 |
+| Büyük | 80.8 | 82.3 | 112.9 | 168.5 | 1.3798 |
+| XL | 229.6 | 231.0 | 307.6 | 340.7 | 1.4018 |
+
+Val gece ölçümüyle (2026-11-29) birebir aynı.
+
+Sonuçlar:
+- Doğruluk: Y1 ve Y2 ayrı makinelerde de B0 ile aynı.
+- Model büyüdükçe dağıtık B1'e yaklaşıyor (Küçük 7× → XL 1.09×). 2 makine, 1G'de crossover XL'in hemen üstünde.
+- Y1'deki kayıp ağdan değil: micro 64 pahalı (D-13) ve 2 stage'de balon. Y2 her modelde Y1'den yavaş.
+- 100M düğüm her şeyi belirliyor, düğüm eklemek kazandırmıyor (D-25).
+- Yapılmadı: tekrar (± yok), sıkıştırma, 2.5G, süre dağılımı ve aktarılan bayt (JSONL log eğitime bağlı değil), Fedora/Mac CPU ölçümü.
+- Not: Çağatay'ın laptop'u güç tasarrufu modunda Y1 XL'de stage hesabı 2× yavaştı (545 → 170 ms). Ölçümden önce şarj + performans modu şart.
+
 ## Deney matrisi
 
 Doğruluk testi her kombinasyon için hız ölçümünden önce geçmeli (K-012).

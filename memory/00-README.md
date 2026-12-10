@@ -22,6 +22,5 @@ Projenin tek bilgi kaynağı bu klasördür. Google Sheets bırakıldı (K-020).
 ## Hızlı durum
 
 - Teslim: **2026-12-10**
-- Şu anki faz: **F5/F6 localhost'ta çalışıyor, F8 ağsız ölçüm bitti. 2026-12-05 LAN buluşması: F0.6 (`ddt-lan`), sonra iki makinede Y1. F7 (Y2) başlamadı**
+- Şu anki faz: **2026-12-10 LAN deneyi bitti (F10.2, F10.3). Sonuçlar `09` "LAN deneyi". Kalan: rapor (F11.2), sunum (F11.4)**
 - Kurulum: kök `README.md`. B0 ve B1 4 modelde eğitildi, sonuçlar ve lokal ölçümler `09`'da.
-- Ekip: tailnet'e katılınca `iperf3` ölçümü (F1.8, öncelikli).

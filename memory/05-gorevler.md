@@ -16,7 +16,7 @@
 | F0.3 | Kod iskeleti: paket dizinleri, `--role master\|worker` giriş noktası, `.gitignore` | Bitti | Ökkeş | F0.2 | — | `ddt --role master\|worker`, `/ping` test endpoint'i |
 | F0.4 | Veri hazırlama scripti: TinyStories train ilk ~100MB (son yarım hikaye atılır), valid; vocab üretimi; `.cache/` kodlama. Herkes aynı vocab'ı üretmeli | Bitti | Ökkeş | F0.3 | — | `uv run ddt-data`. 98.5M train, 22.2M valid karakter, vocab 90 |
 | F0.5 | Tailscale hesabının açılması, 4 bilgisayarın tailnet'e katılması, IP/hostname listesinin `08`'e yazılması | Devam | Ökkeş | — | — | K-032. Herkes kendi cihazını ekler |
-| F0.6 | LAN kurulumu ve kontrol: statik IP, sürüm/commit kontrolü, erişim, ham TCP ve HTTP ölçümü, rapor. Herkes tek komut çalıştırır | Devam | Ökkeş | — | — | `uv run ddt-lan ip\|master\|join`, `src/ddt/lan.py`, README "LAN". Localhost'ta 3 düğümle test edildi. IP planı `08`. D-01 ile D-09 bununla ölçülür |
+| F0.6 | LAN kurulumu ve kontrol: statik IP, sürüm/commit kontrolü, erişim, ham TCP ve HTTP ölçümü, rapor. Herkes tek komut çalıştırır | Bitti | Ökkeş | — | — | `uv run ddt-lan ip\|master\| join`, `src/ddt/lan.py`, README "LAN". Localhost'ta 3 düğümle test edildi. IP planı `08`. D-01 ile D-09 bununla ölçülür · 2026-12-10 LAN: 4 makine, `runs/lan/20261210-115706`. Fedora/Mac USB 100M (K-061) |
 
 ## F1 — İletişim altyapısı (M0)
 
@@ -75,20 +75,20 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F6.1 | Zincir yönlendirme: her stage çıktısını sonraki stage'e, gradyanı önceki stage'e gönderir. İlk stage ana düğümde, son stage çıktıyı ana düğüme gönderir | Devam | Ökkeş | F5.3 | — | K-054: yerel güncelleme, /step yok. K-049, K-050. Worker: `worker/pipeline.py` (kuyruk, hesap ve gönderme thread'i), komşular `load_part`'ta. Ana düğüm: `master/results.py`, `master/alerts.py`, `master/y1.py`. Localhost'ta çalışıyor (`LocalCluster`, `--workers local`). İki makine F4.1/F4.2'yi bekliyor |
-| F6.2 | Naive mod (1 micro-batch) ile Küçük MLP uçtan uca eğitim | Devam | Ökkeş | F6.1 | — | Localhost: `uv run ddt-train --method y1 --nodes 2 --micro 1`, 50 adım val B0 ile aynı (`tests/test_y1.py`). Kalan: iki makine |
-| F6.3 | Micro-batch pipeline (GPipe: tüm micro-batch'ler forward, sonra hepsi backward, gradyan biriktir, adım sonunda güncelle) | Devam | Ökkeş | F6.2 | — | K-051: GPipe yerine durmayan akış (logits gelince hemen backward). Localhost: micro=4 B0 ile aynı. Yapay gecikmeli testte W1 ve W2 forward'ları örtüşüyor. Kalan: iki makine |
-| F6.4 | Doğruluk testi: Y1 vs B0 (Küçük, Orta, Büyük, XL) | Devam | Ökkeş | F6.3 | 7 | Localhost: Küçük, Orta, Büyük, XL × 2-4 düğüm B0 ile toleransta. Kalan: iki makine |
+| F6.1 | Zincir yönlendirme: her stage çıktısını sonraki stage'e, gradyanı önceki stage'e gönderir. İlk stage ana düğümde, son stage çıktıyı ana düğüme gönderir | Bitti | Ökkeş | F5.3 | — | K-054: yerel güncelleme, /step yok. K-049, K-050. Worker: `worker/pipeline.py` (kuyruk, hesap ve gönderme thread'i), komşular `load_part`'ta. Ana düğüm: `master/results.py`, `master/alerts.py`, `master/y1.py`. Localhost'ta çalışıyor (`LocalCluster`, `--workers local`). İki makine F4.1/F4.2'yi bekliyor · 2026-12-10 LAN: sen + Çağatay ve 4 makineyle zincir çalıştı |
+| F6.2 | Naive mod (1 micro-batch) ile Küçük MLP uçtan uca eğitim | Bitti | Ökkeş | F6.1 | — | Localhost: `uv run ddt-train --method y1 --nodes 2 --micro 1`, 50 adım val B0 ile aynı (`tests/test_y1.py`). Kalan: iki makine · 2026-12-10 LAN: iki makine ✓ |
+| F6.3 | Micro-batch pipeline (GPipe: tüm micro-batch'ler forward, sonra hepsi backward, gradyan biriktir, adım sonunda güncelle) | Bitti | Ökkeş | F6.2 | — | K-051: GPipe yerine durmayan akış (logits gelince hemen backward). Localhost: micro=4 B0 ile aynı. Yapay gecikmeli testte W1 ve W2 forward'ları örtüşüyor. Kalan: iki makine · 2026-12-10 LAN: iki makine ✓. Micro 2, XL'de 4'ten %12 hızlı (`09`) |
+| F6.4 | Doğruluk testi: Y1 vs B0 (Küçük, Orta, Büyük, XL) | Bitti | Ökkeş | F6.3 | 7 | Localhost: Küçük, Orta, Büyük, XL × 2-4 düğüm B0 ile toleransta. Kalan: iki makine · 2026-12-10 LAN: 4 model, N=2-4, 1000 ve 5000 adım, val B0 ile 5 hane aynı |
 | F6.5 | Y1 yük raporu: 202'deki `X-Queue`, `/step` yanıtındaki hesap/bekleme süresi ve en büyük kuyruk loglanır (`summary.json`, F2.3 gelince JSONL) | Devam | Ökkeş | F6.1 | — | K-050, K-054. Worker `GET /stats`. `runs/<run>/load.jsonl`, `summary.json` → `load` (stage başı hesap/bekleme ms, en büyük kuyruk). JSONL F2.3 gelince |
 
 ## F7 — Y2: katman içi dağıtık eğitim (M2)
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Devam | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. İlk çiftte embedding çıktısı değil token gider, embedding worker'da (K-056) |
-| F7.2 | Küçük MLP uçtan uca eğitim | Devam | Rabia - Çağatay | F7.1 | — | |
+| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Bitti | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. İlk çiftte embedding çıktısı değil token gider, embedding worker'da (K-056) · 2026-12-10 LAN: gerçek makinelerde çalıştı |
+| F7.2 | Küçük MLP uçtan uca eğitim | Bitti | Rabia - Çağatay | F7.1 | — | 2026-12-10 LAN ✓ |
 | F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Devam | Ökkeş - Rabia - Çağatay | F7.2 | — | Yıldız akışında localhost checkpoint maliyeti ölçüldü (09). S-002 ve S-003 ekip kararı bekliyor. |
-| F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Devam | Rabia - Çağatay | F7.2 | 7 | |
+| F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Bitti | Rabia - Çağatay | F7.2 | 7 | 2026-12-10 LAN: 4 model, N=2-4, 1000 ve 5000 adım, val B0 ile 5 hane aynı |
 
 ## F8 — Sıkıştırma (M2)
 
@@ -114,9 +114,9 @@
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
 | F10.1 | Deney koşturucu: config (model, yöntem, düğüm sayısı, sıkıştırma) → çalıştır → logları topla. Run başında `/info` ve ağ ölçümü | Bitti | Selin | F2.3, F1.8 | — | PR #15. `uv run ddt-exp <config.toml> \| --preset matrix` (`src/ddt/experiments.py`, örnek `experiments/matrix.toml` = `09` matrisi, 26 koşu). Koşular `train.run` ile sırayla → `runs/<deney>/<koşu>/`, durum `manifest.jsonl`. Biten koşu atlanır (yeniden başlatılabilir), hata deneyi durdurmaz. Run başı `/info` ve ağ ölçümü `[pre] nodes` verilirse; F1.5/F1.8 merge olmadıysa atlanır. 2026-12-07 localhost'ta 12 koşuluk deneme (b0, b1, y1sim, y2sim, y1). Sıkıştırma boyutu train.py'de alan yok, gelince grid'e eklenir |
-| F10.2 | Doğruluk deneyleri: tüm model × yöntem kombinasyonları | Yapılacak | Ekip | F6.4, F7.4 | 7 | Koordinasyon: Ökkeş |
-| F10.3 | Süre deneyleri: Küçük, Orta, Büyük, XL × B1, Y1, Y2 × düğüm sayısı (`09` matrisi) | Yapılacak | Ekip | F10.1, F10.2 | 7, 8 | Koordinasyon: Ökkeş |
-| F10.4 | Tekrarlar (vakit kalırsa 3) | Yapılacak | Ekip | F10.3 | 8 | K-016. Koordinasyon: Ökkeş |
+| F10.2 | Doğruluk deneyleri: tüm model × yöntem kombinasyonları | Bitti | Ekip | F6.4, F7.4 | 7 | Koordinasyon: Ökkeş · 2026-12-10 LAN: `runs/matrix` (22 koşu, 1000 adım), `runs/full5k` (16 koşu, 5000 adım). Sonuç `09` |
+| F10.3 | Süre deneyleri: Küçük, Orta, Büyük, XL × B1, Y1, Y2 × düğüm sayısı (`09` matrisi) | Bitti | Ekip | F10.1, F10.2 | 7, 8 | Koordinasyon: Ökkeş · 2026-12-10 LAN: K-061 matrisi (18 koşu). Sonuç `09` |
+| F10.4 | Tekrarlar (vakit kalırsa 3) | Yapılacak | Ekip | F10.3 | 8 | K-016. Koordinasyon: Ökkeş · 2026-12-10: yapılmadı, tek ölçüm (± yok) |
 | F10.5 | Analiz: logları birleştir; adım süresi, hesap/iletişim/serileştirme/bekleme dağılımı, aktarılan bayt | Bitti | Selin | F2.3 | 7 | PR #16. `uv run ddt-analyze runs/<deney>` (`src/ddt/analysis.py`) → `analysis/{runs,summary,breakdown}.csv`, `report.md`. Tekrar ortalaması ± std, B1'e göre hız, B0'a göre val farkı, Y1 yük raporu. Süre dağılımı, aktarılan bayt, adım p50/p95 JSONL loglardan (`<koşu>/logs/` veya `logs/<koşu>/`); log yoksa boş kalır. train.py adım başı süre yazmıyor: p50/p95 sadece logdan |
 | F10.6 | Crossover mikro benchmark (K-045): matris boyutu taraması, her boyutta 1 forward+backward pass, 1000 tekrar ortalaması. m4 (lokal 4 thread), m16 (lokal 16 thread, ideal), n (4 düğüm × 4 thread, Y1 ve Y2). n > m olduğu boyutu bul | Devam | Ökkeş | F5, F7.2 | — | Lokal m: `uv run ddt-bench layer\|model` (`src/ddt/bench.py`). Gece ölçümü yapıldı (2026-11-29), lokal m tamam, sonuç `09`. Kalan: dağıtık n. Sonuç F11.3'e |
 
