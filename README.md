@@ -88,6 +88,23 @@ yeniden çalıştır ve `--resume runs/<koşu>/checkpoint.pt` ekle. `--steps`,
 öğrenme oranı takvimi için ilk koşudaki toplam adım sayısı olarak kalır.
 Devam koşusunun raporlarını ayrı tutmak için `--name` kullanabilirsin.
 
+### Otomatik kurtarma (F9.3-F9.5)
+
+```bash
+# worker'lar ana düğüme kaydolur ve onu izler (ana düğüm sunucusu: --master-url portu)
+uv run ddt --role worker --master http://10.10.0.1:8001 --advertise http://10.10.0.2:8000
+# ana düğüm: kesintide 3 kez kurtar, 10.10.0.4 yedek
+uv run ddt-train --method y1 --nodes 3 --workers http://10.10.0.2:8000,http://10.10.0.3:8000 \
+  --master-url http://10.10.0.1:8001 --checkpoint-every 50 --recover 3 \
+  --spares http://10.10.0.4:8000
+```
+
+Bir worker koparsa ana düğüm worker'ları `/health` ile yoklar, ölü olanın yerine
+yedeği (`--spares` veya `/register` ile katılan sağlıklı worker) koyar ve son
+checkpoint'ten devam eder; yedek yoksa ölü worker'ın dönmesini `--recover-wait`
+sn bekler. Ana düğüm çökerse worker'lar durup bekler; ana düğümde aynı komutu
+`--resume auto` ile çalıştırmak son checkpoint'ten devam ettirir.
+
 ## LAN (switch) kurulumu ve kontrol
 
 Switch'te router yok, yani DHCP yok: herkes kablolu arayüzüne elle IP verir. İnternet Wi-Fi'dan devam eder.

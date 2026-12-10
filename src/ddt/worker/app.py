@@ -24,8 +24,8 @@ def create_app(name: str, master: str | None = None, url: str | None = None) -> 
     app = FastAPI(title=f"ddt-worker-{name}")
     app.state.name = name
     app.state.master = master
-    app.state.url = url
     app.state.setup = None
+    app.state.url = url
     init_state(app)
 
     app.include_router(ping_router)

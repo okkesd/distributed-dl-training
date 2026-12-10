@@ -6,6 +6,8 @@ Yöntemler arasında değişen tek şey backend'dir. Veri, batch sırası, lr, d
 Kullanım:
     uv run ddt-train --method b0 --model kucuk --steps 5000 --lr 0.03
     uv run ddt-train --method y2sim --nodes 3 --model orta   # ağsız simülasyon (F3.3)
+    uv run ddt-train --method y1 --workers URL1,URL2 --checkpoint-every 50 --recover 3 \
+        --spares URL3 --master-url URL0   # otomatik kurtarma (F9.3-F9.5, master/recovery.py)
 Çıktı: runs/<name>/{history.csv, summary.json, final.pt, sample.txt}
 """
 import argparse
@@ -13,7 +15,7 @@ import functools
 import csv
 import json
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -49,7 +51,10 @@ class TrainConfig:
     master_host: str = "0.0.0.0"
     master_port: int = 8001
     checkpoint_every: int = 0
-    resume: str | None = None
+    resume: str | None = None  # checkpoint yolu veya "auto": varsa son checkpoint (F9.5)
+    recover: int = 0  # F9.3: kesintide en fazla kaç kez otomatik kurtarma (0: kapalı)
+    spares: str = ""  # F9.4: yedek worker adresleri, virgülle
+    recover_wait: float = 60.0  # yedek yoksa ölü worker'ın dönmesini bekleme (sn)
 
     @property
     def run_name(self) -> str:
@@ -66,7 +71,9 @@ def lr_at(tc: TrainConfig, step: int) -> float:
     return tc.lr * (0.1 if step >= tc.steps // 2 else 1.0)
 
 
-def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params, checkpoint=None):
+def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params, checkpoint=None,
+                 master_app=None):
+    """master_app: kurtarma açıkken (F9.3) denemeler boyunca açık kalan ana düğüm sunucusu."""
     if tc.method == "b0":
         from ddt.model.reference import B0Backend
 
@@ -107,6 +114,9 @@ def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params, checkpoint=No
             if tc.method == "y1":
                 if not tc.master_url:
                     raise ValueError("Uzak Y1 worker'ları için --master-url gerekir")
+            if tc.method == "y1" and master_app is not None:
+                master_url, box = tc.master_url, master_app.state.box
+            elif tc.method == "y1":
                 app = create_master_app()
                 server = start_server(app, tc.master_host, tc.master_port)
                 master_url, box = tc.master_url, app.state.box
@@ -169,6 +179,81 @@ def sample(backend, itos: list[str], valid: torch.Tensor, block: int, n: int = 4
 
 
 def run(tc: TrainConfig) -> dict:
+    from ddt.master.recovery import resolve_resume
+
+    resume = resolve_resume(tc.resume, tc.out_dir, tc.run_name)
+    if tc.resume == "auto":
+        print(f"[{tc.run_name}] --resume auto: "
+              + (f"checkpoint'ten devam ({resume})" if resume else "checkpoint yok, baştan"))
+    tc = replace(tc, resume=resume)
+    if tc.recover > 0:
+        return _run_with_recovery(tc)
+    return _run_attempt(tc)
+
+
+def _run_with_recovery(tc: TrainConfig) -> dict:
+    """F9.3-F9.4: kesintide ölü worker'ı değiştir, son checkpoint'ten devam et (master/recovery.py)."""
+    from ddt.master.recovery import (RECOVERABLE, NoSpareWorker, WorkerPool, alert_on_dead,
+                                     checkpoint_path, split_urls)
+    from ddt.obs import Logger
+
+    if tc.method not in ("y1", "y2"):
+        raise ValueError("Otomatik kurtarma yalnızca Y1 ve Y2 için")
+    remote = tc.workers != "local"
+    pool = WorkerPool(split_urls(tc.workers) if remote else [], split_urls(tc.spares))
+    log = Logger(tc.run_name, "master", "master")
+    app = server = monitor = None
+    if remote and tc.master_url:
+        # Kayıt (F1.7, F9.4 join), health monitor (F1.6) ve Y1 /result denemeler boyunca açık
+        from ddt.master.app import create_master_app, start_server, stop_server
+        from ddt.master.registry import start_monitor
+
+        app = create_master_app()
+        app.state.registry.log = log
+        server = start_server(app, tc.master_host, tc.master_port)
+        monitor = start_monitor(app)
+        pool.registry = app.state.registry
+        alert_on_dead(app.state.registry, lambda: app.state.box, lambda: pool.active)
+
+    history: list = []
+    events: list[dict] = []
+    attempt = 0
+    try:
+        while True:
+            if app is not None:
+                from ddt.master.results import ResultBox
+
+                app.state.box = ResultBox()  # önceki denemenin alert ve sonuçları kalmasın
+            cur = replace(tc, workers=",".join(pool.active)) if remote else tc
+            try:
+                return _run_attempt(cur, app, history, events)
+            except RECOVERABLE as e:
+                if attempt >= tc.recover:
+                    raise
+                attempt += 1
+                failed_at = history[-1][0] if history else None
+                print(f"[kurtarma] deneme {attempt}/{tc.recover}: eğitim durdu: {e!r}")
+                log.event("retry", attempt=attempt, error=repr(e)[:300])
+                swaps = []
+                if remote:
+                    try:
+                        swaps = pool.recover(tc.recover_wait, log=log)
+                    except NoSpareWorker as ns:
+                        raise ns from e
+                ck = checkpoint_path(tc.out_dir, tc.run_name)
+                tc = replace(tc, resume=str(ck) if ck.exists() else None)
+                events.append({"attempt": attempt, "error": repr(e)[:300],
+                               "swaps": [list(s) for s in swaps], "last_eval_step": failed_at})
+    finally:
+        if monitor is not None:
+            monitor.stop()
+        if server is not None:
+            stop_server(server)
+        log.close()
+
+
+def _run_attempt(tc: TrainConfig, master_app=None, history: list | None = None,
+                 recovery: list | None = None) -> dict:
     torch.set_num_threads(tc.threads)
     mcfg = MODELS[tc.model]
     itos, train, valid = data.load(tc.data_dir)
@@ -191,16 +276,23 @@ def run(tc: TrainConfig) -> dict:
         gen.set_state(checkpoint["rng_state"])
 
     params = checkpoint["params"] if checkpoint else get_init(mcfg, tc.seed, tc.data_dir)
-    backend = make_backend(tc, mcfg, params, checkpoint)
+    start = checkpoint["step"] if checkpoint else 0
+    if recovery:
+        recovery[-1]["resumed_step"] = start
+        print(f"[kurtarma] {'checkpoint' if checkpoint else 'baştan'}: adım {start}'den devam, "
+              f"worker'lar: {tc.workers}")
+    backend = make_backend(tc, mcfg, params, checkpoint, master_app)
     try:
-        return _run_training(tc, mcfg, itos, train, valid, backend, gen,
-                             checkpoint["step"] if checkpoint else 0)
+        return _run_training(tc, mcfg, itos, train, valid, backend, gen, start,
+                             history, recovery)
     finally:
         if hasattr(backend, "close"):
             backend.close()
 
 
-def _run_training(tc, mcfg, itos, train, valid, backend, gen, start):
+def _run_training(tc, mcfg, itos, train, valid, backend, gen, start, history=None,
+                  recovery=None):
+    """history: kurtarmada (F9.3) önceki denemenin satırları; `start` sonrası atılır."""
     from ddt.master.checkpoint import save_checkpoint
 
     ex, ey = data.get_batch(valid, mcfg.block_size, tc.eval_windows,
@@ -211,10 +303,15 @@ def _run_training(tc, mcfg, itos, train, valid, backend, gen, start):
     print(f"[{tc.run_name}] {mcfg.name}: {mcfg.n_params:,} parametre, "
           f"batch={tc.batch}, adım={tc.steps}, lr={tc.lr}, thread={tc.threads}")
 
-    history = []  # step, lr, loss, val_loss, train_s
-    val0 = eval_loss(backend, ex, ey)
-    history.append((start, lr_at(tc, start), None, val0, 0.0))
-    print(f"  {start:>7}  val={val0:.4f}")
+    if history is None:
+        history = []  # step, lr, loss, val_loss, train_s
+    history[:] = [h for h in history if h[0] <= start]
+    prior_s = history[-1][4] if history else 0.0  # kurtarmada önceki denemelerin süresi
+    first = history[0][0] if history else start
+    if not history or history[-1][0] != start:
+        val0 = eval_loss(backend, ex, ey)
+        history.append((start, lr_at(tc, start), None, val0, prior_s))
+        print(f"  {start:>7}  val={val0:.4f}")
 
     data_ns = step_ns = 0
     loss_acc, n_acc = 0.0, 0
@@ -233,7 +330,7 @@ def _run_training(tc, mcfg, itos, train, valid, backend, gen, start):
             save_checkpoint(out / "checkpoint.pt", backend, tc, gen)
         if done % tc.eval_every == 0 or done == tc.steps:
             val = eval_loss(backend, ex, ey)
-            train_s = step_ns / 1e9
+            train_s = prior_s + step_ns / 1e9
             history.append((done, lr_at(tc, step), loss_acc / n_acc, val, train_s))
             print(f"  {done:>7}  loss={loss_acc / n_acc:.4f}  val={val:.4f}  "
                   f"t={train_s:.1f}s  {step_ns / 1e6 / (done - start):.2f} ms/adım")
@@ -253,11 +350,13 @@ def _run_training(tc, mcfg, itos, train, valid, backend, gen, start):
         "config": asdict(tc),
         "n_params": mcfg.n_params,
         "val_loss": history[-1][3],
-        "train_s": step_ns / 1e9,
+        "train_s": prior_s + step_ns / 1e9,
         "data_s": data_ns / 1e9,
-        "ms_per_step": step_ns / 1e6 / max(1, tc.steps - start),
+        "ms_per_step": (prior_s * 1e3 + step_ns / 1e6) / max(1, tc.steps - first),
         "torch": torch.__version__,
     }
+    if recovery:  # F9.3: kurtarma geçmişi
+        summary["recovery"] = recovery
     stats = getattr(backend, "stats", None)  # Y1 yük raporu (F6.5)
     if stats:
         with open(out / "load.jsonl", "w") as f:
@@ -293,7 +392,13 @@ def main() -> None:
     p.add_argument("--master-host", default=d.master_host)
     p.add_argument("--master-port", type=int, default=d.master_port)
     p.add_argument("--checkpoint-every", type=int, default=0)
-    p.add_argument("--resume", help="Devam edilecek checkpoint.pt dosyası")
+    p.add_argument("--resume", help="Devam edilecek checkpoint.pt dosyası; 'auto': varsa son "
+                                    "checkpoint (ana düğüm restart, F9.5)")
+    p.add_argument("--recover", type=int, default=d.recover,
+                   help="kesintide en fazla N kez otomatik kurtarma (F9.3)")
+    p.add_argument("--spares", default=d.spares, help="yedek worker adresleri, virgülle (F9.4)")
+    p.add_argument("--recover-wait", type=float, default=d.recover_wait,
+                   help="yedek yoksa ölü worker'ı bekleme süresi, sn")
     a = vars(p.parse_args())
     run(TrainConfig(**{k.replace("-", "_"): v for k, v in a.items()}))
 

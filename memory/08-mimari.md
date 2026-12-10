@@ -67,7 +67,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 
 | Metot | Yol | Girdi | Çıktı | Görev |
 |-------|-----|-------|-------|-------|
-| GET | `/health` | — | `{status, node, role, step, part, busy, queue}`. `step`: `app.state.last_step` (hesap kodu yazarsa) | F1.6 |
+| GET | `/health` | — | `{status, node, role, step, part, busy, queue, master_lost}`. `step`: `app.state.last_step` (hesap kodu yazarsa). `master_lost`: F9.5 | F1.6 |
 | GET | `/info` | — | sistem bilgisi JSON: `ddt-lan` alanları (cpu, cores, ram_gib, os, python, torch, git, ip, nic) + threads, interop_threads, tailnet_ip, hostname | F1.5 |
 | POST | `/setup` | JSON: run, method, model, index, plan, momentum, micro, next_url, prev_url, alert_url, threads (K-057, K-058). Sadece kaydeder | `{ok}` | F4.1 |
 | POST | `/weights` | octet-stream, paketli ağırlık + momentum (K-059). `load_part`'ı çağırır; `/setup` yoksa `409` | `{ok}` | F4.2 |
@@ -86,7 +86,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | Metot | Yol | Görev |
 |-------|-----|-------|
 | POST | `/register` | Worker kaydı `{name, url, info}`. Aynı isim tekrar gelirse güncellenir (yeniden katılma) — F1.7 |
-| GET | `/health` | `{status, node, role, step, workers}`. Worker'lar ana düğümü izler — F9.5 |
+| GET | `/health` | `{status, node, role, boot, step, workers}`. Worker'lar ana düğümü izler, `boot` değişirse yeniden kaydolur — F9.5 |
 | GET | `/workers` | Kayıtlı worker'lar, canlı mı, son health — F1.7 (hata ayıklama) |
 | POST | `/result` | Y1'de son stage çıktısı ve ilk stage gradyanı buraya gelir — F6.1 |
 | POST | `/alert` | Worker hata bildirir (202 gelmedi, kuyruk dolu, hesap hatası). Ana düğüm eğitimi durdurur — K-049 |
@@ -163,9 +163,9 @@ Her düğüm kendi dosyasına yazar: `logs/<run>/<node>.jsonl`
 
 | Durum | Tespit | Davranış |
 |-------|--------|----------|
-| Worker yanıt vermiyor | Timeout / health fail | K-060 uyarınca yalnızca bağlantı kurulamadıysa 1 retry. Son hata eğitimi durdurur. Otomatik checkpoint kurtarma F9.3–F9.5 kapsamında. |
+| Worker yanıt vermiyor | Timeout / health fail | K-060 uyarınca yalnızca bağlantı kurulamadıysa 1 retry. Son hata eğitimi durdurur. `--recover N` ile (F9.3): worker'lar yoklanır, ölü olan yedekle değişir, son checkpoint'ten devam (`master/recovery.py`). |
 | Yeni worker katılıyor | `/register` | Yedek listesine alınır. Bir worker koparsa yerine geçer, yeniden bölme yok (K-034) |
-| Ana düğüm çöktü | Worker'lar ana düğümün `/health`'ine ulaşamıyor | Worker'lar durur, bekler. Ana düğüm checkpoint'ten devam eder, `/setup` + `/weights` ile durumu yeniden yükler. |
+| Ana düğüm çöktü | Worker'lar ana düğümün `/health`'ine ulaşamıyor (3 × 2 sn) | Worker'lar Y1 kuyruğunu durdurur, bekler; ana düğüm dönünce yeniden kaydolur. Ana düğüm `--resume auto` ile son checkpoint'ten devam eder, `/setup` + `/weights` ile durumu yeniden yükler. |
 | Aynı istek iki kez geldi | İstek kimliği | Önbellekteki yanıt döner, tekrar hesaplanmaz/güncellenmez |
 
 ## Düğümler
