@@ -74,7 +74,7 @@ K-048 (geçici): ardışık iki Linear bir çift olarak bölünür. Kod: `model/
 | GET | `/weights` | — | octet-stream, paketli ağırlık + momentum (K-059) | F4.3 |
 | POST | `/forward` | octet-stream (girdi) | octet-stream (çıktı) veya `202` | F5.1 |
 | POST | `/backward` | octet-stream (çıktı gradyanı) | octet-stream (girdi gradyanı) veya `202` | F5.2 |
-| POST | `/step` | JSON: step, lr | `{ok}` | F5.3. Y1'de kullanılmaz (K-054) |
+| POST | `/step` | JSON: step, lr, isteğe bağlı `embedding` (base64 fp32) | `{ok}` | F5.3. Y1'de kullanılmaz (K-054) |
 | GET | `/stats` | — | Y1 adım başı yük raporu | K-050, K-054 |
 | GET | `/ping` | — | `{node, role}` | F0.3 (geçici) |
 
@@ -105,6 +105,8 @@ dosyalarına include_router ile bağlanır.
 
 Geçici /ping endpointi F1.6 kapsamında /health ile değiştirilir.
 Hesap endpointleri K-028 gereği senkron çalışır.
+
+Checkpoint dönüşünde ana düğüm `POST /weights` isteğinde `If-Match` ile beklenen kurulum özetini gönderir (K-057). Worker kurulumu eşleşirse ağırlıkları yükler. Kurulum yoksa `409`, farklıysa `412` döner ve ana düğüm önce `/setup` gönderir. Bu akış ana düğüm ve worker'lar aynı sürümdeyken kullanılır.
 Y1 stage'ler arası iletim şekli F6.1 kapsamında kesinleştirilir.
 
 ## Veri formatı
@@ -125,7 +127,7 @@ Body: ham bayt (`tensor.numpy().tobytes()`), little-endian. Metadata header'lard
 | `X-Lr`, `X-Micros` | `0.03`, `4` | Y1 forward/backward: worker yerel güncelleme (K-054) |
 | `X-Mode` | `train` / `eval` | `eval`: aktivasyon saklanmaz (val loss). Varsayılan `train` |
 
-`(X-Run, X-Step, X-Micro, X-Pair)` bir isteğin kimliğidir. Retry'da çift işlemeyi önler (F9.2).
+Worker, hesap isteklerini uç nokta, `X-Run`, `X-Mode`, `X-Step`, `X-Micro` ve varsa `X-Pair` ile ayırt eder (F9.2). Aynı kimlikle eşzamanlı gelen istekler ilk yanıtı bekler. Başarılı yanıtlar o koşu ve mod için son adım ve bir önceki adım boyunca tekrar kullanılabilir. Daha eski istekler `409` döner. Yeni ağırlık yüklemesi bu önbelleği sıfırlar. Y2, değerlendirme çağrılarına eğitimden ayrı bir sayaç verir.
 
 ## Log şeması (JSONL)
 
@@ -156,7 +158,7 @@ Her düğüm kendi dosyasına yazar: `logs/<run>/<node>.jsonl`
 
 | Durum | Tespit | Davranış |
 |-------|--------|----------|
-| Worker yanıt vermiyor | Timeout / health fail | Retry (S-010). Sonra eğitim durur, parça yedek worker'a son checkpoint'ten yüklenir, o step'ten devam edilir. |
+| Worker yanıt vermiyor | Timeout / health fail | K-060 uyarınca yalnızca bağlantı kurulamadıysa 1 retry. Son hata eğitimi durdurur. Otomatik checkpoint kurtarma F9.3–F9.5 kapsamında. |
 | Yeni worker katılıyor | `/register` | Yedek listesine alınır. Bir worker koparsa yerine geçer, yeniden bölme yok (K-034) |
 | Ana düğüm çöktü | Worker'lar ana düğümün `/health`'ine ulaşamıyor | Worker'lar durur, bekler. Ana düğüm checkpoint'ten devam eder, `/setup` + `/weights` ile durumu yeniden yükler. |
 | Aynı istek iki kez geldi | İstek kimliği | Önbellekteki yanıt döner, tekrar hesaplanmaz/güncellenmez |

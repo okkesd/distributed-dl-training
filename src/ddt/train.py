@@ -45,12 +45,17 @@ class TrainConfig:
     data_dir: str = "data"
     out_dir: str = "runs"
     name: str | None = None
+    master_url: str | None = None
+    master_host: str = "0.0.0.0"
+    master_port: int = 8001
+    checkpoint_every: int = 0
+    resume: str | None = None
 
     @property
     def run_name(self) -> str:
         if self.name:
             return self.name
-        nodes = f"-n{self.nodes}" if self.method.endswith("sim") or self.method == "y1" else ""
+        nodes = f"-n{self.nodes}" if self.method.endswith("sim") or self.method in ("y1", "y2") else ""
         if self.method == "y2sim" and self.topology != "star":
             nodes += f"-{self.topology}"
         return f"{self.method}{nodes}-{self.model}-s{self.steps}-lr{self.lr:g}"
@@ -61,7 +66,7 @@ def lr_at(tc: TrainConfig, step: int) -> float:
     return tc.lr * (0.1 if step >= tc.steps // 2 else 1.0)
 
 
-def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params):
+def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params, checkpoint=None):
     if tc.method == "b0":
         from ddt.model.reference import B0Backend
 
@@ -75,14 +80,55 @@ def make_backend(tc: TrainConfig, mcfg: MLPConfig, params: Params):
 
         return SimBackend(tc.method, mcfg, params, tc.momentum, tc.nodes, tc.micro,
                           tc.topology)
-    if tc.method == "y1":
-        if tc.workers != "local":
-            raise NotImplementedError("uzak worker'a parça yükleme F4.1/F4.2'de; şimdilik --workers local")
-        from ddt.master.y1 import LocalCluster
+    if tc.method in ("y1", "y2"):
+        from ddt.master.app import create_master_app, start_server, stop_server
+        from ddt.master.y1 import LocalCluster, Y1Backend
+        from ddt.master.y2 import Y2Backend
+        from ddt.model.split import plan_y1, plan_y2
 
-        cluster = LocalCluster(tc.nodes)
-        return cluster.backend(mcfg, params, tc.momentum, tc.micro)
-    raise ValueError(f"bilinmeyen yöntem: {tc.method} (Y2: F7)")
+        if tc.nodes < 2:
+            raise ValueError("Dağıtık eğitim için en az iki düğüm gerekir")
+        if tc.topology != "star":
+            raise ValueError("Ağ backend'i yalnızca yıldız Y2 veya zincir Y1 destekler")
+        if checkpoint:
+            plan = (plan_y1 if tc.method == "y1" else plan_y2)(mcfg, tc.nodes)
+            if checkpoint["plan"] != asdict(plan):
+                raise ValueError("Checkpoint bölme planı uyumsuz")
+
+        close = None
+        if tc.workers == "local":
+            cluster = LocalCluster(tc.nodes)
+            workers, master_url, box = cluster.workers, cluster.master_url, cluster.box
+            close = cluster.close
+        else:
+            workers = [w.strip() for w in tc.workers.split(",") if w.strip()]
+            if len(workers) != tc.nodes - 1 or len(set(workers)) != len(workers):
+                raise ValueError("nodes - 1 farklı worker adresi gerekir")
+            if tc.method == "y1":
+                if not tc.master_url:
+                    raise ValueError("Uzak Y1 worker'ları için --master-url gerekir")
+                app = create_master_app()
+                server = start_server(app, tc.master_host, tc.master_port)
+                master_url, box = tc.master_url, app.state.box
+
+                def close():
+                    stop_server(server)
+
+        if tc.method == "y2":
+            return Y2Backend(mcfg, params, tc.momentum, workers, tc.run_name,
+                             tc.threads, on_close=close, checkpoint=checkpoint)
+        try:
+            backend = Y1Backend.over_http(mcfg, params, tc.momentum, workers,
+                                          master_url, box, tc.run_name, tc.micro,
+                                          tc.threads, checkpoint)
+        except Exception:
+            if close is not None:
+                close()
+            raise
+        backend.on_close = close
+        return backend
+
+    raise ValueError(f"bilinmeyen yöntem: {tc.method}")
 
 
 def load_summary(stats: list[dict]) -> dict:
@@ -126,10 +172,37 @@ def run(tc: TrainConfig) -> dict:
     torch.set_num_threads(tc.threads)
     mcfg = MODELS[tc.model]
     itos, train, valid = data.load(tc.data_dir)
-    params = get_init(mcfg, tc.seed, tc.data_dir)
-    backend = make_backend(tc, mcfg, params)
+    from ddt.master.checkpoint import load_checkpoint
+
+    if tc.checkpoint_every < 0:
+        raise ValueError("Checkpoint aralığı negatif olamaz")
+    if (tc.checkpoint_every or tc.resume) and tc.method not in ("y1", "y2"):
+        raise ValueError("Checkpoint yalnızca Y1 ve Y2 için desteklenir")
 
     gen = torch.Generator().manual_seed(tc.seed)  # batch sırası (K-040)
+    checkpoint = load_checkpoint(tc.resume) if tc.resume else None
+    if checkpoint:
+        for key in ("method", "model", "nodes", "micro", "momentum",
+                    "seed", "batch", "steps", "lr", "topology"):
+            if checkpoint["config"].get(key) != getattr(tc, key):
+                raise ValueError(f"Checkpoint ayarı uyumsuz: {key}")
+        if not 0 <= checkpoint["step"] <= tc.steps or "rng_state" not in checkpoint:
+            raise ValueError("Checkpoint adımı veya batch RNG durumu geçersiz")
+        gen.set_state(checkpoint["rng_state"])
+
+    params = checkpoint["params"] if checkpoint else get_init(mcfg, tc.seed, tc.data_dir)
+    backend = make_backend(tc, mcfg, params, checkpoint)
+    try:
+        return _run_training(tc, mcfg, itos, train, valid, backend, gen,
+                             checkpoint["step"] if checkpoint else 0)
+    finally:
+        if hasattr(backend, "close"):
+            backend.close()
+
+
+def _run_training(tc, mcfg, itos, train, valid, backend, gen, start):
+    from ddt.master.checkpoint import save_checkpoint
+
     ex, ey = data.get_batch(valid, mcfg.block_size, tc.eval_windows,
                             torch.Generator().manual_seed(tc.seed + 1))  # sabit val (K-041)
 
@@ -140,12 +213,12 @@ def run(tc: TrainConfig) -> dict:
 
     history = []  # step, lr, loss, val_loss, train_s
     val0 = eval_loss(backend, ex, ey)
-    history.append((0, lr_at(tc, 0), None, val0, 0.0))
-    print(f"  {0:>7}  val={val0:.4f}")
+    history.append((start, lr_at(tc, start), None, val0, 0.0))
+    print(f"  {start:>7}  val={val0:.4f}")
 
     data_ns = step_ns = 0
     loss_acc, n_acc = 0.0, 0
-    for step in range(tc.steps):
+    for step in range(start, tc.steps):
         t0 = time.perf_counter_ns()
         x, y = data.get_batch(train, mcfg.block_size, tc.batch, gen)
         t1 = time.perf_counter_ns()
@@ -156,12 +229,14 @@ def run(tc: TrainConfig) -> dict:
         loss_acc += loss
         n_acc += 1
         done = step + 1
+        if tc.checkpoint_every and (done % tc.checkpoint_every == 0 or done == tc.steps):
+            save_checkpoint(out / "checkpoint.pt", backend, tc, gen)
         if done % tc.eval_every == 0 or done == tc.steps:
             val = eval_loss(backend, ex, ey)
             train_s = step_ns / 1e9
             history.append((done, lr_at(tc, step), loss_acc / n_acc, val, train_s))
             print(f"  {done:>7}  loss={loss_acc / n_acc:.4f}  val={val:.4f}  "
-                  f"t={train_s:.1f}s  {step_ns / 1e6 / done:.2f} ms/adım")
+                  f"t={train_s:.1f}s  {step_ns / 1e6 / (done - start):.2f} ms/adım")
             loss_acc, n_acc = 0.0, 0
 
     final = backend.params()
@@ -180,7 +255,7 @@ def run(tc: TrainConfig) -> dict:
         "val_loss": history[-1][3],
         "train_s": step_ns / 1e9,
         "data_s": data_ns / 1e9,
-        "ms_per_step": step_ns / 1e6 / tc.steps,
+        "ms_per_step": step_ns / 1e6 / max(1, tc.steps - start),
         "torch": torch.__version__,
     }
     stats = getattr(backend, "stats", None)  # Y1 yük raporu (F6.5)
@@ -189,8 +264,6 @@ def run(tc: TrainConfig) -> dict:
             f.writelines(json.dumps(r) + "\n" for r in stats)
         summary["load"] = load_summary(stats)
     (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
-    if hasattr(backend, "close"):
-        backend.close()
     print(f"  bitti: val={summary['val_loss']:.4f}  {summary['ms_per_step']:.2f} ms/adım  → {out}")
     print("  örnek:\n" + "\n".join("    " + s for s in text.splitlines()[:6]))
     return summary
@@ -216,6 +289,11 @@ def main() -> None:
     p.add_argument("--out-dir", default=d.out_dir)
     p.add_argument("--workers", default=d.workers)
     p.add_argument("--name", default=None)
+    p.add_argument("--master-url", help="Uzak Y1 worker'larından erişilebilen ana düğüm URL'si")
+    p.add_argument("--master-host", default=d.master_host)
+    p.add_argument("--master-port", type=int, default=d.master_port)
+    p.add_argument("--checkpoint-every", type=int, default=0)
+    p.add_argument("--resume", help="Devam edilecek checkpoint.pt dosyası")
     a = vars(p.parse_args())
     run(TrainConfig(**{k.replace("-", "_"): v for k, v in a.items()}))
 

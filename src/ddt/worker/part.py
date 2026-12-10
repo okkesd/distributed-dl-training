@@ -15,9 +15,11 @@ from ddt.model.config import MLPConfig
 from ddt.model.params import Params
 from ddt.model.split import Y1Plan, Y1Stage, Y2Plan, Y2Shard
 from ddt.worker.pipeline import Pipeline
+from ddt.worker.replay import RequestReplay
 
 
 def init_state(app: FastAPI) -> None:
+    app.state.replay = RequestReplay()
     app.state.part = None  # Y1Stage | Y2Shard
     app.state.lock = threading.Lock()  # K-028: aynı anda tek hesap
     app.state.pipe = None  # Pipeline | None (Y1 zinciri)
@@ -39,6 +41,7 @@ def load_part(app: FastAPI, method: str, cfg: MLPConfig, plan: Y1Plan | Y2Plan, 
     close_part(app)
     with app.state.lock:
         app.state.part = part
+        app.state.replay = RequestReplay()
     if method == "y1" and next_url and prev_url:
         app.state.pipe = Pipeline(app.state.name, part, app.state.lock, next_url, prev_url,
                                   alert_url, maxsize=2 * micro)  # K-050
