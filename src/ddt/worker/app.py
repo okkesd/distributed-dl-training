@@ -16,6 +16,7 @@ from ddt.worker.health import router as health_router
 from ddt.worker.health import start_register
 from ddt.worker.part import init_state
 from ddt.worker.ping import router as ping_router
+from ddt.worker.weights import router as weights_router
 
 
 def create_app(name: str, master: str | None = None, url: str | None = None) -> FastAPI:
@@ -24,12 +25,14 @@ def create_app(name: str, master: str | None = None, url: str | None = None) -> 
     app.state.name = name
     app.state.master = master
     app.state.url = url
+    app.state.setup = None
     init_state(app)
 
     app.include_router(ping_router)
     app.include_router(health_router)
     app.include_router(net_router)
     app.include_router(compute_router)
+    app.include_router(weights_router)
 
     if master and url:
         start_register(app)

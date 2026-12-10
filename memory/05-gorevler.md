@@ -22,14 +22,14 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F1.1 | FastAPI worker server iskeleti; endpoint listesinin kesinleştirilip `08`'e yazılması | Devam | Rabia - Çağatay | F0.3 | 0 | Taslak liste `08`'de |
-| F1.2 | Tensör serileştirme: `encode(tensor) -> (bytes, headers)`, `decode(bytes, headers) -> tensor`. `application/octet-stream`, ham fp32. Birim test (shape, dtype, değer) | Yapılacak | Rabia | F0.3 | — | Header'lar `08`'de. Taslak `net/serialize.py`'de (Ökkeş, F5 için, 2026-12-03). İçi geliştirilebilir, **imza sabit**: F5 kullanıyor |
-| F1.3 | FastAPI'yi tailnet IP'sine bağlama; iki bilgisayar arası ilk istek-yanıt | Devam | Rabia - Çağatay | F0.5, F1.1 | 1 | |
-| F1.4 | Ortak HTTP client: `httpx` kalıcı bağlantı (keep-alive), timeout parametresi, istek başı süre ölçümü | Yapılacak | Çağatay | F1.2 | — | |
-| F1.5 | `GET /info`: CPU modeli, çekirdek, RAM, thread ayarı, OS, Python/torch sürümü, tailnet IP. Ana düğüm tüm worker'lardan toplayıp run loguna yazar | İncelemede | Selin | F1.1, F1.3 | 2 | PR #18 (#13). `worker/health.py` `GET /info` (lan.node_info + thread, tailnet IP; önbellekli). Ana düğüm: `master/registry.py` `collect_info(registry, log)` → run logunda `info` olayı. Ana düğüm döngüsünde çağrılması F6/F7 sahibinde |
-| F1.6 | `GET /health` + ana düğümde periyodik health check (aralık S-010) | İncelemede | Selin | F1.1, F1.3 | 2 | PR #18 (#13). Worker `GET /health` (async, hesap sürerken de yanıt verir). Ana düğüm `HealthMonitor` / `start_monitor(app, interval, timeout, max_fails)`, ölüde `registry.on_dead` (F9.3). Değerler parametre, öneri S-010'da. `/ping` kaldırılmadı (F1.1 sahibinde) |
-| F1.7 | Dinamik kayıt: worker açılışta ana düğüme `POST /register` yapar; ana düğüm aktif worker listesini tutar | İncelemede | Selin | F1.5, F1.6 | 2 | PR #18 (#13). K-013. `ddt --role worker --master URL [--advertise URL]` açılışta kaydolur, ana düğüm yoksa 2 sn'de bir dener. `Registry`: `urls()`, `wait_for(n)`, `on_join`, `on_dead`. Ana düğüm `GET /workers`. Ana düğüm CLI (`run`) henüz yok (F6/F7) |
-| F1.8 | Ağ ölçüm aracı: düğüm çiftleri arası RTT ve bant genişliği (farklı boyutta tensör gönder-al). Her deneyden önce çalışır, sonucu loga yazar | İncelemede | Selin | F1.4 | — | PR #18 (#14). Öncelikli: ekip tailnet'e katılınca herkes ana düğüme `iperf3` ile ölçsün, sonuç `08` düğüm tablosuna. LAN ölçümü `ddt-lan` ile yapılıyor (F0.6, iperf3 gerekmez); deney öncesi otomatik ölçüm ve tailnet kısmı kalıyor. S-020 buna bağlı. 2026-12-05: `uv run ddt-net --nodes ad=URL ...` (`net/measure.py`, `net/endpoints.py`). Worker ve ana düğümde `/net/ping`, `/net/sink`, `/net/measure`; çift a→b ölçümünü a yapar. RTT, boyut başı süre, fit (sabit ms, MB/s), `net` olayı, `link_mb_s` → `NodeProfile.mb_s` (F4.5). F1.4 beklenmedi, düz `httpx`; F1.4 gelince ona geçer. Kalan: tailnet/LAN'da gerçek ölçüm, F10.1'den otomatik çağrı |
+| F1.1 | FastAPI worker server iskeleti; endpoint listesinin kesinleştirilip `08`'e yazılması | Bitti | Rabia - Çağatay | F0.3 | 0 | Worker iskeleti PR #4, endpoint ve router yapısı PR #5 ile main'e alındı. |
+| F1.2 | Tensör serileştirme: `encode(tensor) -> (bytes, headers)`, `decode(bytes, headers) -> tensor`. `application/octet-stream`, ham fp32. Birim test (shape, dtype, değer) | Devam | Rabia | F0.3 | — | Header'lar `08`'de. Taslak `net/serialize.py`'de (Ökkeş, F5 için, 2026-12-03). İçi geliştirilebilir, **imza sabit**: F5 kullanıyor |
+| F1.3 | FastAPI'yi tailnet IP'sine bağlama; iki bilgisayar arası ilk istek-yanıt | Bitti | Rabia - Çağatay | F0.5, F1.1 | 1 | İki fiziksel cihazla tailnet bağlantısı doğrulandı (7515f14, PR #4). |
+| F1.4 | Ortak HTTP client: `httpx` kalıcı bağlantı (keep-alive), timeout parametresi, istek başı süre ölçümü | Devam | Çağatay | F1.2 | — | |
+| F1.5 | `GET /info`: CPU modeli, çekirdek, RAM, thread ayarı, OS, Python/torch sürümü, tailnet IP. Ana düğüm tüm worker'lardan toplayıp run loguna yazar | Yapılacak | Selin | F1.1, F1.3 | 2 | |
+| F1.6 | `GET /health` + ana düğümde periyodik health check (aralık S-010) | Yapılacak | Selin | F1.1, F1.3 | 2 | |
+| F1.7 | Dinamik kayıt: worker açılışta ana düğüme `POST /register` yapar; ana düğüm aktif worker listesini tutar | Yapılacak | Selin | F1.5, F1.6 | 2 | K-013 |
+| F1.8 | Ağ ölçüm aracı: düğüm çiftleri arası RTT ve bant genişliği (farklı boyutta tensör gönder-al). Her deneyden önce çalışır, sonucu loga yazar | Yapılacak | Selin | F1.4 | — | Öncelikli: ekip tailnet'e katılınca herkes ana düğüme `iperf3` ile ölçsün, sonuç `08` düğüm tablosuna. LAN ölçümü `ddt-lan` ile yapılıyor (F0.6, iperf3 gerekmez); deney öncesi otomatik ölçüm ve tailnet kısmı kalıyor. S-020 buna bağlı |
 
 ## F2 — Model ve baseline (M0)
 
@@ -55,10 +55,10 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Yapılacak | Rabia | F1.1, F3.1, F3.2 | 5 | Parçayı `worker/part.py` `load_part` ile kurar. F5 gerçek koşusu bunu bekliyor. Sözleşme K-057, K-058 |
-| F4.2 | `POST /weights`: ana düğüm başlangıç ağırlıklarını (veya checkpoint'i) worker'a yükler | Yapılacak | Rabia | F1.2, F4.1 | 5 | `load_part(..., params, opt_state)` çağırır, tensörler `net/serialize.py` ile. F5/F6 gerçek koşusu bunu bekliyor. Format K-059 (`encode_params`/`decode_params`) |
-| F4.3 | `GET /weights`: ana düğüm worker'dan güncel parçayı çeker | Yapılacak | Çağatay | F4.2 | 5 | Checkpoint için. `export_part` kullanır (ağırlık + momentum, F5.5). Format K-059 |
-| F4.4 | Ana düğümde checkpoint: tüm parçaları birleştirip `step` ile diske kaydet; checkpoint'ten yükleme | Yapılacak | Çağatay | F4.3 | 5 | Sıklık S-002, S-015 |
+| F4.1 | `POST /setup`: worker'a rolü, stage/parça bilgisi, sonraki/önceki düğüm adresleri gönderilir | Devam | Rabia | F1.1, F3.1, F3.2 | 5 | Ayarı kaydeder. Parçayı `POST /weights` kurar. Sözleşme K-057, K-058 |
+| F4.2 | `POST /weights`: ana düğüm başlangıç ağırlıklarını (veya checkpoint'i) worker'a yükler | Devam | Rabia | F1.2, F4.1 | 5 | `load_part(..., params, opt_state)` çağırır, tensörler `net/serialize.py` ile. F5/F6 gerçek koşusu bunu bekliyor. Format K-059 (`encode_params`/`decode_params`) |
+| F4.3 | `GET /weights`: ana düğüm worker'dan güncel parçayı çeker | Devam | Çağatay | F4.2 | 5 | Checkpoint için. `export_part` kullanır (ağırlık + momentum, F5.5). Format K-059 |
+| F4.4 | Ana düğümde checkpoint: tüm parçaları birleştirip `step` ile diske kaydet; checkpoint'ten yükleme | Devam | Çağatay | F4.3 | 5 | Y1/Y2 devamı ve aynı kurulumun yeniden kullanımı test edildi (K-057). Koşu aralığı `--checkpoint-every` ile seçilir. Ekip varsayılanı S-015. |
 | F4.5 | Düğüm profili: worker `/setup`'ta kısa matmul benchmark'ı (gflops), ağ hızı F1.8'den (MB/s). Ana düğüm profillerle `plan_y1`/`plan_y2` çağırır, `order`'a göre stage/parça atar | Yapılacak | — | F4.1, F1.8 | — | S-026. Kod tarafı F3'te hazır (opsiyonel parametre) |
 
 ## F5 — Worker hesap altyapısı (M1)
@@ -85,10 +85,10 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Yapılacak | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. İlk çiftte embedding çıktısı değil token gider, embedding worker'da (K-056) |
-| F7.2 | Küçük MLP uçtan uca eğitim | Yapılacak | Rabia - Çağatay | F7.1 | — | |
-| F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Yapılacak | Ökkeş - Rabia - Çağatay | F7.2 | — | S-002, S-003 |
-| F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Yapılacak | Rabia - Çağatay | F7.2 | 7 | |
+| F7.1 | Yıldız akışı: ana düğüm girdiyi worker'lara dağıtır (scatter), çıktıları toplar (gather). Ana düğüm kendi parçasını paralel hesaplar | Devam | Rabia - Çağatay | F5.3 | — | Worker tarafı hazır (F5): `/forward`, `/backward`, `X-Pair` header'ı. Referans akış `model/sim.py` `Y2Sim`. İlk çiftte embedding çıktısı değil token gider, embedding worker'da (K-056) |
+| F7.2 | Küçük MLP uçtan uca eğitim | Devam | Rabia - Çağatay | F7.1 | — | |
+| F7.3 | Ağırlık senkron sıklığı ve Y2'de pipeline kullanılıp kullanılmayacağına karar | Devam | Ökkeş - Rabia - Çağatay | F7.2 | — | Yıldız akışında localhost checkpoint maliyeti ölçüldü (09). S-002 ve S-003 ekip kararı bekliyor. |
+| F7.4 | Doğruluk testi: Y2 vs B0 (Küçük, Orta, Büyük, XL) | Devam | Rabia - Çağatay | F7.2 | 7 | |
 
 ## F8 — Sıkıştırma (M2)
 
@@ -102,12 +102,12 @@
 
 | No | Görev | Durum | Kişi | Bağımlı | Eski | Not |
 |----|-------|-------|------|---------|------|-----|
-| F9.1 | Timeout ve retry politikası: yanıt gelmezse kaç kez, ne kadar beklenir | Yapılacak | Çağatay | F6.2, F7.2 | 9 | S-010 |
-| F9.2 | İdempotency: her istekte `X-Step`, `X-Micro`, `X-Run`. Aynı istek iki kez gelirse tekrar hesaplanmaz/uygulanmaz | Yapılacak | Çağatay | F9.1 | 9 | Retry'da çift güncellemeyi önler |
+| F9.1 | Timeout ve retry politikası: yanıt gelmezse kaç kez, ne kadar beklenir | Devam | Çağatay | F6.2, F7.2 | 9 | K-060 Y1/Y2 eğitim isteklerinde uygulandı. Bağlantı hatasında tek retry, aktarım hatası ve HTTP yanıtında retry yapılmaması test edildi. Tailnet doğrulaması D-20. |
+| F9.2 | İdempotency: her istekte `X-Step`, `X-Micro`, `X-Run`. Aynı istek iki kez gelirse tekrar hesaplanmaz/uygulanmaz | Devam | Çağatay | F9.1 | 9 | Worker aynı kimlikli hesap isteklerinde yanıtı yeniden kullanır. Eşzamanlı tekrar, eski adım ve Y1/Y2 B0 sonuçları test edildi. Retry politikası F9.1. |
 | F9.3 | Worker kopması: ana düğüm fark eder (health/timeout), eğitimi durdurur, parçayı başka worker'a son checkpoint'ten yükler (reassign), o step'ten devam eder | Yapılacak | Selin | F9.1, F4.4, F1.7 | 9 | |
 | F9.4 | Join: yeni worker `/register` ile katılır, yedek listesine alınır. Bir worker koparsa onun yerine geçer | Yapılacak | Selin | F9.3 | 9 | K-034. Yeniden bölme yok |
 | F9.5 | Ana düğüm çökmesi: worker'lar ana düğümü kaybedince işi durdurur ve bekler. Ana düğüm açılınca checkpoint'ten devam eder | Yapılacak | Selin | F4.4 | 9 | K-014 |
-| F9.6 | Kesinti simülasyonu: worker kill, ağ gecikmesi/paket kaybı, ana düğüm restart. Her senaryoda son model B0 ile toleransta aynı olmalı | Yapılacak | Selin - Çağatay | F9.3, F9.4, F9.5 | 9 | |
+| F9.6 | Kesinti simülasyonu: worker kill, ağ gecikmesi/paket kaybı, ana düğüm restart. Her senaryoda son model B0 ile toleransta aynı olmalı | Devam | Selin - Çağatay | F9.3, F9.4, F9.5 | 9 | Y1/Y2 worker veya ana düğüm süreci kaybı, simüle bağlantı hatası ve localhost TCP yanıt kopması sonrası elle checkpoint kurtarma B0 ile doğrulandı. Tailnet ve F9.3–F9.5 otomatik kurtarma açık. |
 
 ## F10 — Deneyler (M4)
 

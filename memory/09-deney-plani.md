@@ -254,6 +254,25 @@ Tahmini etki (ölçülmedi, iperf3 + F6/F7 ile doğrulanacak):
 - **Embedding çıktısı her ağda kazandırır.** Y2 XL'de adım başı ~6 MB yayının ~5.8 MB'ı kalkar: 2.5G'de ~20 ms, 1G'de ~50 ms/adım. Y1'de embedding gönderilmez (stage 0 ana düğümde).
 - Öneri (F8.3'e girdi): embedding çıktısı her zaman sıkıştırılır; diğerleri link < ~100 MB/s ise. Karar iperf3'ten sonra.
 
+## Y2 yıldız checkpoint ölçümü (2026-12-09)
+
+Ana düğüm ve bir worker aynı Fedora makinesinde localhost HTTP üzerinden
+çalıştı. Düğüm başına 2 Torch thread, batch 32 ve seed 42 kullanıldı.
+Sentetik batch'lerle iki ısınma adımından sonra beş örneğin medyanı alındı.
+Adım süresi checkpoint hariç. Checkpoint süresi worker ağırlığı ve momentum
+çekmeyi, birleştirmeyi ve `fsync` dahil atomik disk kaydını içerir.
+
+| Model | Eğitim adımı (ms) | Checkpoint (ms) | Checkpoint dosyası (MB, ondalık) |
+|-------|-------------------|-----------------|----------------------------------|
+| Küçük | 11,83 | 18,68 | 8,82 |
+| Orta | 32,55 | 161,01 | 68,70 |
+| Büyük | 61,43 | 484,79 | 271,58 |
+
+Büyük modelde bir checkpoint yaklaşık sekiz eğitim adımı sürdü. Ölçüm,
+tam ağırlıkların her adımda çekilmesini gerektirmeyen başlangıç önerisini
+destekliyor (S-002, S-015). Pipeline karşılaştırması ve tailnet ölçümü bu
+deneyin kapsamında değildi.
+
 ## Deney matrisi
 
 Doğruluk testi her kombinasyon için hız ölçümünden önce geçmeli (K-012).

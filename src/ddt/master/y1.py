@@ -14,9 +14,11 @@ Parça yükleme (`setup`) ve çekme (`fetch`) F4'ün işi; gelene kadar `local_c
 worker açar ve `load_part`/`export_part`'ı doğrudan çağırır.
 """
 import socket
+from dataclasses import asdict
 from collections.abc import Callable
 
 import httpx
+from ddt.net.client import HTTPClient
 import torch
 
 from ddt.master.results import Aborted, ResultBox, result_key
@@ -24,9 +26,10 @@ from ddt.model import ops
 from ddt.model.config import MLPConfig
 from ddt.model.params import Params
 from ddt.model.split import NodeProfile, Y1Plan, Y1Stage, merge_y1, plan_y1, split_y1
-from ddt.net.serialize import encode
+from ddt.net.serialize import decode_params, encode
+from ddt.net.worker_setup import load_worker_weights
 
-# S-010 kararına kadar geçici
+# K-060: kabul edilmiş Y1 işinin sonucunu bekleme süresi.
 RESULT_TIMEOUT_S = 30.0
 
 # setup(stage, adres, parça, next_url, prev_url, alert_url) ; fetch(stage, adres) -> parça
@@ -38,7 +41,8 @@ class Y1Backend:
     def __init__(self, cfg: MLPConfig, params: Params, momentum: float, workers: list[str],
                  master_url: str, box: ResultBox, setup: SetupFn, fetch: FetchFn | None = None,
                  micro: int = 4, profiles: list[NodeProfile] | None = None,
-                 timeout: float = RESULT_TIMEOUT_S):
+                 timeout: float = RESULT_TIMEOUT_S, run: str = "y1"):
+        self.run = run
         self.name = "y1"
         self.cfg, self.micro, self.box, self.timeout, self.fetch = cfg, micro, box, timeout, fetch
         self.plan: Y1Plan = plan_y1(cfg, len(workers) + 1, profiles)
@@ -53,21 +57,46 @@ class Y1Backend:
             nxt = f"{self.addr[s + 1]}/forward" if s < n - 1 else f"{master_url}/result"
             prv = f"{self.addr[s - 1]}/backward" if s > 1 else f"{master_url}/result"
             setup(s, self.addr[s], parts[s], nxt, prv, f"{master_url}/alert")
-        self.client = httpx.Client(timeout=timeout)
+        self.client = HTTPClient()
         self.step_no = 0
         self.eval_no = 0
         self._reports: dict[int, dict] = {}  # adım başı yük raporu (K-050, F6.5)
         self._master_q: dict[int, int] = {}
         self.on_close: Callable[[], None] | None = None
 
+    @classmethod
+    def over_http(cls, cfg, params, momentum, workers, master_url, box,
+                  run, micro, threads, checkpoint=None):
+        plan = plan_y1(cfg, len(workers) + 1)
+        with HTTPClient() as client:
+            def setup(index, url, part, nxt, prv, alert):
+                settings = {
+                    "run": run, "method": "y1", "model": cfg.name,
+                    "index": index, "plan": asdict(plan), "momentum": momentum,
+                    "micro": micro, "threads": threads, "next_url": nxt,
+                    "prev_url": prv, "alert_url": alert,
+                }
+                state = checkpoint["part_momentum"][index] if checkpoint else None
+                load_worker_weights(client, url, settings, part, state,
+                                    resume=checkpoint is not None)
+
+            backend = cls(cfg, params, momentum, workers, master_url, box, setup,
+                          micro=micro, run=run)
+
+        if checkpoint:
+            backend.stage0.opt.load_state(checkpoint["part_momentum"][0])
+            backend.step_no = checkpoint["step"]
+        return backend
+
     # --- iletişim ------------------------------------------------------------
 
     def _send(self, url: str, t: torch.Tensor, mode: str, step: int, micro: int,
               extra: dict | None = None) -> int:
         body, h = encode(t)
-        h.update({"X-Mode": mode, "X-Step": str(step), "X-Micro": str(micro), **(extra or {})})
+        h.update({"X-Run": self.run, "X-Mode": mode, "X-Step": str(step),
+                  "X-Micro": str(micro), **(extra or {})})
         try:
-            r = self.client.post(url, content=body, headers=h)
+            r = self.client.post_training(url, content=body, headers=h)
         except httpx.HTTPError as e:
             raise Aborted(f"gönderilemedi: {url}: {e!r}") from e
         if r.status_code != 202:
@@ -139,9 +168,15 @@ class Y1Backend:
         return ops.cross_entropy(self.logits(x), y).item()
 
     def params(self) -> Params:
-        if self.fetch is None:
-            raise NotImplementedError("worker ağırlıklarını çekmek F4.3'te (GET /weights)")
-        parts = [self.stage0.p] + [self.fetch(s, self.addr[s]) for s in range(1, self.plan.n)]
+        parts = [self.stage0.p]
+        for s, url in enumerate(self.addr[1:], 1):
+            if self.fetch is not None:
+                parts.append(self.fetch(s, url))
+            else:
+                response = self.client.get(url + "/weights")
+                response.raise_for_status()
+                params, _ = decode_params(response.content, response.headers)
+                parts.append(params)
         return merge_y1(parts)
 
     def close(self) -> None:

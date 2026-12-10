@@ -44,7 +44,7 @@
 | D-17 | 4 stage, 4 micro'da balon payı ~%43 (GPipe teorisi). K-051 ile daha az olmalı | `09` | Stage `idle_ms` / adım süresi | |
 | D-18 | Kuyruk adım başı en fazla 2×micro (8), XL'de ~30 MB | K-050 | `max_queue` | |
 | D-19 | 4 model × 2-4 düğüm sonucu B0 ile toleransta (localhost) | F6.4 | Aynı test gerçek makinelerde | |
-| D-20 | Zaman aşımı 30 sn, 1 yeniden deneme yeterli (tailnet dahil) | K-051, S-010 | Worker kill, ağ kesme, yavaş link | |
+| D-20 | Faz başına 30 sn HTTP zaman aşımı ve bağlantı kurulamıyorsa 1 yeniden deneme yeterli (tailnet dahil) | K-060 | Worker kill, ağ kesme, yavaş link ve yanıt kaybı | |
 | D-21 | Localhost testlerinde tüm düğümler aynı süreçte, thread'leri paylaşıyor; süreler anlamsız | F6 | Ayrı makinelerde aynı koşu | |
 | D-22 | Y1 tahminleri: XL 2.5G N=3 ~1.3-1.5× monolitten hızlı | `09` LAN tahmini | Y1 XL koşusu | |
 | D-31 | Yerel güncelleme (K-054) `/step` turunu kaldırır: LAN'da ~0.2 ms + güncelleme, tailnet'te ~126 ms/adım kazanç | K-054 | Y1 adım süresi, `update_ns` | |
