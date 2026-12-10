@@ -10,28 +10,28 @@
 
 | No | Varsayım | Kaynak | Nasıl test edilir | Sonuç |
 |----|----------|--------|-------------------|-------|
-| D-01 | Worker'lar birbirine doğrudan erişebilir (firewall, tailnet ACL). Y1 zinciri buna dayanır | K-049 | Her worker'dan diğerine `curl http://<ip>:8000/ping` | |
-| D-02 | Tüm makineler little-endian (x86, Apple Silicon) | `net/serialize.py` | `/info` veya `python -c "import sys; print(sys.byteorder)"` | |
-| D-03 | Herkes aynı Python/torch sürümü (`uv.lock`) | K-018 | `/info` | |
-| D-04 | Ağ kartları: Ökkeş 2.5G (RTL8125), biri 1G, üçüncüsü bilinmiyor | S-007 | `ethtool <arayüz>` / sistem bilgisi | |
+| D-01 | Worker'lar birbirine doğrudan erişebilir (firewall, tailnet ACL). Y1 zinciri buna dayanır | K-049 | Her worker'dan diğerine `curl http://<ip>:8000/ping` | 2026-12-07, 2 düğüm (Ökkeş-Çağatay) LAN: iki yön erişim var. Ökkeş'te firewalld `public` zone 8000'i kesiyordu, `enp3s0` → `trusted` ile çözüldü. Worker-worker 3+ düğümle kalan · 2026-12-10, 4 düğüm (`runs/lan/20261210-115706`): 4 düğüm her yönde erişiyor, HTTP RTT 0.9-2.9 ms. |
+| D-02 | Tüm makineler little-endian (x86, Apple Silicon) | `net/serialize.py` | `/info` veya `python -c "import sys; print(sys.byteorder)"` | 2026-12-07: Ökkeş, Çağatay ✓. Rabia, Selin kalan · 2026-12-10, 4 düğüm (`runs/lan/20261210-115706`): 4 makine ✓ (Mac M1 dahil). |
+| D-03 | Herkes aynı Python/torch sürümü (`uv.lock`) | K-018 | `/info` | 2026-12-07: torch 2.15.0+cpu, uv.lock aynı. Python yama farkı: Ökkeş 3.11.2, Çağatay 3.11.9 · 2026-12-10, 4 düğüm (`runs/lan/20261210-115706`): Python 3.11.2/3.11.9, torch 2.15.0 (Mac arm build, +cpu yok), uv.lock aynı. Commit farklı çıktı (herkes main'e geçmeli). |
+| D-04 | Ağ kartları: Ökkeş 2.5G (RTL8125), biri 1G, üçüncüsü bilinmiyor | S-007 | `ethtool <arayüz>` / sistem bilgisi | 2026-12-07: Ökkeş 2500, Çağatay 1000 Mb/s. Rabia, Selin kalan · 2026-12-10, 4 düğüm (`runs/lan/20261210-115706`): Fedora ve Mac'te ethernet yok, USB adaptör 100 Mb/s. Hiçbir çift 2.5G değil. |
 
 ## Ağ
 
 | No | Varsayım | Kaynak | Nasıl test edilir | Sonuç |
 |----|----------|--------|-------------------|-------|
-| D-05 | Etkin bant genişliği 1G = 117 MB/s, 2.5G = 294 MB/s | `09` LAN tahmini | `iperf3` her düğüm çifti, iki yön (F1.8) | |
+| D-05 | Etkin bant genişliği 1G = 117 MB/s, 2.5G = 294 MB/s | `09` LAN tahmini | `iperf3` her düğüm çifti, iki yön (F1.8) | 2026-12-07, `ddt-lan` ham TCP: Ökkeş↔Çağatay (1G) iki yön 117 MB/s ✓. 2.5G çift kalan · 2026-12-10, 4 düğüm (`runs/lan/20261210-115706`): 1G çift 117-118 MB/s ✓. 100M düğümlerle her çift 12 MB/s. 2.5G çift yok. |
 | D-06 | Tailnet RTT: Rabia 126 ms (Wi-Fi, tek ölçüm) | `08` düğüm tablosu | `ping`, `iperf3`; kablolu ve Wi-Fi ayrı | |
-| D-07 | 2.5G port full-duplex: aynı anda gönderme + alma tam hız | `09` crossover tablosu | `iperf3 --bidir` | |
+| D-07 | 2.5G port full-duplex: aynı anda gönderme + alma tam hız | `09` crossover tablosu | `iperf3 --bidir` | 2026-12-07: 1G çiftte aynı anda 117 / 112 MB/s (full-duplex ✓). 2.5G portun birden çok 1G düğümle aynı anda dolması (yıldız) 3+ düğümle kalan · 2026-12-10, 4 düğüm (`runs/lan/20261210-115706`): 100M çiftler 10-11 MB/s iki yön. Yıldız (Ökkeş aynı anda 3 worker): gönder 58 toplam (Çağatay 34), al 141, ikisi 202 MB/s. |
 | D-08 | Faz başı ~2 ms HTTP + serileştirme yükü | `09` LAN tahmini | Log: `send` − `X-Compute-Ns` − (de)serileştirme | |
-| D-09 | HTTP sabit yük ~0.4 ms/istek + ~0.7 ms/MB kopya; ham TCP bunu ~%90 azaltır (XL Y2'de ~%8-12 adım kazancı) | localhost ölçümü, 2026-12-03 | Aynı benchmark LAN'da iki makine arası | |
+| D-09 | HTTP sabit yük ~0.4 ms/istek + ~0.7 ms/MB kopya; ham TCP bunu ~%90 azaltır (XL Y2'de ~%8-12 adım kazancı) | localhost ölçümü, 2026-12-03 | Aynı benchmark LAN'da iki makine arası | 2026-12-07, 1G LAN: sabit yük (64 KB) 1.1-1.3 ms/istek, HTTP verim 106-114 MB/s (ham TCP 117'nin %90-97'si). 16 MB: HTTP 147-157 ms, ham ~143 ms. HTTP RTT 0.5 ms (Çağatay→Ökkeş), 2.1 ms (ters yön) · 2026-12-10, 4 düğüm (`runs/lan/20261210-115706`): 100M'de sabit yük 6.3-7.6 ms/istek, HTTP verim 11.6-11.7 MB/s (ham 12). |
 
 ## Hesap / CPU
 
 | No | Varsayım | Kaynak | Nasıl test edilir | Sonuç |
 |----|----------|--------|-------------------|-------|
-| D-10 | Diğer CPU'lar ana düğüm kadar hızlı | `09` LAN tahmini | Her makinede `ddt-bench model` ve `layer`; gflops → F4.5 profil | |
-| D-11 | 4 thread her makinede en iyi veya yakın (i5'te 8+ thread E-çekirdek yüzünden yavaş) | K-031, `09` gece ölçümü | Her makinede `ddt-bench layer --threads 2,4,8` | |
-| D-12 | B1 adım süreleri (Küçük 2.5, Orta 20, Büyük 90, XL 254 ms) sadece Ökkeş'in makinesinde | `09` | Her makinede B1 300 adım (CPU farkı raporu, K-003) | |
+| D-10 | Diğer CPU'lar ana düğüm kadar hızlı | `09` LAN tahmini | Her makinede `ddt-bench model` ve `layer`; gflops → F4.5 profil | 2026-12-07, `scripts/quick_bench.sh` (100 tekrar): Çağatay (i7-13620H) t=4'te katman bazında eşit (p50 oranı 0.98), model pass %9-14 hızlı. Rabia, Selin kalan |
+| D-11 | 4 thread her makinede en iyi veya yakın (i5'te 8+ thread E-çekirdek yüzünden yavaş) | K-031, `09` gece ölçümü | Her makinede `ddt-bench layer --threads 2,4,8` | 2026-12-07: Ökkeş, Çağatay ✓ t=4 en iyi. Çağatay'da t=8 daha kötü (katman toplamı 2.0×, model pass %30-50 yavaş). Rabia, Selin kalan |
+| D-12 | B1 adım süreleri (Küçük 2.5, Orta 20, Büyük 90, XL 254 ms) sadece Ökkeş'in makinesinde | `09` | Her makinede B1 300 adım (CPU farkı raporu, K-003) | 2026-12-07, B1 300 adım lr 0.03, ms/adım Ökkeş / Çağatay: Küçük 2.77 / 3.01, Orta 20.75 / 19.99, Büyük 86.83 / 103.06, XL 238.91 / 253.09. Val iki makinede 4 hanede aynı. Çağatay'da Büyük +%19 (laptop ısınma/güç olabilir, tekrar) |
 | D-13 | Micro-batch 64, 256'ya göre örnek başı 1.36-1.64× pahalı | S-027 | Dağıtık Y1 `load.jsonl` stage `compute_ms` | y1sim (2026-12-04): 4×64, 4×128'e göre örnek başı 1.43-1.64× pahalı. Dağıtık kalan |
 | D-14 | Y1 stage dengesi FLOP oranıyla tutuyor (K-047 tablosu) | `09` bölme planı | Y1 koşusunda stage başı `compute_ms` | |
 | D-15 | Batch 512 %4-7 hızlı (tek makine) | S-027 | Gece ölçümü + dağıtık Y1/Y2 | Gece (2026-12-04): kısmen. Küçük/Orta/Büyük %0-3, XL ~%11. Dağıtık kalan |

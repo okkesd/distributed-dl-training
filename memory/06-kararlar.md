@@ -64,6 +64,7 @@ Format: `K-xxx · tarih · karar veren` — karar. Gerekçe.
 - **K-042** · 2026-11-28 · Ökkeş — Ortak eğitim döngüsü `ddt/train.py`. Yöntemler sadece backend değiştirir (`train_step`, `eval_loss`, `logits`, `params`). Gerekçe: veri/lr/değerlendirme her yöntemde birebir aynı kalır.
 - **K-043** · 2026-11-28 · Ökkeş — lr = 0.03 (B0 Küçük taraması, aşağıdaki `09` sonuçları). Orta/Büyük için de 0.03 ile başlanır.
 - **K-034** · 2026-11-28 · Ökkeş — Join: yeni worker sadece yedek olarak bekler, kopan worker'ın yerine geçer. Eğitim ortasında model yeniden bölünmez. Gerekçe: yeni katılım nadir, formalite.
+- **K-061** · 2026-12-10 · Ökkeş — Deney matrisi LAN hızlarına göre daraltıldı. Fedora ve Mac'te ethernet yok, USB adaptörleri 100M (12 MB/s); Ökkeş↔Çağatay 1G (117 MB/s). Matris (`experiments/matrix.toml`, 18 koşu): B1 × 4 model; Küçük ve Orta Y1/Y2 N=2, 3, 4 (100M düğümler dahil; Y1 Küçük sadece N=2, K-015); Büyük ve XL Y1/Y2 sadece N=2 (Ökkeş + Çağatay). Her koşu kendi B1'iyle karşılaştırılır. Küçük ve Orta N=2'de de koşulduğu için aynı model iki ağda var (ağ etkisi model boyutundan ayrılır). Hız bazlı yük dağıtma (F4.5) bu durumu çözmez: darboğaz hesap değil, stage sınırındaki/yayındaki aktarım boyutu. Gerekçe: 100M'de Y2 XL ~6.5 sn/adım, büyük modellerde N=3-4 pratik değil. Önceki 26 koşuluk matris (`09`) geçersiz değil, bu LAN'da yapılabilir kısmı.
 
 ## Çalışma düzeni
 

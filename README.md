@@ -123,6 +123,12 @@ Switch'te router yok, yani DHCP yok: herkes kablolu arayüzüne elle IP verir. �
 
 Herkes katılınca testler otomatik koşar (~2 dk): sürüm/commit kontrolü, port 8000 erişimi ve RTT, ham TCP (tek yön, çift yön, yıldız), HTTP sabit yük ve verim. Rapor ana düğümde `runs/lan/<zaman>/report.md`, özeti herkesin ekranına düşer. Port 8000-8001 açık olmalı.
 
+Ping çalışıyor ama "ana düğüm henüz yok" diyorsa firewall'dur. firewalld varsa (`systemctl is-active firewalld`):
+
+```bash
+sudo firewall-cmd --zone=trusted --change-interface=<arayüz> --permanent && sudo firewall-cmd --reload
+```
+
 ## Ağ ölçümü (F1.8)
 
 Her düğümde worker açıkken, herhangi bir makineden (ilk düğüm ana düğüm):

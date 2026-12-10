@@ -172,7 +172,7 @@ Her düğüm kendi dosyasına yazar: `logs/<run>/<node>.jsonl`
 
 F0.5'te doldurulacak. LAN raporu (`ddt-lan`, F0.6) bu tabloyu doldurur.
 
-LAN IP planı (switch, statik, /24, gateway yok): Ökkeş 10.10.0.1 (ana düğüm), Rabia 10.10.0.2, Çağatay 10.10.0.3, Selin 10.10.0.4. Port 8000 (HTTP), 8001 (ölçüm, ham TCP).
+LAN IP planı (switch, statik, /24, gateway yok): Ökkeş 10.10.0.1 (ana düğüm), Rabia 10.10.0.2, Çağatay 10.10.0.3, Selin 10.10.0.4. **2026-12-10 gerçek eşleme:** .1 Ökkeş (debian, 2.5G), .2 Çağatay (Nitro, 1G), .3 Fedora (i7-1165G7, USB 100M), .4 MacBook Air M1 (USB 100M). Port 8000 (HTTP), 8001 (ölçüm, ham TCP).
 
 | Kişi | Hostname | Tailnet IP | CPU | Çekirdek | RAM | Ağ | RTT → ana düğüm | Upload / Download (iperf3) |
 |------|----------|------------|-----|----------|-----|----|-----------------|----------------------------|

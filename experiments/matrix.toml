@@ -1,31 +1,55 @@
-# 09 "Deney matrisi": 26 koşu (B1 4 + Y1 10 + Y2 12), tekrar hariç.
+# K-061 (2026-12-10 LAN): Ökkeş↔Çağatay 1G, Fedora ve Mac 100M (USB adaptör, 12 MB/s).
+# 1) Küçük, Orta: N=2,3,4 (4 makine). 2) Hepsi: N=2 (Ökkeş + Çağatay, 1G). 18 koşu.
+# Y1 Küçük en fazla 2 stage (K-015). Worker sırası: .2 Çağatay (1G), .3 Fedora, .4 Mac.
 # uv run ddt-exp experiments/matrix.toml --dry-run
 name = "matrix"
 steps = 1000       # K-038, S-020: kesinleşince güncellenir
 repeats = 1        # K-016: vakit kalırsa 3
-workers = "local"  # y1: F4 gelince worker adresleri
+master_url = "http://10.10.0.1:8001"  # Y1: worker'lar sonucu buraya gönderir
 
 [[grid]]
 method = ["b1"]
 model = ["kucuk", "orta", "buyuk", "xl"]
 
+# 1) Küçük, Orta: N=2 (1G), sonra N=3, N=4 (100M düğümler dahil)
 [[grid]]
-method = ["y1"]
-model = ["kucuk"]
-nodes = [2]
-
-[[grid]]
-method = ["y1"]
-model = ["orta", "buyuk", "xl"]
-nodes = [2, 3, 4]
+method = ["y1", "y2"]
+model = ["kucuk", "orta"]
+nodes = 2
+workers = "http://10.10.0.2:8000"
 
 [[grid]]
 method = ["y2"]
-model = ["kucuk", "orta", "buyuk", "xl"]
-nodes = [2, 3, 4]
+model = ["kucuk", "orta"]
+nodes = 3
+workers = "http://10.10.0.2:8000,http://10.10.0.3:8000"
 
-# Run başı ölçümler: düğümler açıkken yorumu kaldır (ilki ana düğüm, 08 LAN IP planı)
-# [pre]
-# nodes = { okkes = "http://10.10.0.1:8000", rabia = "http://10.10.0.2:8000", cagatay = "http://10.10.0.3:8000", selin = "http://10.10.0.4:8000" }
-# info = true
-# net = "once"
+[[grid]]
+method = ["y1"]
+model = ["orta"]
+nodes = 3
+workers = "http://10.10.0.2:8000,http://10.10.0.3:8000"
+
+[[grid]]
+method = ["y2"]
+model = ["kucuk", "orta"]
+nodes = 4
+workers = "http://10.10.0.2:8000,http://10.10.0.3:8000,http://10.10.0.4:8000"
+
+[[grid]]
+method = ["y1"]
+model = ["orta"]
+nodes = 4
+workers = "http://10.10.0.2:8000,http://10.10.0.3:8000,http://10.10.0.4:8000"
+
+# 2) Büyük, XL: N=2 (1G)
+[[grid]]
+method = ["y1", "y2"]
+model = ["buyuk", "xl"]
+nodes = 2
+workers = "http://10.10.0.2:8000"
+
+[pre]
+nodes = { okkes = "http://10.10.0.1:8000", cagatay = "http://10.10.0.2:8000", fedora = "http://10.10.0.3:8000", mac = "http://10.10.0.4:8000" }
+info = true
+net = "once"
