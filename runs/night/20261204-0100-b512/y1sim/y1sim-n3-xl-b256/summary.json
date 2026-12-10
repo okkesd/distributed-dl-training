@@ -1,0 +1,28 @@
+{
+  "run": "y1sim-n3-xl-b256",
+  "date": "2026-12-04T03:29:30",
+  "config": {
+    "method": "y1sim",
+    "model": "xl",
+    "steps": 300,
+    "batch": 256,
+    "lr": 0.1,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 300,
+    "eval_windows": 5120,
+    "threads": 4,
+    "nodes": 3,
+    "micro": 4,
+    "topology": "star",
+    "data_dir": "/home/debianokkes/okkes/school/distributed_training/data",
+    "out_dir": "/home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim",
+    "name": "y1sim-n3-xl-b256"
+  },
+  "n_params": 46215066,
+  "val_loss": 96.967724609375,
+  "train_s": 140.55264349,
+  "data_s": 0.047072665,
+  "ms_per_step": 468.50881163333327,
+  "torch": "2.15.0+cpu"
+}

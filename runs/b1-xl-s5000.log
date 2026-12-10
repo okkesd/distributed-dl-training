@@ -1,0 +1,20 @@
+[b1-xl-s5000-lr0.03] xl: 46,215,066 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.5053
+      500  loss=2.4368  val=2.1723  t=123.5s  246.97 ms/adım
+     1000  loss=2.0732  val=1.9933  t=242.0s  241.95 ms/adım
+     1500  loss=1.8927  val=1.8117  t=359.0s  239.32 ms/adım
+     2000  loss=1.7445  val=1.7139  t=483.5s  241.74 ms/adım
+     2500  loss=1.6346  val=1.6157  t=601.3s  240.52 ms/adım
+     3000  loss=1.4930  val=1.4759  t=717.2s  239.08 ms/adım
+     3500  loss=1.4549  val=1.4531  t=832.6s  237.88 ms/adım
+     4000  loss=1.4319  val=1.4348  t=947.3s  236.82 ms/adım
+     4500  loss=1.4087  val=1.4173  t=1062.0s  236.00 ms/adım
+     5000  loss=1.3933  val=1.4018  t=1176.6s  235.31 ms/adım
+  bitti: val=1.4018  235.31 ms/adım  → runs/b1-xl-s5000-lr0.03
+  örnek:
+    
+    Oncare stare, but swaye fucn ale his from that so mbily of fugper.
+    "His a lide ust not was tofe as fist all moll. Dot Inst a said, "Way nip cards wheir to five to play. Tum's aways mom and clostbet and Tim. Fame big because, fun,
+    "Low Lily lived to pliny on, Bem. Miw Mom a was pecat he is. It wid had Sam werix, the down and some. I lopicked and said, "Nom to was cat.
+    
+    <|endoftext|>

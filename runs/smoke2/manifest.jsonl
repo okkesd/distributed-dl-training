@@ -1,0 +1,1 @@
+{"run": "y1-xl-n2-r1", "repeat": 1, "config": {"steps": 20, "master_url": "http://10.10.0.1:8001", "method": "y1", "model": "xl", "nodes": 2, "workers": "http://10.10.0.2:8000", "seed": 42}, "start": "2026-12-10T12:13:31", "status": "ok", "val_loss": 3.379004430770874, "ms_per_step": 255.69138819999998, "wall_s": 15.315}

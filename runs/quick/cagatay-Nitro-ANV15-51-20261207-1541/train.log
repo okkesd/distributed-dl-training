@@ -1,0 +1,40 @@
+[b1-kucuk-s300-lr0.03] kucuk: 550,554 parametre, batch=256, adım=300, lr=0.03, thread=4
+        0  val=4.5276
+      300  loss=2.5480  val=2.3249  t=0.9s  3.01 ms/adım
+  bitti: val=2.3249  3.01 ms/adım  → runs/quick/cagatay-Nitro-ANV15-51-20261207-1541/train/b1-kucuk-s300-lr0.03
+  örnek:
+     Mthan tor wang when toel thnr toehe pound hi and anbid too vu pu hn wis a d deou the hast t din asefes, ald trl lei.
+     hes thisapprstnay anp caids wheislle thed toelnalgy unr. awe wame sagis
+    e stber and Tam.,then bTgu eile wand oo
+     Lous if tld bil lou ies or, dome tow.ho Fa woot hex fo
+     nold kon aaday "me Trt xe way Aark and ioo the mopthe emile sas Had ahe gawt ecg one smeng ie thes ane iag tta n
+[b1-orta-s300-lr0.03] orta: 4,292,506 parametre, batch=256, adım=300, lr=0.03, thread=4
+        0  val=4.4826
+      300  loss=2.6038  val=2.3407  t=6.0s  19.99 ms/adım
+  bitti: val=2.3407  19.99 ms/adım  → runs/quick/cagatay-Nitro-ANV15-51-20261207-1541/train/b1-orta-s300-lr0.03
+  örnek:
+     Mugann. Be meongthe ponle cnrad shit. Tom ti ang anbid too vu pu “n wis a lad Suet. Ihe the the asefes, ald tre lei.
+     Thayt isappesta yo ip the sawls sle gowed toey argy unr. Tal s bom and ce,stb. Lanther mote in. guand she,,
+    .;Y
+     Lous io tle bil lou des or, dome tow..oyF iak athex fot iold kon davay "me Ter xeay yO she and iol wam topthe emine sas aad ahe gawthecg onee ming ie mals ne hirg tte n
+[b1-buyuk-s300-lr0.03] buyuk: 16,972,698 parametre, batch=256, adım=300, lr=0.03, thread=4
+        0  val=4.5075
+      300  loss=2.6234  val=2.3452  t=30.9s  103.06 ms/adım
+  bitti: val=2.3452  103.06 ms/adım  → runs/quick/cagatay-Nitro-ANV15-51-20261207-1541/train/b1-buyuk-s300-lr0.03
+  örnek:
+     Mthan for wato whhe ponle cnrad shit. Thes iam soambrt woo vu pu hn wis a lad Su the he the the asefes, hirglrv ley.
+    Zhes thisapprstnay anp cardsne sisle Sow wou thes goou ro aw hi bom weis
+    e,s
+    bIi 
+    imhlr tot'e. TTgu bile wand bo
+     Lous if tld bil lou des or, some tow.ho tTiwkhad axard
+[b1-xl-s300-lr0.03] xl: 46,215,066 parametre, batch=256, adım=300, lr=0.03, thread=4
+        0  val=4.5053
+      300  loss=2.5769  val=2.3035  t=75.9s  253.09 ms/adım
+  bitti: val=2.3035  253.09 ms/adım  → runs/quick/cagatay-Nitro-ANV15-51-20261207-1541/train/b1-xl-s300-lr0.03
+  örnek:
+     Mthan tor wato whhe ponl thnr heshit. Thes iray, anbrd too vu pu hn wis a lad au the hed. they wasefes, ald tre lei.
+     hes thisapd shayy nip cards wheisle how wous lns gocu ro aw hin or ands
+    e,s
+    bIe 
+    ither tot'e p. Bu bile wand bom rowe ha tim biw lou des on, dome tow..o;F iwowhe fad he iols ken aad. Hime wit xe wiy Aer mand iog ane topec temine sas adhe hiuy wasecg one rring ie mels ne hirg tth n

@@ -1,0 +1,19 @@
+[b1-kucuk-s5000-lr0.03] kucuk: 550,554 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.5276
+      500  loss=2.3602  val=2.0415  t=1.4s  2.71 ms/adım
+     1000  loss=1.9327  val=1.8508  t=2.7s  2.66 ms/adım
+     1500  loss=1.7782  val=1.7113  t=4.0s  2.67 ms/adım
+     2000  loss=1.6853  val=1.6521  t=5.3s  2.65 ms/adım
+     2500  loss=1.6217  val=1.6084  t=6.6s  2.64 ms/adım
+     3000  loss=1.5485  val=1.5354  t=7.9s  2.64 ms/adım
+     3500  loss=1.5247  val=1.5197  t=9.2s  2.64 ms/adım
+     4000  loss=1.5052  val=1.5038  t=10.5s  2.63 ms/adım
+     4500  loss=1.4909  val=1.4915  t=11.8s  2.63 ms/adım
+     5000  loss=1.4797  val=1.4788  t=13.1s  2.63 ms/adım
+  bitti: val=1.4788  2.63 ms/adım  → runs/b1-kucuk-s5000-lr0.03
+  örnek:
+    
+    Once upon a time, there was a lith thouget it bibambit wook Tim and his a littlust. It was a felisef. They bere heipy to the said. Thay with the nely sleerfite to prabgy und. The dind saids
+    "
+    Tob' Lall Tim. Fnen ungater the, fun burnes in the bird. He wanted to pltiw. It Tim was very hen..
+    Tim was a bim a bigx and big knan to t all to the emile. He cad als gawa gre ineer togething. One day, Sun w

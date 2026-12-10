@@ -1,0 +1,286 @@
+{
+  "nodes": [
+    {
+      "name": "debian",
+      "ip": "10.10.0.1",
+      "os": "Linux-6.12.95+deb12-amd64-x86_64-with-glibc2.36",
+      "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+      "cores": 16,
+      "ram_gib": 23.2,
+      "python": "3.11.2",
+      "torch": "2.15.0+cpu",
+      "byteorder": "little",
+      "git": "d4e72c1",
+      "git_dirty": true,
+      "uv_lock": "5ade045e5e91",
+      "iface": "enp3s0",
+      "speed_mbps": 2500,
+      "mtu": 1500
+    },
+    {
+      "name": "cagatay-Nitro-ANV15-51",
+      "ip": "10.10.0.2",
+      "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+      "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+      "cores": 16,
+      "ram_gib": 15.3,
+      "python": "3.11.9",
+      "torch": "2.15.0+cpu",
+      "byteorder": "little",
+      "git": "e7e429f",
+      "git_dirty": false,
+      "uv_lock": "5ade045e5e91",
+      "iface": "enp63s0",
+      "speed_mbps": 1000,
+      "mtu": 1500
+    },
+    {
+      "name": "fedora",
+      "ip": "10.10.0.3",
+      "os": "Linux-6.19.14-108.fc42.x86_64-x86_64-with-glibc2.41",
+      "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+      "cores": 8,
+      "ram_gib": 15.4,
+      "python": "3.11.9",
+      "torch": "2.15.0+cpu",
+      "byteorder": "little",
+      "git": "d4e72c1",
+      "git_dirty": false,
+      "uv_lock": "5ade045e5e91",
+      "iface": "enp0s20f0u2u5c2",
+      "speed_mbps": 100,
+      "mtu": 1500
+    },
+    {
+      "name": "My-MacBook-Air.local",
+      "ip": "10.10.0.4",
+      "os": "macOS-15.8.2-arm64-arm-64bit",
+      "cpu": "Apple M1",
+      "cores": 8,
+      "ram_gib": 8.0,
+      "python": "3.11.9",
+      "torch": "2.15.0",
+      "byteorder": "little",
+      "git": "76c6b2b",
+      "git_dirty": false,
+      "uv_lock": "5ade045e5e91",
+      "iface": null,
+      "speed_mbps": null,
+      "mtu": null
+    }
+  ],
+  "rtt_ms": {
+    "debian>cagatay-Nitro-ANV15-51": 2.006,
+    "debian>fedora": 1.098,
+    "debian>My-MacBook-Air.local": 1.772,
+    "cagatay-Nitro-ANV15-51>debian": 1.822,
+    "cagatay-Nitro-ANV15-51>fedora": 2.032,
+    "cagatay-Nitro-ANV15-51>My-MacBook-Air.local": 2.862,
+    "fedora>debian": 1.302,
+    "fedora>cagatay-Nitro-ANV15-51": 2.104,
+    "fedora>My-MacBook-Air.local": 2.235,
+    "My-MacBook-Air.local>debian": 1.662,
+    "My-MacBook-Air.local>cagatay-Nitro-ANV15-51": 2.766,
+    "My-MacBook-Air.local>fedora": 1.418
+  },
+  "up_mb_s": {
+    "debian>cagatay-Nitro-ANV15-51": 117.46232035936181,
+    "debian>fedora": 11.764762971092862,
+    "debian>My-MacBook-Air.local": 11.766530999799638,
+    "cagatay-Nitro-ANV15-51>debian": 117.50541936706853,
+    "cagatay-Nitro-ANV15-51>fedora": 11.764390115732493,
+    "cagatay-Nitro-ANV15-51>My-MacBook-Air.local": 11.763586942722283,
+    "fedora>debian": 11.658695816821709,
+    "fedora>cagatay-Nitro-ANV15-51": 11.660323412856831,
+    "fedora>My-MacBook-Air.local": 11.65976689393065,
+    "My-MacBook-Air.local>debian": 11.659047908886889,
+    "My-MacBook-Air.local>cagatay-Nitro-ANV15-51": 11.657262983813489,
+    "My-MacBook-Air.local>fedora": 11.657401581720046
+  },
+  "bidir_mb_s": {
+    "debian<>cagatay-Nitro-ANV15-51": {
+      "debian>cagatay-Nitro-ANV15-51": 117.30004498652171,
+      "cagatay-Nitro-ANV15-51>debian": 116.87917349534776
+    },
+    "debian<>fedora": {
+      "debian>fedora": 11.575308578601891,
+      "fedora>debian": 4.758237918938952
+    },
+    "debian<>My-MacBook-Air.local": {
+      "debian>My-MacBook-Air.local": 10.263457984607278,
+      "My-MacBook-Air.local>debian": 11.34322552290391
+    },
+    "cagatay-Nitro-ANV15-51<>fedora": {
+      "cagatay-Nitro-ANV15-51>fedora": 11.400691571348641,
+      "fedora>cagatay-Nitro-ANV15-51": 10.489495410932093
+    },
+    "cagatay-Nitro-ANV15-51<>My-MacBook-Air.local": {
+      "cagatay-Nitro-ANV15-51>My-MacBook-Air.local": 10.29605503160219,
+      "My-MacBook-Air.local>cagatay-Nitro-ANV15-51": 11.330902847430258
+    },
+    "fedora<>My-MacBook-Air.local": {
+      "fedora>My-MacBook-Air.local": 10.2809822548986,
+      "My-MacBook-Air.local>fedora": 11.33981993373891
+    }
+  },
+  "star": {
+    "gönder": {
+      "debian>fedora": 11.768824399085851,
+      "debian>My-MacBook-Air.local": 11.76249240320041,
+      "debian>cagatay-Nitro-ANV15-51": 28.686867447873347
+    },
+    "al": {
+      "cagatay-Nitro-ANV15-51>debian": 117.62600527647352,
+      "fedora>debian": 11.662393893079214,
+      "My-MacBook-Air.local>debian": 11.647031935938069
+    },
+    "ikisi": {
+      "cagatay-Nitro-ANV15-51>debian": 115.37729275367663,
+      "debian>My-MacBook-Air.local": 10.098198625240391,
+      "debian>cagatay-Nitro-ANV15-51": 42.83078779253541,
+      "My-MacBook-Air.local>debian": 11.3290613083217,
+      "fedora>debian": 9.997645411088085,
+      "debian>fedora": 11.47214706707743
+    }
+  },
+  "http": {
+    "debian>cagatay-Nitro-ANV15-51": {
+      "points": [
+        {
+          "bytes": 65536,
+          "ms": 1.449
+        },
+        {
+          "bytes": 1048576,
+          "ms": 10.234
+        },
+        {
+          "bytes": 4194304,
+          "ms": 37.833
+        },
+        {
+          "bytes": 16777216,
+          "ms": 157.03
+        }
+      ],
+      "fixed_ms": 1.449,
+      "mb_s": 105.6
+    },
+    "cagatay-Nitro-ANV15-51>debian": {
+      "points": [
+        {
+          "bytes": 65536,
+          "ms": 1.7
+        },
+        {
+          "bytes": 1048576,
+          "ms": 10.814
+        },
+        {
+          "bytes": 4194304,
+          "ms": 38.156
+        },
+        {
+          "bytes": 16777216,
+          "ms": 148.701
+        }
+      ],
+      "fixed_ms": 1.7,
+      "mb_s": 113.8
+    },
+    "debian>fedora": {
+      "points": [
+        {
+          "bytes": 65536,
+          "ms": 6.243
+        },
+        {
+          "bytes": 1048576,
+          "ms": 90.141
+        },
+        {
+          "bytes": 4194304,
+          "ms": 358.662
+        },
+        {
+          "bytes": 16777216,
+          "ms": 1432.02
+        }
+      ],
+      "fixed_ms": 6.243,
+      "mb_s": 11.7
+    },
+    "fedora>debian": {
+      "points": [
+        {
+          "bytes": 65536,
+          "ms": 6.534
+        },
+        {
+          "bytes": 1048576,
+          "ms": 91.21
+        },
+        {
+          "bytes": 4194304,
+          "ms": 361.465
+        },
+        {
+          "bytes": 16777216,
+          "ms": 1442.927
+        }
+      ],
+      "fixed_ms": 6.534,
+      "mb_s": 11.6
+    },
+    "debian>My-MacBook-Air.local": {
+      "points": [
+        {
+          "bytes": 65536,
+          "ms": 6.408
+        },
+        {
+          "bytes": 1048576,
+          "ms": 90.688
+        },
+        {
+          "bytes": 4194304,
+          "ms": 358.159
+        },
+        {
+          "bytes": 16777216,
+          "ms": 1430.349
+        }
+      ],
+      "fixed_ms": 6.408,
+      "mb_s": 11.7
+    },
+    "My-MacBook-Air.local>debian": {
+      "points": [
+        {
+          "bytes": 65536,
+          "ms": 6.837
+        },
+        {
+          "bytes": 1048576,
+          "ms": 93.219
+        },
+        {
+          "bytes": 4194304,
+          "ms": 363.823
+        },
+        {
+          "bytes": 16777216,
+          "ms": 1444.489
+        }
+      ],
+      "fixed_ms": 6.837,
+      "mb_s": 11.6
+    }
+  },
+  "names": [
+    "debian",
+    "cagatay-Nitro-ANV15-51",
+    "fedora",
+    "My-MacBook-Air.local"
+  ]
+}

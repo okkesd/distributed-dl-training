@@ -1,0 +1,25 @@
+{
+  "run": "speed-orta",
+  "date": "2026-11-28T13:33:33",
+  "config": {
+    "method": "b0",
+    "model": "orta",
+    "steps": 200,
+    "batch": 256,
+    "lr": 0.03,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 200,
+    "eval_windows": 5120,
+    "threads": 4,
+    "data_dir": "data",
+    "out_dir": "runs",
+    "name": "speed-orta"
+  },
+  "n_params": 4292506,
+  "val_loss": 2.4694850921630858,
+  "train_s": 10.671692909,
+  "data_s": 0.056070499,
+  "ms_per_step": 53.358464545,
+  "torch": "2.15.0+cpu"
+}

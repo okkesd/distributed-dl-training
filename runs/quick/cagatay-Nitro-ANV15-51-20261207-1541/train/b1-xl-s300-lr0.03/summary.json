@@ -1,0 +1,29 @@
+{
+  "run": "b1-xl-s300-lr0.03",
+  "date": "2026-12-07T15:56:54",
+  "config": {
+    "method": "b1",
+    "model": "xl",
+    "steps": 300,
+    "batch": 256,
+    "lr": 0.03,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 500,
+    "eval_windows": 5120,
+    "threads": 4,
+    "nodes": 2,
+    "micro": 4,
+    "topology": "star",
+    "workers": "local",
+    "data_dir": "data",
+    "out_dir": "runs/quick/cagatay-Nitro-ANV15-51-20261207-1541/train",
+    "name": null
+  },
+  "n_params": 46215066,
+  "val_loss": 2.3035048484802245,
+  "train_s": 75.925526751,
+  "data_s": 0.040207197,
+  "ms_per_step": 253.08508917,
+  "torch": "2.15.0+cpu"
+}

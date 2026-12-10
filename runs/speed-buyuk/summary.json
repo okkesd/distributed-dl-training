@@ -1,0 +1,25 @@
+{
+  "run": "speed-buyuk",
+  "date": "2026-11-28T13:34:13",
+  "config": {
+    "method": "b0",
+    "model": "buyuk",
+    "steps": 200,
+    "batch": 256,
+    "lr": 0.03,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 200,
+    "eval_windows": 5120,
+    "threads": 4,
+    "data_dir": "data",
+    "out_dir": "runs",
+    "name": "speed-buyuk"
+  },
+  "n_params": 16972698,
+  "val_loss": 2.469474220275879,
+  "train_s": 35.72293328,
+  "data_s": 0.053151024,
+  "ms_per_step": 178.61466639999998,
+  "torch": "2.15.0+cpu"
+}

@@ -1,0 +1,44 @@
+{
+  "run": "y1-buyuk-n2-r1",
+  "date": "2026-12-10T12:06:03",
+  "config": {
+    "method": "y1",
+    "model": "buyuk",
+    "steps": 20,
+    "batch": 256,
+    "lr": 0.03,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 500,
+    "eval_windows": 5120,
+    "threads": 4,
+    "nodes": 2,
+    "micro": 4,
+    "topology": "star",
+    "workers": "http://10.10.0.2:8000",
+    "data_dir": "data",
+    "out_dir": "runs/smoke",
+    "name": "y1-buyuk-n2-r1",
+    "master_url": "http://10.10.0.1:8001",
+    "master_host": "0.0.0.0",
+    "master_port": 8001,
+    "checkpoint_every": 0,
+    "resume": null,
+    "recover": 0,
+    "spares": "",
+    "recover_wait": 60.0
+  },
+  "n_params": 16972698,
+  "val_loss": 3.4456852436065675,
+  "train_s": 4.94535586,
+  "data_s": 0.003462333,
+  "ms_per_step": 247.26779299999998,
+  "torch": "2.15.0+cpu",
+  "load": {
+    "stage1": {
+      "compute_ms": 243.86189579999996,
+      "idle_ms": 58.61056699999999,
+      "max_queue": 3
+    }
+  }
+}

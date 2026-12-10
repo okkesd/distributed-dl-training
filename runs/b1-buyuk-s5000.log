@@ -1,0 +1,17 @@
+[b1-buyuk-s5000-lr0.03] buyuk: 16,972,698 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.5075
+      500  loss=2.4585  val=2.1699  t=44.6s  89.17 ms/adım
+     1000  loss=2.0554  val=1.9629  t=88.4s  88.36 ms/adım
+     1500  loss=1.8597  val=1.7771  t=133.0s  88.66 ms/adım
+     2000  loss=1.7056  val=1.6791  t=177.1s  88.56 ms/adım
+     2500  loss=1.5958  val=1.5797  t=225.1s  90.03 ms/adım
+     3000  loss=1.4562  val=1.4465  t=273.8s  91.27 ms/adım
+     3500  loss=1.4237  val=1.4218  t=318.7s  91.05 ms/adım
+     4000  loss=1.4035  val=1.4077  t=365.0s  91.24 ms/adım
+     4500  loss=1.3830  val=1.3954  t=411.6s  91.47 ms/adım
+     5000  loss=1.3676  val=1.3798  t=461.0s  92.20 ms/adım
+  bitti: val=1.3798  92.20 ms/adım  → runs/b1-buyuk-s5000-lr0.03
+  örnek:
+    
+    Mican work her when and fucn ale hit. "He cister anbitter all put notic a littlust. I man toof wish as, all try heil. They has parstery night insien in to five to play. Tum's aways mom and clostber and Tim. Fnein. But to ke, fun I rouse from. Yis mou pean crad with with Friends. Sam and Lily woud happised to what youst man took and to the eming said, "Nom, I was cate, arming it."
+    )en and Mappen t

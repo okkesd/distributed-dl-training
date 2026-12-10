@@ -1,0 +1,300 @@
+[b1-kucuk-s5000-lr0.03] kucuk: 550,554 parametre, batch=512, adım=5000, lr=0.03, thread=4
+        0  val=4.5276
+      500  loss=2.2893  val=1.9558  t=2.5s  5.09 ms/adım
+     1000  loss=1.8365  val=1.7348  t=5.1s  5.06 ms/adım
+     1500  loss=1.6747  val=1.6249  t=7.6s  5.04 ms/adım
+     2000  loss=1.5835  val=1.5508  t=10.1s  5.05 ms/adım
+     2500  loss=1.5168  val=1.4957  t=12.6s  5.04 ms/adım
+     3000  loss=1.4599  val=1.4488  t=15.1s  5.04 ms/adım
+     3500  loss=1.4320  val=1.4309  t=17.6s  5.04 ms/adım
+     4000  loss=1.4198  val=1.4195  t=20.2s  5.05 ms/adım
+     4500  loss=1.4036  val=1.4088  t=22.8s  5.06 ms/adım
+     5000  loss=1.3920  val=1.3967  t=25.3s  5.06 ms/adım
+  bitti: val=1.3967  5.06 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-kucuk-s5000-lr0.03
+  örnek:
+    
+    Mican work It was swings donk to his froms is birambid and verped notir a littlust. I make toy lisefes, all are heip
+     itst a said. They with the nely slee the figells goound. The she was toys, the antmy!" mom's nomed Bils. They played his tome, the wants on, down tow. I Faid was very heep. It wis vakers ofrrixh thy Astedan, it said to mom emiled. He dig his mousecr one sming it. Lome is iried a b
+[b1-kucuk-s5000-lr0.06] kucuk: 550,554 parametre, batch=512, adım=5000, lr=0.06, thread=4
+        0  val=4.5276
+      500  loss=2.1743  val=1.8772  t=2.6s  5.14 ms/adım
+     1000  loss=1.7470  val=1.6622  t=5.1s  5.06 ms/adım
+     1500  loss=1.6080  val=1.5663  t=7.6s  5.04 ms/adım
+     2000  loss=1.5347  val=1.5282  t=10.0s  5.02 ms/adım
+     2500  loss=1.4805  val=1.4627  t=12.5s  5.01 ms/adım
+     3000  loss=1.4170  val=1.4097  t=15.0s  4.99 ms/adım
+     3500  loss=1.3831  val=1.3874  t=17.5s  4.99 ms/adım
+     4000  loss=1.3699  val=1.3750  t=19.9s  4.98 ms/adım
+     4500  loss=1.3513  val=1.3635  t=22.4s  4.98 ms/adım
+     5000  loss=1.3391  val=1.3510  t=24.9s  4.98 ms/adım
+  bitti: val=1.3510  4.98 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-kucuk-s5000-lr0.06
+  örnek:
+    
+    Mooken, Ben to whem to play with his from that so Abie woopla put nifis a litten the had. They was fust all and her.
+    After a said, but yelp the saw a slieghing to play. Tumplear he mor a boy.
+    "
+    Tom and Tim find punguberls when her roge in the bird. He was not of the rardy, and went the polork. I hat armed to lead youstidang ing wanted to teming sas cade. Aly was catoned mong it it. Tim said, "You
+[b1-kucuk-s5000-lr0.1] kucuk: 550,554 parametre, batch=512, adım=5000, lr=0.1, thread=4
+        0  val=4.5276
+      500  loss=2.1374  val=1.8483  t=2.5s  5.06 ms/adım
+     1000  loss=1.7391  val=1.6854  t=5.0s  5.01 ms/adım
+     1500  loss=1.6141  val=1.5822  t=7.5s  5.00 ms/adım
+     2000  loss=1.5480  val=1.5444  t=10.1s  5.06 ms/adım
+     2500  loss=1.4983  val=1.4717  t=12.6s  5.05 ms/adım
+     3000  loss=1.4205  val=1.4079  t=15.1s  5.04 ms/adım
+     3500  loss=1.3813  val=1.3882  t=17.6s  5.04 ms/adım
+     4000  loss=1.3663  val=1.3761  t=20.1s  5.03 ms/adım
+     4500  loss=1.3495  val=1.3641  t=22.6s  5.03 ms/adım
+     5000  loss=1.3380  val=1.3524  t=25.2s  5.03 ms/adım
+  bitti: val=1.3524  5.03 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-kucuk-s5000-lr0.1
+  örnek:
+    
+    Once upon a time, there was a little boy scared a mbit in a big for fishap. Sue was him. They flosed some to relled.
+    Anna that parstway angack at fleing outsed the make. The back to ound it the bark. It rack toou. But tooke, but I row that lith the big s fried wat for. She was very forgiblonken and hersed to was pirthingan hime all to the emiled.
+    "Wear lest awing bag fermmond the little ball. Tim
+[b1-orta-s5000-lr0.03] orta: 4,292,506 parametre, batch=512, adım=5000, lr=0.03, thread=4
+        0  val=4.4826
+      500  loss=2.3597  val=2.0485  t=20.1s  40.15 ms/adım
+     1000  loss=1.9080  val=1.7950  t=39.9s  39.86 ms/adım
+     1500  loss=1.6995  val=1.6273  t=59.6s  39.75 ms/adım
+     2000  loss=1.5577  val=1.5350  t=79.4s  39.68 ms/adım
+     2500  loss=1.4506  val=1.4147  t=99.1s  39.62 ms/adım
+     3000  loss=1.3506  val=1.3500  t=118.9s  39.62 ms/adım
+     3500  loss=1.3201  val=1.3317  t=138.7s  39.62 ms/adım
+     4000  loss=1.3082  val=1.3217  t=158.2s  39.56 ms/adım
+     4500  loss=1.2946  val=1.3102  t=177.8s  39.50 ms/adım
+     5000  loss=1.2819  val=1.2993  t=197.2s  39.45 ms/adım
+  bitti: val=1.2993  39.45 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-orta-s5000-lr0.03
+  örnek:
+    
+    Once upon a time, there was a little boy named Tom. We would appren timia a digust. It was a felisefes, all treel int dright. Tim starty in the snowy.
+    One feew they all bunk and helped and clostbac and Tim. Feen big because, 
+    Tom and shin the bird. He wanted to play the truthings. Fan I blout of fughtime were happy that and some. I lopet, emj, that dad and gake ice one ranny it. Tom and Max too n
+[b1-orta-s5000-lr0.06] orta: 4,292,506 parametre, batch=512, adım=5000, lr=0.06, thread=4
+        0  val=4.4826
+      500  loss=2.2435  val=1.9233  t=19.6s  39.14 ms/adım
+     1000  loss=1.7422  val=1.6363  t=39.5s  39.54 ms/adım
+     1500  loss=1.5260  val=1.4668  t=59.7s  39.83 ms/adım
+     2000  loss=1.4165  val=1.4070  t=79.9s  39.97 ms/adım
+     2500  loss=1.3394  val=1.3128  t=100.0s  40.01 ms/adım
+     3000  loss=1.2312  val=1.2180  t=120.2s  40.05 ms/adım
+     3500  loss=1.1948  val=1.1968  t=140.2s  40.07 ms/adım
+     4000  loss=1.1826  val=1.1840  t=160.5s  40.11 ms/adım
+     4500  loss=1.1680  val=1.1746  t=180.7s  40.15 ms/adım
+     5000  loss=1.1535  val=1.1647  t=200.8s  40.17 ms/adım
+  bitti: val=1.1647  40.17 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-orta-s5000-lr0.06
+  örnek:
+    
+    Once upon a time, there was a little boy named Tom. Tim loved put nut a dog didn't it mad too. His fast all tree. Com and they played with the bane sister the fish, a goound. The sneep agrect stbor and tree, mom big because, but here, Lily lived to play together.
+    Miw Mom asked the tree inso kind a big showed he way the man so much, to mom emiled. She hughs gake ice one smiled. She says sicked a b
+[b1-orta-s5000-lr0.1] orta: 4,292,506 parametre, batch=512, adım=5000, lr=0.1, thread=4
+        0  val=4.4826
+      500  loss=2.1713  val=1.8176  t=19.4s  38.78 ms/adım
+     1000  loss=1.6474  val=1.5742  t=38.7s  38.72 ms/adım
+     1500  loss=1.4736  val=1.4371  t=57.9s  38.61 ms/adım
+     2000  loss=1.3896  val=1.4162  t=77.1s  38.57 ms/adım
+     2500  loss=1.3317  val=1.3154  t=96.3s  38.50 ms/adım
+     3000  loss=1.2135  val=1.2068  t=115.4s  38.45 ms/adım
+     3500  loss=1.1704  val=1.1834  t=134.5s  38.42 ms/adım
+     4000  loss=1.1546  val=1.1680  t=153.6s  38.40 ms/adım
+     4500  loss=1.1380  val=1.1529  t=172.7s  38.38 ms/adım
+     5000  loss=1.1236  val=1.1424  t=191.8s  38.37 ms/adım
+  bitti: val=1.1424  38.37 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-orta-s5000-lr0.1
+  örnek:
+    
+    Once upon a time, there was a little boy named Tom. Tim was a purnishing all baugh. Inside towe as fistarf ball her.
+    At Jlow said, "Why are cares why sliders went look. There was scared, but he back to try. She put up. Noke, full and said the bird. He saw a long to with Fight away, and inso kinisher. She went had a big man so make, to mom emjnnest, and the gake ice one smiled. She says said, "I w
+[b0-kucuk-s5000-lr0.1] kucuk: 550,554 parametre, batch=512, adım=5000, lr=0.1, thread=4
+        0  val=4.5276
+      500  loss=2.1374  val=1.8483  t=3.0s  5.99 ms/adım
+     1000  loss=1.7391  val=1.6854  t=5.9s  5.87 ms/adım
+     1500  loss=1.6141  val=1.5822  t=8.8s  5.84 ms/adım
+     2000  loss=1.5480  val=1.5444  t=11.6s  5.81 ms/adım
+     2500  loss=1.4983  val=1.4717  t=14.5s  5.80 ms/adım
+     3000  loss=1.4205  val=1.4079  t=17.4s  5.79 ms/adım
+     3500  loss=1.3813  val=1.3882  t=20.2s  5.78 ms/adım
+     4000  loss=1.3663  val=1.3761  t=23.1s  5.78 ms/adım
+     4500  loss=1.3495  val=1.3641  t=26.0s  5.78 ms/adım
+     5000  loss=1.3380  val=1.3524  t=28.9s  5.77 ms/adım
+  bitti: val=1.3524  5.77 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b0-kucuk-s5000-lr0.1
+  örnek:
+    
+    Once upon a time, there was a little boy scared a mbit in a big for fishap. Sue was him. They flosed some to relled.
+    Anna that parstway angack at fleing outsed the make. The back to ound it the bark. It rack toou. But tooke, but I row that lith the big s fried wat for. She was very forgiblonken and hersed to was pirthingan hime all to the emiled.
+    "Wear lest awing bag fermmond the little ball. Tim
+[b1-kucuk-s5000-lr0.1] kucuk: 550,554 parametre, batch=512, adım=5000, lr=0.1, thread=4
+        0  val=4.5276
+      500  loss=2.1374  val=1.8483  t=2.5s  5.08 ms/adım
+     1000  loss=1.7391  val=1.6854  t=5.1s  5.06 ms/adım
+     1500  loss=1.6141  val=1.5822  t=7.6s  5.05 ms/adım
+     2000  loss=1.5480  val=1.5444  t=10.1s  5.03 ms/adım
+     2500  loss=1.4983  val=1.4717  t=12.6s  5.03 ms/adım
+     3000  loss=1.4205  val=1.4079  t=15.1s  5.03 ms/adım
+     3500  loss=1.3813  val=1.3882  t=17.6s  5.03 ms/adım
+     4000  loss=1.3663  val=1.3761  t=20.1s  5.02 ms/adım
+     4500  loss=1.3495  val=1.3641  t=22.6s  5.03 ms/adım
+     5000  loss=1.3380  val=1.3524  t=25.1s  5.03 ms/adım
+  bitti: val=1.3524  5.03 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b1-kucuk-s5000-lr0.1
+  örnek:
+    
+    Once upon a time, there was a little boy scared a mbit in a big for fishap. Sue was him. They flosed some to relled.
+    Anna that parstway angack at fleing outsed the make. The back to ound it the bark. It rack toou. But tooke, but I row that lith the big s fried wat for. She was very forgiblonken and hersed to was pirthingan hime all to the emiled.
+    "Wear lest awing bag fermmond the little ball. Tim
+[b0-orta-s5000-lr0.1] orta: 4,292,506 parametre, batch=512, adım=5000, lr=0.1, thread=4
+        0  val=4.4826
+      500  loss=2.1713  val=1.8176  t=19.7s  39.32 ms/adım
+     1000  loss=1.6474  val=1.5742  t=39.2s  39.23 ms/adım
+     1500  loss=1.4736  val=1.4371  t=58.9s  39.27 ms/adım
+     2000  loss=1.3896  val=1.4162  t=78.3s  39.17 ms/adım
+     2500  loss=1.3317  val=1.3154  t=97.6s  39.03 ms/adım
+     3000  loss=1.2135  val=1.2067  t=117.4s  39.14 ms/adım
+     3500  loss=1.1704  val=1.1834  t=137.5s  39.28 ms/adım
+     4000  loss=1.1546  val=1.1680  t=157.4s  39.36 ms/adım
+     4500  loss=1.1380  val=1.1529  t=177.1s  39.35 ms/adım
+     5000  loss=1.1236  val=1.1424  t=196.8s  39.35 ms/adım
+  bitti: val=1.1424  39.35 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b0-orta-s5000-lr0.1
+  örnek:
+    
+    Once upon a time, there was a little boy named Tom. Tim was a purnishing all baugh. Inside town as fistarf bery feeling stay. Tim started to play with the fiverse proughturround the opened the tree and said, "Wou. But the wanted to eat in the birdles instor, down try. It Tim was very happy her back. He saw the bird is a very mom. It was not and said, "No, Lily, scat!"
+    Ben said, "Les, be can could
+[b1-orta-s5000-lr0.1] orta: 4,292,506 parametre, batch=512, adım=5000, lr=0.1, thread=4
+        0  val=4.4826
+      500  loss=2.1713  val=1.8176  t=19.7s  39.36 ms/adım
+     1000  loss=1.6474  val=1.5742  t=39.5s  39.50 ms/adım
+     1500  loss=1.4736  val=1.4371  t=59.2s  39.45 ms/adım
+     2000  loss=1.3896  val=1.4162  t=79.0s  39.49 ms/adım
+     2500  loss=1.3317  val=1.3154  t=99.0s  39.59 ms/adım
+     3000  loss=1.2135  val=1.2068  t=118.9s  39.64 ms/adım
+     3500  loss=1.1704  val=1.1834  t=139.0s  39.71 ms/adım
+     4000  loss=1.1546  val=1.1680  t=159.0s  39.74 ms/adım
+     4500  loss=1.1380  val=1.1529  t=178.8s  39.73 ms/adım
+     5000  loss=1.1236  val=1.1424  t=198.7s  39.74 ms/adım
+  bitti: val=1.1424  39.74 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b1-orta-s5000-lr0.1
+  örnek:
+    
+    Once upon a time, there was a little boy named Tom. Tim was a purnishing all baugh. Inside towe as fistarf ball her.
+    At Jlow said, "Why are cares why sliders went look. There was scared, but he back to try. She put up. Noke, full and said the bird. He saw a long to with Fight away, and inso kinisher. She went had a big man so make, to mom emjnnest, and the gake ice one smiled. She says said, "I w
+[b0-buyuk-s5000-lr0.1] buyuk: 16,972,698 parametre, batch=512, adım=5000, lr=0.1, thread=4
+        0  val=4.5075
+      500  loss=2.2331  val=1.8811  t=89.0s  178.10 ms/adım
+     1000  loss=1.7044  val=1.5961  t=178.9s  178.90 ms/adım
+     1500  loss=1.5120  val=1.4721  t=269.0s  179.32 ms/adım
+     2000  loss=1.4176  val=1.4207  t=358.0s  179.00 ms/adım
+     2500  loss=1.3468  val=1.3419  t=447.9s  179.14 ms/adım
+     3000  loss=1.2139  val=1.2031  t=540.1s  180.05 ms/adım
+     3500  loss=1.1663  val=1.1726  t=631.2s  180.34 ms/adım
+     4000  loss=1.1476  val=1.1554  t=719.0s  179.76 ms/adım
+     4500  loss=1.1286  val=1.1400  t=807.0s  179.34 ms/adım
+     5000  loss=1.1137  val=1.1309  t=895.3s  179.06 ms/adım
+  bitti: val=1.1309  179.06 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b0-buyuk-s5000-lr0.1
+  örnek:
+    
+    Once upon a time, there was a little boy named Tom. Tim was a purdle in a little to him. They said, "Wo, but recame.
+    Amy's playing to your day asked in the watere very. There away with a boy named Lily. "Look's not up, letty, he said, "I can shin you car on,"
+    The tree. She would said,
+    "Cold thought herse were happy that and some and hugged. They are a big tree, bug they many be make new in a tall
+[b1-buyuk-s5000-lr0.1] buyuk: 16,972,698 parametre, batch=512, adım=5000, lr=0.1, thread=4
+        0  val=4.5075
+      500  loss=2.2331  val=1.8811  t=87.1s  174.15 ms/adım
+     1000  loss=1.7044  val=1.5961  t=173.7s  173.75 ms/adım
+     1500  loss=1.5120  val=1.4719  t=261.0s  174.03 ms/adım
+     2000  loss=1.4179  val=1.4161  t=348.1s  174.05 ms/adım
+     2500  loss=1.3482  val=1.3348  t=434.3s  173.71 ms/adım
+     3000  loss=1.2137  val=1.2033  t=521.3s  173.78 ms/adım
+     3500  loss=1.1669  val=1.1724  t=607.7s  173.63 ms/adım
+     4000  loss=1.1494  val=1.1550  t=694.7s  173.66 ms/adım
+     4500  loss=1.1298  val=1.1435  t=782.1s  173.81 ms/adım
+     5000  loss=1.1140  val=1.1335  t=870.0s  174.01 ms/adım
+  bitti: val=1.1335  174.01 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b1-buyuk-s5000-lr0.1
+  örnek:
+    
+    Once upon a time, there was a little boy named Tom. Tim was a purprise it a dog. The had a big saw fish all tree. Can I cot went to take it couldn't is too. From that goous and just of a toy. They are harm. She put up also and but in the fly. You loved to crass and was started to paint in. It was very much.
+    Sxe way Anna and some and had a real. Lucy and have was cat.
+    "No, noddenly, the says. "Let
+[b0-xl-s5000-lr0.1] xl: 46,215,066 parametre, batch=512, adım=5000, lr=0.1, thread=4
+        0  val=4.5053
+      500  loss=2.2486  val=1.9203  t=222.0s  443.91 ms/adım
+     1000  loss=1.7458  val=1.6321  t=443.3s  443.33 ms/adım
+     1500  loss=1.5520  val=1.5055  t=664.2s  442.83 ms/adım
+     2000  loss=1.4639  val=1.4756  t=885.7s  442.83 ms/adım
+     2500  loss=1.3966  val=1.3707  t=1107.8s  443.10 ms/adım
+     3000  loss=1.2520  val=1.2327  t=1328.3s  442.78 ms/adım
+     3500  loss=1.2001  val=1.2008  t=1548.8s  442.52 ms/adım
+     4000  loss=1.1792  val=1.1866  t=1769.8s  442.45 ms/adım
+     4500  loss=1.1589  val=1.1681  t=1991.3s  442.51 ms/adım
+     5000  loss=1.1400  val=1.1597  t=2212.5s  442.50 ms/adım
+  bitti: val=1.1597  442.50 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b0-xl-s5000-lr0.1
+  örnek:
+    
+    Once upon a time, there was a little boy named Tom. Tim was a purned in a little the had. They listens, and tried into the big pars anymorp the sneep.
+    Sue the fish named Tim. Tim was very scared. Tim like to mun paguant?" She sky. Let's from this loud not craser. Miw Mom and said, "I leasled her. "Why mead toxn the mark and sold and laughed and said, "No? Lily, scared! The give it."
+    They all than
+[b1-xl-s5000-lr0.1] xl: 46,215,066 parametre, batch=512, adım=5000, lr=0.1, thread=4
+        0  val=4.5053
+      500  loss=2.2486  val=1.9203  t=226.6s  453.25 ms/adım
+     1000  loss=1.7458  val=1.6321  t=454.8s  454.78 ms/adım
+     1500  loss=1.5521  val=1.5045  t=679.5s  453.02 ms/adım
+     2000  loss=1.4627  val=1.4796  t=906.6s  453.30 ms/adım
+     2500  loss=1.3975  val=1.3872  t=1132.3s  452.91 ms/adım
+     3000  loss=1.2526  val=1.2279  t=1356.3s  452.11 ms/adım
+     3500  loss=1.1986  val=1.1945  t=1581.4s  451.83 ms/adım
+     4000  loss=1.1785  val=1.1788  t=1805.6s  451.40 ms/adım
+     4500  loss=1.1592  val=1.1627  t=2029.4s  450.98 ms/adım
+     5000  loss=1.1402  val=1.1519  t=2253.1s  450.62 ms/adım
+  bitti: val=1.1519  450.62 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b1-xl-s5000-lr0.1
+  örnek:
+    
+    Once upon a time, there was a little boy named Tom. Tim was a purned in a little to him. They said, "Wop, there he was whoth said. Thay are clids werest outside, Tom, good resa, I like and youstboc and said, "Wow. But to the puppy to shin to shiny. He saw came water the truck and put them. It widh a big of tixe toy took and sood. It was not and said, he have was cat.
+    "Nom naving west best good an
+[y1sim-n3-orta-b256] orta: 4,292,506 parametre, batch=256, adım=300, lr=0.1, thread=4
+        0  val=4.4826
+      300  loss=2.4603  val=2.1681  t=10.6s  35.32 ms/adım
+  bitti: val=2.1681  35.32 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-orta-b256
+  örnek:
+    
+    Mthan tor wato the. Thel sinr deshit. "het fam so tbre woop adpe dn wis a lad au the hast toef sasef srarlaglr limind hes this iars aayy ip chils wesisle how wose lask.nTunr haw he bom and ce stber and Trm. then bigu bile wand oul Lers in tle bil lou des or, dome tow..
+    
+    Fy woopen at he iols the davay "me werixe way is anand iog ane topthe emile sas ad the toiw, icg onee ming shim lany wome stt an
+[y1sim-n3-orta-b512] orta: 4,292,506 parametre, batch=512, adım=300, lr=0.1, thread=4
+        0  val=4.4826
+      300  loss=2.3500  val=2.0607  t=14.8s  49.49 ms/adım
+  bitti: val=2.0607  49.49 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-orta-b512
+  örnek:
+    
+    Mthan wor wato whep anel thn ad she pound ti and anbt tur cougpu hn wis a lad audt. Ihe to the sastfes, ald arl feit
+     hes this ine tayy nip caid ne sisle gow was thes gocunr. The same sandsy natb. Lanther tot'en bigutere vere. ;om tow hin tle bit lou iny frimd watt wito taitod thex foten..
+    Iken a vad ime wer whe pyamer mand iog ale topeck emineds to che hivg wis ca the smeng il wals ined and than
+[y1sim-n3-buyuk-b256] buyuk: 16,972,698 parametre, batch=256, adım=300, lr=0.1, thread=4
+        0  val=4.5075
+      300  loss=2.5093  val=2.2032  t=46.7s  155.52 ms/adım
+  bitti: val=2.2032  155.52 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-buyuk-b256
+  örnek:
+    
+    Mthan tor wato ghes ponled, Sav shit. "
+    at iim soa bid woop Tipe das io a dad hu the hast toe s asefes, ald tov feit, hes this pars aayy ip chils wesisle ofe woue las gocunr. The samed and ce stber anther tot'e. TTey bile wand oup roes in tld bil lou des or, some tow..
+    <|endoftext|>
+    
+    Fy wawad ax ant iols thoud hay ime werixe way is amang iol wam to the emile sas ad thhe pawisece onee ming shim lst belirg tt wi
+[y1sim-n3-buyuk-b512] buyuk: 16,972,698 parametre, batch=512, adım=300, lr=0.1, thread=4
+        0  val=4.5075
+      300  loss=2.3952  val=2.0888  t=61.6s  205.37 ms/adım
+  bitti: val=2.0888  205.37 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-buyuk-b512
+  örnek:
+    
+    Mthan wor wato whep aye fucn ad she pounet in bib mbit to cougpu he wis a lad audt. Ihe to thin astfes, ald are feith hes this ines aay nip caid ne sisle gow was elmalgy unr. awe thed sa iscenstb. Lanly!rm. Snen biguter the, fuous Low hin tle bit lou ins frits wet fwas stait dad axery
+    
+    <|endoftext|>
+    nbld ton a vay ime werixe way ist mand iom all topet. Iman that ead als gawisece onee ming thim lst ielirg tt an
+[y1sim-n3-xl-b256] xl: 46,215,066 parametre, batch=256, adım=300, lr=0.1, thread=4
+        0  val=4.5053
+      300  loss=353.5920  val=96.9677  t=140.6s  468.51 ms/adım
+  bitti: val=96.9677  468.51 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-xl-b256
+  örnek:
+    iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
+[y1sim-n3-xl-b512] xl: 46,215,066 parametre, batch=512, adım=300, lr=0.1, thread=4
+        0  val=4.5053
+      300  loss=2.3862  val=2.0796  t=171.1s  570.36 ms/adım
+  bitti: val=2.0796  570.36 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-xl-b512
+  örnek:
+    
+    Mlyann, the tod the ponle cno douhe pound ti and anbid to cougpur.n wis a lad audt. Ihe to the sasefes, ald arl feith hes this ines aroy hp ckincaed inet sowed toel argy unrt. He wame say wachstb. Lamellrom,t' ne. Bugerleve, fu bherewlshe tle big lou nes on, domet fwiso tait dathex fot nols ton davthe" Loxer whe pyamer mand iog the topeck emane sas adhe hivg wisece onee ming thim lst ied and th p

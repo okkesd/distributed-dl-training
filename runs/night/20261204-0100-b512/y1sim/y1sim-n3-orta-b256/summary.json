@@ -1,0 +1,28 @@
+{
+  "run": "y1sim-n3-orta-b256",
+  "date": "2026-12-04T03:22:53",
+  "config": {
+    "method": "y1sim",
+    "model": "orta",
+    "steps": 300,
+    "batch": 256,
+    "lr": 0.1,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 300,
+    "eval_windows": 5120,
+    "threads": 4,
+    "nodes": 3,
+    "micro": 4,
+    "topology": "star",
+    "data_dir": "/home/debianokkes/okkes/school/distributed_training/data",
+    "out_dir": "/home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim",
+    "name": "y1sim-n3-orta-b256"
+  },
+  "n_params": 4292506,
+  "val_loss": 2.1681262493133544,
+  "train_s": 10.597396855,
+  "data_s": 0.045152456,
+  "ms_per_step": 35.32465618333334,
+  "torch": "2.15.0+cpu"
+}

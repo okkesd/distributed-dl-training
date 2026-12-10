@@ -1,0 +1,28 @@
+{
+  "run": "y1sim-n3-buyuk-b512",
+  "date": "2026-12-04T03:26:34",
+  "config": {
+    "method": "y1sim",
+    "model": "buyuk",
+    "steps": 300,
+    "batch": 512,
+    "lr": 0.1,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 300,
+    "eval_windows": 5120,
+    "threads": 4,
+    "nodes": 3,
+    "micro": 4,
+    "topology": "star",
+    "data_dir": "/home/debianokkes/okkes/school/distributed_training/data",
+    "out_dir": "/home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim",
+    "name": "y1sim-n3-buyuk-b512"
+  },
+  "n_params": 16972698,
+  "val_loss": 2.088783931732178,
+  "train_s": 61.609708468,
+  "data_s": 0.069838585,
+  "ms_per_step": 205.3656948933333,
+  "torch": "2.15.0+cpu"
+}

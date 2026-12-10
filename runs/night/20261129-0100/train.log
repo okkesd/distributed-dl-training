@@ -1,0 +1,148 @@
+[b0-kucuk-s5000-lr0.03] kucuk: 550,554 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.5276
+      500  loss=2.3602  val=2.0415  t=1.5s  2.91 ms/adım
+     1000  loss=1.9327  val=1.8508  t=2.9s  2.90 ms/adım
+     1500  loss=1.7782  val=1.7113  t=4.3s  2.90 ms/adım
+     2000  loss=1.6853  val=1.6521  t=5.8s  2.91 ms/adım
+     2500  loss=1.6217  val=1.6084  t=7.3s  2.91 ms/adım
+     3000  loss=1.5485  val=1.5354  t=8.7s  2.91 ms/adım
+     3500  loss=1.5247  val=1.5197  t=10.3s  2.94 ms/adım
+     4000  loss=1.5052  val=1.5038  t=11.8s  2.94 ms/adım
+     4500  loss=1.4909  val=1.4915  t=13.2s  2.94 ms/adım
+     5000  loss=1.4797  val=1.4788  t=14.7s  2.94 ms/adım
+  bitti: val=1.4788  2.94 ms/adım  → runs/night/20261129-0100/train/b0-kucuk-s5000-lr0.03
+  örnek:
+    
+    Once upon a time, there was a lith thouget it bibambit wook Tim and his a littlust. It was a felisef. They bere heipy to the said. Thay with the nely sleerfite to prabgy und. The dind saids
+    "
+    Tob' Lall Tim. Fnen ungater the, fun burnes in the bird. He wanted to pltiw. It Tim was very hen..
+    Tim was a bim a bigx and big knan to t all to the emile. He cad als gawa gre ineer togething. One day, Sun w
+[b1-kucuk-s5000-lr0.03] kucuk: 550,554 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.5276
+      500  loss=2.3602  val=2.0415  t=1.3s  2.51 ms/adım
+     1000  loss=1.9327  val=1.8508  t=2.5s  2.49 ms/adım
+     1500  loss=1.7782  val=1.7113  t=3.7s  2.49 ms/adım
+     2000  loss=1.6853  val=1.6521  t=5.0s  2.50 ms/adım
+     2500  loss=1.6217  val=1.6084  t=6.2s  2.49 ms/adım
+     3000  loss=1.5485  val=1.5354  t=7.5s  2.50 ms/adım
+     3500  loss=1.5247  val=1.5197  t=8.7s  2.50 ms/adım
+     4000  loss=1.5052  val=1.5038  t=10.0s  2.50 ms/adım
+     4500  loss=1.4909  val=1.4915  t=11.2s  2.49 ms/adım
+     5000  loss=1.4797  val=1.4788  t=12.5s  2.49 ms/adım
+  bitti: val=1.4788  2.49 ms/adım  → runs/night/20261129-0100/train/b1-kucuk-s5000-lr0.03
+  örnek:
+    
+    Once upon a time, there was a lith thouget it bibambit wook Tim and his a littlust. It was a felisef. They bere heipy to the said. Thay with the nely sleerfite to prabgy und. The dind saids
+    "
+    Tob' Lall Tim. Fnen ungater the, fun burnes in the bird. He wanted to pltiw. It Tim was very hen..
+    Tim was a bim a bigx and big knan to t all to the emile. He cad als gawa gre ineer togething. One day, Sun w
+[b0-orta-s5000-lr0.03] orta: 4,292,506 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.4826
+      500  loss=2.4271  val=2.1282  t=10.2s  20.37 ms/adım
+     1000  loss=1.9988  val=1.9064  t=20.4s  20.45 ms/adım
+     1500  loss=1.7996  val=1.7160  t=30.7s  20.46 ms/adım
+     2000  loss=1.6565  val=1.6300  t=40.9s  20.46 ms/adım
+     2500  loss=1.5535  val=1.5444  t=51.1s  20.45 ms/adım
+     3000  loss=1.4307  val=1.4258  t=61.3s  20.44 ms/adım
+     3500  loss=1.4013  val=1.4062  t=71.4s  20.41 ms/adım
+     4000  loss=1.3872  val=1.3958  t=81.5s  20.38 ms/adım
+     4500  loss=1.3687  val=1.3821  t=91.7s  20.38 ms/adım
+     5000  loss=1.3549  val=1.3677  t=101.9s  20.38 ms/adım
+  bitti: val=1.3677  20.38 ms/adım  → runs/night/20261129-0100/train/b0-orta-s5000-lr0.03
+  örnek:
+    
+    Oncan a big took, any name, Sam shink you colong anbit to play uf nimis a littlust. I man toon was fist all mor fin.
+    At Jthe said, "Way nig caid, "I is to five to prab. Tum went the don, toys, the cat his mom's prigut. No happy. It ope in the birdlow it to tad and rot. She was very for in. It with a bime werixh thy mark.
+    As in' wand to the minny. They saw a bow ice oneer that him. She worry her p
+[b1-orta-s5000-lr0.03] orta: 4,292,506 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.4826
+      500  loss=2.4271  val=2.1282  t=10.2s  20.41 ms/adım
+     1000  loss=1.9988  val=1.9064  t=20.4s  20.37 ms/adım
+     1500  loss=1.7996  val=1.7160  t=30.5s  20.33 ms/adım
+     2000  loss=1.6565  val=1.6300  t=40.6s  20.30 ms/adım
+     2500  loss=1.5535  val=1.5444  t=50.7s  20.29 ms/adım
+     3000  loss=1.4307  val=1.4258  t=60.9s  20.29 ms/adım
+     3500  loss=1.4013  val=1.4062  t=71.0s  20.29 ms/adım
+     4000  loss=1.3872  val=1.3958  t=81.2s  20.30 ms/adım
+     4500  loss=1.3687  val=1.3821  t=91.3s  20.30 ms/adım
+     5000  loss=1.3549  val=1.3677  t=101.5s  20.30 ms/adım
+  bitti: val=1.3677  20.30 ms/adım  → runs/night/20261129-0100/train/b1-orta-s5000-lr0.03
+  örnek:
+    
+    Oncan a big took, any name, Sam shink you colong anbit to play uf nimis a littlust. I man toon was fist all mor fin.
+    At Jthe said, "Way nig caid, "I is to five to prab. Tum went the don, toys, the cat his mom's prigut. No happy. It ope in the birdlow it to tad and rot. She was very for in. It with a bime werixh thy mark.
+    As in' wand to the minny. They saw a bow ice oneer that him. She worry her p
+[b0-buyuk-s5000-lr0.03] buyuk: 16,972,698 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.5075
+      500  loss=2.4585  val=2.1699  t=48.5s  97.06 ms/adım
+     1000  loss=2.0554  val=1.9629  t=96.3s  96.33 ms/adım
+     1500  loss=1.8597  val=1.7771  t=144.5s  96.36 ms/adım
+     2000  loss=1.7056  val=1.6791  t=192.4s  96.22 ms/adım
+     2500  loss=1.5958  val=1.5797  t=240.2s  96.08 ms/adım
+     3000  loss=1.4562  val=1.4465  t=287.4s  95.81 ms/adım
+     3500  loss=1.4237  val=1.4218  t=334.5s  95.57 ms/adım
+     4000  loss=1.4035  val=1.4077  t=382.3s  95.58 ms/adım
+     4500  loss=1.3830  val=1.3954  t=430.4s  95.64 ms/adım
+     5000  loss=1.3676  val=1.3798  t=478.3s  95.66 ms/adım
+  bitti: val=1.3798  95.66 ms/adım  → runs/night/20261129-0100/train/b0-buyuk-s5000-lr0.03
+  örnek:
+    
+    Mican work her when and fucn ale hit. "He cister anbitter all put notic a littlust. I man toof wish as, all try heil. They has parstery night insien in to five to play. Tum's aways mom and clostber and Tim. Fnein. But to ke, fun I rouse from. Yis mou pean crad with with Friends. Sam and Lily woud happised to what youst man took and to the eming said, "Nom, I was cate, arming it."
+    )en and Mappen t
+[b1-buyuk-s5000-lr0.03] buyuk: 16,972,698 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.5075
+      500  loss=2.4585  val=2.1699  t=44.9s  89.78 ms/adım
+     1000  loss=2.0554  val=1.9629  t=89.8s  89.84 ms/adım
+     1500  loss=1.8597  val=1.7771  t=135.0s  89.98 ms/adım
+     2000  loss=1.7056  val=1.6791  t=180.0s  90.02 ms/adım
+     2500  loss=1.5958  val=1.5797  t=225.0s  89.99 ms/adım
+     3000  loss=1.4562  val=1.4465  t=270.0s  90.00 ms/adım
+     3500  loss=1.4237  val=1.4218  t=315.1s  90.03 ms/adım
+     4000  loss=1.4035  val=1.4077  t=360.1s  90.02 ms/adım
+     4500  loss=1.3830  val=1.3954  t=405.1s  90.03 ms/adım
+     5000  loss=1.3676  val=1.3798  t=450.1s  90.02 ms/adım
+  bitti: val=1.3798  90.02 ms/adım  → runs/night/20261129-0100/train/b1-buyuk-s5000-lr0.03
+  örnek:
+    
+    Mican work her when and fucn ale hit. "He cister anbitter all put notic a littlust. I man toof wish as, all try heil. They has parstery night insien in to five to play. Tum's aways mom and clostber and Tim. Fnein. But to ke, fun I rouse from. Yis mou pean crad with with Friends. Sam and Lily woud happised to what youst man took and to the eming said, "Nom, I was cate, arming it."
+    )en and Mappen t
+[b0-xl-s5000-lr0.03] xl: 46,215,066 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.5053
+      500  loss=2.4368  val=2.1723  t=124.0s  247.91 ms/adım
+     1000  loss=2.0732  val=1.9933  t=249.2s  249.19 ms/adım
+     1500  loss=1.8927  val=1.8117  t=374.3s  249.54 ms/adım
+     2000  loss=1.7445  val=1.7139  t=499.6s  249.80 ms/adım
+     2500  loss=1.6346  val=1.6157  t=624.6s  249.83 ms/adım
+     3000  loss=1.4930  val=1.4759  t=750.4s  250.12 ms/adım
+     3500  loss=1.4549  val=1.4531  t=876.8s  250.51 ms/adım
+     4000  loss=1.4319  val=1.4348  t=1002.8s  250.70 ms/adım
+     4500  loss=1.4087  val=1.4173  t=1129.6s  251.02 ms/adım
+     5000  loss=1.3933  val=1.4018  t=1256.0s  251.19 ms/adım
+  bitti: val=1.4018  251.19 ms/adım  → runs/night/20261129-0100/train/b0-xl-s5000-lr0.03
+  örnek:
+    
+    Oncare stare, but swaye fucn ale his from that so mbily of fugper.
+    "His a lide ust not was tofe as fist all moll. Dot Inst a said, "Way nip cards wheir to five to play. Tum's aways mom and clostbet and Tim. Fame big because, fun,
+    "Low Lily lived to pliny on, Bem. Miw Mom a was pecat he is. It wid had Sam werix, the down and some. I lopicked and said, "Nom to was cat.
+    
+    <|endoftext|>
+[b1-xl-s5000-lr0.03] xl: 46,215,066 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.5053
+      500  loss=2.4368  val=2.1723  t=127.0s  253.92 ms/adım
+     1000  loss=2.0732  val=1.9933  t=253.4s  253.39 ms/adım
+     1500  loss=1.8927  val=1.8117  t=380.3s  253.55 ms/adım
+     2000  loss=1.7445  val=1.7139  t=506.4s  253.22 ms/adım
+     2500  loss=1.6346  val=1.6157  t=633.7s  253.47 ms/adım
+     3000  loss=1.4930  val=1.4759  t=760.8s  253.60 ms/adım
+     3500  loss=1.4549  val=1.4531  t=887.8s  253.65 ms/adım
+     4000  loss=1.4319  val=1.4348  t=1015.4s  253.84 ms/adım
+     4500  loss=1.4087  val=1.4173  t=1142.4s  253.87 ms/adım
+     5000  loss=1.3933  val=1.4018  t=1269.9s  253.98 ms/adım
+  bitti: val=1.4018  253.98 ms/adım  → runs/night/20261129-0100/train/b1-xl-s5000-lr0.03
+  örnek:
+    
+    Oncare stare, but swaye fucn ale his from that so mbily of fugper.
+    "His a lide ust not was tofe as fist all moll. Dot Inst a said, "Way nip cards wheir to five to play. Tum's aways mom and clostbet and Tim. Fame big because, fun,
+    "Low Lily lived to pliny on, Bem. Miw Mom a was pecat he is. It wid had Sam werix, the down and some. I lopicked and said, "Nom to was cat.
+    
+    <|endoftext|>

@@ -1,0 +1,18 @@
+[b1-orta-s5000-lr0.03] orta: 4,292,506 parametre, batch=256, adım=5000, lr=0.03, thread=4
+        0  val=4.4826
+      500  loss=2.4271  val=2.1282  t=11.9s  23.78 ms/adım
+     1000  loss=1.9988  val=1.9064  t=23.1s  23.11 ms/adım
+     1500  loss=1.7996  val=1.7160  t=33.8s  22.54 ms/adım
+     2000  loss=1.6565  val=1.6300  t=44.6s  22.32 ms/adım
+     2500  loss=1.5535  val=1.5444  t=55.0s  22.01 ms/adım
+     3000  loss=1.4307  val=1.4258  t=65.3s  21.77 ms/adım
+     3500  loss=1.4013  val=1.4062  t=75.7s  21.63 ms/adım
+     4000  loss=1.3872  val=1.3958  t=86.1s  21.52 ms/adım
+     4500  loss=1.3687  val=1.3821  t=96.4s  21.43 ms/adım
+     5000  loss=1.3549  val=1.3677  t=106.9s  21.38 ms/adım
+  bitti: val=1.3677  21.38 ms/adım  → runs/b1-orta-s5000-lr0.03
+  örnek:
+    
+    Oncan a big took, any name, Sam shink you colong anbit to play uf nimis a littlust. I man toon was fist all mor fin.
+    At Jthe said, "Way nig caid, "I is to five to prab. Tum went the don, toys, the cat his mom's prigut. No happy. It ope in the birdlow it to tad and rot. She was very for in. It with a bime werixh thy mark.
+    As in' wand to the minny. They saw a bow ice oneer that him. She worry her p

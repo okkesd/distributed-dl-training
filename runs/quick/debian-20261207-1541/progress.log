@@ -1,0 +1,19 @@
+2026-12-07 15:41:57 başladı  load=0.43 0.40 0.36  cpu=16
+2026-12-07 15:41:57 model b1 t=4
+2026-12-07 15:42:43 model b1 t=8
+2026-12-07 15:43:36 layer t=2
+2026-12-07 15:47:36 layer t=4
+2026-12-07 15:49:53 layer t=8
+2026-12-07 15:52:55 train b1 kucuk 300 adım
+2026-12-07 15:52:57 train b1 orta 300 adım
+2026-12-07 15:53:05 train b1 buyuk 300 adım
+2026-12-07 15:53:33 train b1 xl 300 adım
+2026-12-07 15:54:51 bitti
+[Q t=4] kucuk b1       mean=    4.119 ms  p50=    3.444  p95=    7.512     204 GFLOPS
+[Q t=4] orta b1        mean=   23.001 ms  p50=   21.920  p95=   28.050     286 GFLOPS
+[Q t=4] buyuk b1       mean=   92.302 ms  p50=   89.278  p95=  104.320     282 GFLOPS
+[Q t=4] xl b1          mean=  259.944 ms  p50=  241.962  p95=  345.466     273 GFLOPS
+[Q t=8] kucuk b1       mean=    3.740 ms  p50=    3.570  p95=    4.387     225 GFLOPS
+[Q t=8] orta b1        mean=   27.231 ms  p50=   27.237  p95=   28.340     242 GFLOPS
+[Q t=8] buyuk b1       mean=  108.772 ms  p50=  108.542  p95=  110.672     240 GFLOPS
+[Q t=8] xl b1          mean=  289.165 ms  p50=  288.924  p95=  292.930     245 GFLOPS

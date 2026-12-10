@@ -1,0 +1,36 @@
+2026-11-29 01:00:44 başladı  load=0.02 0.04 0.11
+%CPU COMMAND
+ 2.5 gnome-shell
+ 0.9 code
+ 0.4 wireplumber
+ 0.4 warp-svc
+ 0.2 code
+ 0.2 code
+ 0.2 tailscaled
+2026-11-29 01:00:44 model A t=4
+2026-11-29 01:13:25 model A t=16
+2026-11-29 01:32:11 model A t=4 pinned
+2026-11-29 01:44:43 layer t=4
+2026-11-29 02:04:43 layer t=8
+2026-11-29 02:30:59 layer t=16
+2026-11-29 02:55:55 layer t=4 pinned
+2026-11-29 03:15:41 train b0 kucuk
+2026-11-29 03:16:29 train b1 kucuk
+2026-11-29 03:17:13 train b0 orta
+2026-11-29 03:19:28 train b1 orta
+2026-11-29 03:21:43 train b0 buyuk
+2026-11-29 03:30:19 train b1 buyuk
+2026-11-29 03:38:27 train b0 xl
+2026-11-29 04:00:12 train b1 xl
+2026-11-29 04:22:10 model B t=4
+2026-11-29 04:34:52 model B t=16
+2026-11-29 04:55:24 model B t=4 pinned
+2026-11-29 05:08:05 bitti
+  bitti: val=1.4788  2.94 ms/adım  → runs/night/20261129-0100/train/b0-kucuk-s5000-lr0.03
+  bitti: val=1.4788  2.49 ms/adım  → runs/night/20261129-0100/train/b1-kucuk-s5000-lr0.03
+  bitti: val=1.3677  20.38 ms/adım  → runs/night/20261129-0100/train/b0-orta-s5000-lr0.03
+  bitti: val=1.3677  20.30 ms/adım  → runs/night/20261129-0100/train/b1-orta-s5000-lr0.03
+  bitti: val=1.3798  95.66 ms/adım  → runs/night/20261129-0100/train/b0-buyuk-s5000-lr0.03
+  bitti: val=1.3798  90.02 ms/adım  → runs/night/20261129-0100/train/b1-buyuk-s5000-lr0.03
+  bitti: val=1.4018  251.19 ms/adım  → runs/night/20261129-0100/train/b0-xl-s5000-lr0.03
+  bitti: val=1.4018  253.98 ms/adım  → runs/night/20261129-0100/train/b1-xl-s5000-lr0.03

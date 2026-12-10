@@ -1,0 +1,25 @@
+{
+  "run": "b1-orta-s5000-lr0.03",
+  "date": "2026-11-28T21:12:07",
+  "config": {
+    "method": "b1",
+    "model": "orta",
+    "steps": 5000,
+    "batch": 256,
+    "lr": 0.03,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 500,
+    "eval_windows": 5120,
+    "threads": 4,
+    "data_dir": "data",
+    "out_dir": "runs",
+    "name": null
+  },
+  "n_params": 4292506,
+  "val_loss": 1.3676573514938355,
+  "train_s": 106.89645774,
+  "data_s": 0.761147429,
+  "ms_per_step": 21.379291548,
+  "torch": "2.15.0+cpu"
+}

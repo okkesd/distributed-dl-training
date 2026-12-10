@@ -1,0 +1,54 @@
+{
+  "okkes": {
+    "name": "debian",
+    "ip": "10.10.0.1",
+    "os": "Linux-6.12.95+deb12-amd64-x86_64-with-glibc2.36",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "cores": 16,
+    "ram_gib": 23.2,
+    "python": "3.11.2",
+    "torch": "2.15.0+cpu",
+    "byteorder": "little",
+    "git": "f577fc4",
+    "git_dirty": true,
+    "uv_lock": "5ade045e5e91",
+    "iface": "enp3s0",
+    "speed_mbps": 2500,
+    "mtu": 1500,
+    "role": "worker",
+    "hostname": "debian",
+    "machine": "x86_64",
+    "threads": 4,
+    "interop_threads": 12,
+    "tailnet_ip": "100.113.135.71"
+  },
+  "cagatay": {
+    "name": "cagatay-Nitro-ANV15-51",
+    "ip": "10.10.0.2",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "cores": 16,
+    "ram_gib": 15.3,
+    "python": "3.11.9",
+    "torch": "2.15.0+cpu",
+    "byteorder": "little",
+    "git": "f577fc4",
+    "git_dirty": false,
+    "uv_lock": "5ade045e5e91",
+    "iface": "enp63s0",
+    "speed_mbps": 1000,
+    "mtu": 1500,
+    "role": "worker",
+    "hostname": "cagatay-Nitro-ANV15-51",
+    "machine": "x86_64",
+    "threads": 4,
+    "interop_threads": 10,
+    "tailnet_ip": "100.86.234.6"
+  },
+  "fedora": {
+    "error": "ConnectError: [Errno 113] No route to host"
+  },
+  "mac": {
+    "error": "ConnectError: [Errno 113] No route to host"
+  }
+}

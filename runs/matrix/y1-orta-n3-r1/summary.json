@@ -1,0 +1,49 @@
+{
+  "run": "y1-orta-n3-r1",
+  "date": "2026-12-10T12:35:41",
+  "config": {
+    "method": "y1",
+    "model": "orta",
+    "steps": 1000,
+    "batch": 256,
+    "lr": 0.03,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 500,
+    "eval_windows": 5120,
+    "threads": 4,
+    "nodes": 3,
+    "micro": 4,
+    "topology": "star",
+    "workers": "http://10.10.0.2:8000,http://10.10.0.3:8000",
+    "data_dir": "data",
+    "out_dir": "runs/matrix",
+    "name": "y1-orta-n3-r1",
+    "master_url": "http://10.10.0.1:8001",
+    "master_host": "0.0.0.0",
+    "master_port": 8001,
+    "checkpoint_every": 0,
+    "resume": null,
+    "recover": 0,
+    "spares": "",
+    "recover_wait": 60.0
+  },
+  "n_params": 4292506,
+  "val_loss": 1.9827067613601685,
+  "train_s": 299.689967322,
+  "data_s": 0.154276049,
+  "ms_per_step": 299.68996732200003,
+  "torch": "2.15.0+cpu",
+  "load": {
+    "stage1": {
+      "compute_ms": 6.744923481999999,
+      "idle_ms": 297.3625513060002,
+      "max_queue": 1
+    },
+    "stage2": {
+      "compute_ms": 15.869180951000029,
+      "idle_ms": 287.8085144179996,
+      "max_queue": 2
+    }
+  }
+}

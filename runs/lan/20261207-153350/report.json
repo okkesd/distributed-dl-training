@@ -1,0 +1,103 @@
+{
+  "nodes": [
+    {
+      "name": "debian",
+      "ip": "10.10.0.1",
+      "os": "Linux-6.12.95+deb12-amd64-x86_64-with-glibc2.36",
+      "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+      "cores": 16,
+      "ram_gib": 23.2,
+      "python": "3.11.2",
+      "torch": "2.15.0+cpu",
+      "byteorder": "little",
+      "git": "9d14be4",
+      "git_dirty": true,
+      "uv_lock": "5ade045e5e91",
+      "iface": "enp3s0",
+      "speed_mbps": 2500,
+      "mtu": 1500
+    },
+    {
+      "name": "cagatay-Nitro-ANV15-51",
+      "ip": "10.10.0.2",
+      "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+      "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+      "cores": 16,
+      "ram_gib": 15.3,
+      "python": "3.11.9",
+      "torch": "2.15.0+cpu",
+      "byteorder": "little",
+      "git": "9d14be4",
+      "git_dirty": false,
+      "uv_lock": "5ade045e5e91",
+      "iface": "enp63s0",
+      "speed_mbps": 1000,
+      "mtu": 1500
+    }
+  ],
+  "rtt_ms": {
+    "debian>cagatay-Nitro-ANV15-51": 2.14,
+    "cagatay-Nitro-ANV15-51>debian": 0.508
+  },
+  "up_mb_s": {
+    "debian>cagatay-Nitro-ANV15-51": 117.45850739218324,
+    "cagatay-Nitro-ANV15-51>debian": 117.49512120550646
+  },
+  "bidir_mb_s": {
+    "debian<>cagatay-Nitro-ANV15-51": {
+      "debian>cagatay-Nitro-ANV15-51": 117.22906664968842,
+      "cagatay-Nitro-ANV15-51>debian": 111.55080502345433
+    }
+  },
+  "star": {},
+  "http": {
+    "debian>cagatay-Nitro-ANV15-51": {
+      "points": [
+        {
+          "bytes": 65536,
+          "ms": 1.306
+        },
+        {
+          "bytes": 1048576,
+          "ms": 9.956
+        },
+        {
+          "bytes": 4194304,
+          "ms": 37.474
+        },
+        {
+          "bytes": 16777216,
+          "ms": 156.646
+        }
+      ],
+      "fixed_ms": 1.306,
+      "mb_s": 105.6
+    },
+    "cagatay-Nitro-ANV15-51>debian": {
+      "points": [
+        {
+          "bytes": 65536,
+          "ms": 1.081
+        },
+        {
+          "bytes": 1048576,
+          "ms": 9.467
+        },
+        {
+          "bytes": 4194304,
+          "ms": 36.514
+        },
+        {
+          "bytes": 16777216,
+          "ms": 147.393
+        }
+      ],
+      "fixed_ms": 1.081,
+      "mb_s": 113.5
+    }
+  },
+  "names": [
+    "debian",
+    "cagatay-Nitro-ANV15-51"
+  ]
+}

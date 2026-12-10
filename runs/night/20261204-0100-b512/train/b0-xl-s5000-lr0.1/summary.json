@@ -1,0 +1,28 @@
+{
+  "run": "b0-xl-s5000-lr0.1",
+  "date": "2026-12-04T02:32:00",
+  "config": {
+    "method": "b0",
+    "model": "xl",
+    "steps": 5000,
+    "batch": 512,
+    "lr": 0.1,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 500,
+    "eval_windows": 5120,
+    "threads": 4,
+    "nodes": 2,
+    "micro": 4,
+    "topology": "star",
+    "data_dir": "/home/debianokkes/okkes/school/distributed_training/data",
+    "out_dir": "/home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train",
+    "name": null
+  },
+  "n_params": 46215066,
+  "val_loss": 1.1596668481826782,
+  "train_s": 2212.495125724,
+  "data_s": 1.115696344,
+  "ms_per_step": 442.4990251448,
+  "torch": "2.15.0+cpu"
+}

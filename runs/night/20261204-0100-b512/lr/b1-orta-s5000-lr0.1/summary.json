@@ -1,0 +1,28 @@
+{
+  "run": "b1-orta-s5000-lr0.1",
+  "date": "2026-12-04T01:13:51",
+  "config": {
+    "method": "b1",
+    "model": "orta",
+    "steps": 5000,
+    "batch": 512,
+    "lr": 0.1,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 500,
+    "eval_windows": 5120,
+    "threads": 4,
+    "nodes": 2,
+    "micro": 4,
+    "topology": "star",
+    "data_dir": "/home/debianokkes/okkes/school/distributed_training/data",
+    "out_dir": "/home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr",
+    "name": null
+  },
+  "n_params": 4292506,
+  "val_loss": 1.1424259901046754,
+  "train_s": 191.835401541,
+  "data_s": 1.032168511,
+  "ms_per_step": 38.3670803082,
+  "torch": "2.15.0+cpu"
+}

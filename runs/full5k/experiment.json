@@ -1,0 +1,286 @@
+{
+  "name": "full5k",
+  "date": "2026-12-10T13:24:04",
+  "pre": {
+    "nodes": {
+      "okkes": "http://10.10.0.1:8000",
+      "cagatay": "http://10.10.0.2:8000",
+      "fedora": "http://10.10.0.3:8000",
+      "mac": "http://10.10.0.4:8000"
+    },
+    "info": true,
+    "net": "once"
+  },
+  "runs": [
+    {
+      "name": "b0-kucuk-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "b0",
+        "model": "kucuk",
+        "seed": 42
+      }
+    },
+    {
+      "name": "b0-orta-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "b0",
+        "model": "orta",
+        "seed": 42
+      }
+    },
+    {
+      "name": "b0-buyuk-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "b0",
+        "model": "buyuk",
+        "seed": 42
+      }
+    },
+    {
+      "name": "b0-xl-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "b0",
+        "model": "xl",
+        "seed": 42
+      }
+    },
+    {
+      "name": "b1-kucuk-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "b1",
+        "model": "kucuk",
+        "seed": 42
+      }
+    },
+    {
+      "name": "b1-orta-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "b1",
+        "model": "orta",
+        "seed": 42
+      }
+    },
+    {
+      "name": "b1-buyuk-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "b1",
+        "model": "buyuk",
+        "seed": 42
+      }
+    },
+    {
+      "name": "b1-xl-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "b1",
+        "model": "xl",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y1-kucuk-n2-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y1",
+        "model": "kucuk",
+        "nodes": 2,
+        "workers": "http://10.10.0.2:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y1-orta-n2-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y1",
+        "model": "orta",
+        "nodes": 2,
+        "workers": "http://10.10.0.2:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y2-kucuk-n2-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y2",
+        "model": "kucuk",
+        "nodes": 2,
+        "workers": "http://10.10.0.2:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y2-orta-n2-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y2",
+        "model": "orta",
+        "nodes": 2,
+        "workers": "http://10.10.0.2:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y2-kucuk-n3-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y2",
+        "model": "kucuk",
+        "nodes": 3,
+        "workers": "http://10.10.0.2:8000,http://10.10.0.3:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y2-orta-n3-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y2",
+        "model": "orta",
+        "nodes": 3,
+        "workers": "http://10.10.0.2:8000,http://10.10.0.3:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y1-orta-n3-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y1",
+        "model": "orta",
+        "nodes": 3,
+        "workers": "http://10.10.0.2:8000,http://10.10.0.3:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y2-kucuk-n4-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y2",
+        "model": "kucuk",
+        "nodes": 4,
+        "workers": "http://10.10.0.2:8000,http://10.10.0.3:8000,http://10.10.0.4:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y2-orta-n4-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y2",
+        "model": "orta",
+        "nodes": 4,
+        "workers": "http://10.10.0.2:8000,http://10.10.0.3:8000,http://10.10.0.4:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y1-orta-n4-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y1",
+        "model": "orta",
+        "nodes": 4,
+        "workers": "http://10.10.0.2:8000,http://10.10.0.3:8000,http://10.10.0.4:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y1-buyuk-n2-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y1",
+        "model": "buyuk",
+        "nodes": 2,
+        "workers": "http://10.10.0.2:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y1-xl-n2-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y1",
+        "model": "xl",
+        "nodes": 2,
+        "workers": "http://10.10.0.2:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y2-buyuk-n2-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y2",
+        "model": "buyuk",
+        "nodes": 2,
+        "workers": "http://10.10.0.2:8000",
+        "seed": 42
+      }
+    },
+    {
+      "name": "y2-xl-n2-r1",
+      "repeat": 1,
+      "tc": {
+        "steps": 5000,
+        "master_url": "http://10.10.0.1:8001",
+        "method": "y2",
+        "model": "xl",
+        "nodes": 2,
+        "workers": "http://10.10.0.2:8000",
+        "seed": 42
+      }
+    }
+  ]
+}

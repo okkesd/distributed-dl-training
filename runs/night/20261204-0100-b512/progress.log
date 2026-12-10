@@ -1,0 +1,58 @@
+2026-12-04 01:00:00 başladı  commit=02155b7  load=0.07 0.04 0.00
+%CPU COMMAND
+ 2.1 firefox-esr
+ 1.1 WebExtensions
+ 0.9 gnome-shell
+ 0.6 code
+ 0.4 warp-svc
+ 0.3 Isolated Web Co
+ 0.3 code
+2026-12-04 01:00:00 lr kucuk 0.03
+2026-12-04 01:00:57 lr kucuk 0.06
+2026-12-04 01:01:54 lr kucuk 0.1
+2026-12-04 01:02:50 lr orta 0.03
+2026-12-04 01:06:41 lr orta 0.06
+2026-12-04 01:10:36 lr orta 0.1
+2026-12-04 01:14:21 seçilen lr=0.1 (Orta val'e göre)
+  bitti: val=1.3967  5.06 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-kucuk-s5000-lr0.03
+  bitti: val=1.3510  4.98 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-kucuk-s5000-lr0.06
+  bitti: val=1.3524  5.03 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-kucuk-s5000-lr0.1
+  bitti: val=1.2993  39.45 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-orta-s5000-lr0.03
+  bitti: val=1.1647  40.17 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-orta-s5000-lr0.06
+  bitti: val=1.1424  38.37 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-orta-s5000-lr0.1
+2026-12-04 01:14:21 train b0 kucuk
+2026-12-04 01:15:24 train b1 kucuk
+2026-12-04 01:16:21 train b0 orta
+2026-12-04 01:20:12 train b1 orta
+2026-12-04 01:24:04 train b0 buyuk
+2026-12-04 01:39:39 train b1 buyuk
+2026-12-04 01:54:48 train b0 xl
+2026-12-04 02:32:30 train b1 xl
+2026-12-04 03:10:52 bench model b512
+2026-12-04 03:22:41 y1sim orta b256
+2026-12-04 03:23:23 y1sim orta b512
+2026-12-04 03:24:10 y1sim buyuk b256
+2026-12-04 03:25:29 y1sim buyuk b512
+2026-12-04 03:27:04 y1sim xl b256
+2026-12-04 03:30:01 y1sim xl b512
+2026-12-04 03:33:28 bitti
+  bitti: val=1.3967  5.06 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-kucuk-s5000-lr0.03
+  bitti: val=1.3510  4.98 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-kucuk-s5000-lr0.06
+  bitti: val=1.3524  5.03 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-kucuk-s5000-lr0.1
+  bitti: val=1.2993  39.45 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-orta-s5000-lr0.03
+  bitti: val=1.1647  40.17 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-orta-s5000-lr0.06
+  bitti: val=1.1424  38.37 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr/b1-orta-s5000-lr0.1
+  bitti: val=1.3524  5.77 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b0-kucuk-s5000-lr0.1
+  bitti: val=1.3524  5.03 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b1-kucuk-s5000-lr0.1
+  bitti: val=1.1424  39.35 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b0-orta-s5000-lr0.1
+  bitti: val=1.1424  39.74 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b1-orta-s5000-lr0.1
+  bitti: val=1.1309  179.06 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b0-buyuk-s5000-lr0.1
+  bitti: val=1.1335  174.01 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b1-buyuk-s5000-lr0.1
+  bitti: val=1.1597  442.50 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b0-xl-s5000-lr0.1
+  bitti: val=1.1519  450.62 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/train/b1-xl-s5000-lr0.1
+  bitti: val=2.1681  35.32 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-orta-b256
+  bitti: val=2.0607  49.49 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-orta-b512
+  bitti: val=2.2032  155.52 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-buyuk-b256
+  bitti: val=2.0888  205.37 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-buyuk-b512
+  bitti: val=96.9677  468.51 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-xl-b256
+  bitti: val=2.0796  570.36 ms/adım  → /home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/y1sim/y1sim-n3-xl-b512

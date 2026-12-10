@@ -1,0 +1,28 @@
+{
+  "run": "b1-kucuk-s5000-lr0.06",
+  "date": "2026-12-04T01:01:23",
+  "config": {
+    "method": "b1",
+    "model": "kucuk",
+    "steps": 5000,
+    "batch": 512,
+    "lr": 0.06,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 500,
+    "eval_windows": 5120,
+    "threads": 4,
+    "nodes": 2,
+    "micro": 4,
+    "topology": "star",
+    "data_dir": "/home/debianokkes/okkes/school/distributed_training/data",
+    "out_dir": "/home/debianokkes/okkes/school/distributed_training/runs/night/20261204-0100-b512/lr",
+    "name": null
+  },
+  "n_params": 550554,
+  "val_loss": 1.3509976148605347,
+  "train_s": 24.900897666,
+  "data_s": 0.660878355,
+  "ms_per_step": 4.9801795332,
+  "torch": "2.15.0+cpu"
+}

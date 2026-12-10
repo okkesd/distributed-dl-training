@@ -306,7 +306,7 @@ Sunumda iyi gidecek anekdotlar: güç modu yüzünden 2–3 kat yavaşlama; tek 
 
 ## 14. Grafikler ve dosyalar
 
-Ölçüm sonuçları git'te yok (repo kuralı). Ökkeş'in bilgisayarında duruyor, ondan alınmalı:
+Ölçüm sonuçları repoda, `runs/` altında. Sadece model checkpoint'leri (`.pt`, 5.6 GB) git'te yok; rapor ve sunum için gerekmez.
 
 | Dosya | İçerik |
 |-------|--------|

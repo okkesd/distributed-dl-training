@@ -1,0 +1,44 @@
+{
+  "run": "y1-xl-n2-r1",
+  "date": "2026-12-10T12:45:17",
+  "config": {
+    "method": "y1",
+    "model": "xl",
+    "steps": 1000,
+    "batch": 256,
+    "lr": 0.03,
+    "momentum": 0.9,
+    "seed": 42,
+    "eval_every": 500,
+    "eval_windows": 5120,
+    "threads": 4,
+    "nodes": 2,
+    "micro": 4,
+    "topology": "star",
+    "workers": "http://10.10.0.2:8000",
+    "data_dir": "data",
+    "out_dir": "runs/matrix",
+    "name": "y1-xl-n2-r1",
+    "master_url": "http://10.10.0.1:8001",
+    "master_host": "0.0.0.0",
+    "master_port": 8001,
+    "checkpoint_every": 0,
+    "resume": null,
+    "recover": 0,
+    "spares": "",
+    "recover_wait": 60.0
+  },
+  "n_params": 46215066,
+  "val_loss": 2.0116573095321657,
+  "train_s": 284.830964169,
+  "data_s": 0.144374353,
+  "ms_per_step": 284.83096416899997,
+  "torch": "2.15.0+cpu",
+  "load": {
+    "stage1": {
+      "compute_ms": 206.55142858800014,
+      "idle_ms": 53.42935932400006,
+      "max_queue": 3
+    }
+  }
+}
